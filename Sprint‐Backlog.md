@@ -13,5 +13,5 @@
 | 1 | 린 캔버스 작성 | 팀 전체 / 리드: stella.kim | 2026-08-25 | 2026-08-27 | 완료 | [피그마 링크](https://www.figma.com/design/4yC3yRoHHnxtcAYRXWymPr/StockSpoon-1.0.0--%EC%A0%9C%EC%B6%9C%EC%9A%A9-?node-id=7922-52557&t=FZjO8RgPPQD5KJOB-1) |
 | 2 | 페르소나 작성 및 확정 | 팀 전체 / 리드: pattie.jung | 2026-08-25 | 2026-08-27 | 완료 | [피그마 링크](https://www.figma.com/design/4yC3yRoHHnxtcAYRXWymPr/StockSpoon-1.0.0--%EC%A0%9C%EC%B6%9C%EC%9A%A9-?node-id=7937-54123&t=FZjO8RgPPQD5KJOB-1) |
 | 3 | 핵심 기능 및 MVP 범위 확정 | 팀 전체 / 리드: lily.park | 2026-08-25 | 2026-08-27 | 미확인 | — |
-| 4 | 기능 명세서 작성 | 팀 전체 / 리드: river.so | 2026-08-25 | 2026-08-27 | 미확인 | — |
+| 4 | 기능 명세서 작성 | 팀 전체 / 리드: river.so | 2026-08-25 | 2026-08-27 | 완료 | [피그마 링크](https://www.figma.com/design/4yC3yRoHHnxtcAYRXWymPr/StockSpoon-1.0.0--%EC%A0%9C%EC%B6%9C%EC%9A%A9-?node-id=7223-21707&t=FZjO8RgPPQD5KJOB-1) |
 | 5 | 전체 문서 리뷰 및 수정 | 팀 전체 | 2026-08-28 | 2026-08-28 | 진행 중 | [#7](https://github.com/100-hours-a-week/KTB4-11th-wiki/issues/7) |
