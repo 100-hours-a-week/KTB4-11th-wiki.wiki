@@ -2,7 +2,9 @@
 
 ```mermaid
 flowchart LR
-  gpu(GPU 16GB\nLangGraph + vLLM) --> database(DB PostgreSQL)
+  LangGraph --> DB
+  BE --> DB
+  Redis -- Queue --> Celery --> LangGraph
 ```
 
 **LangGraph Multi Agent System**
