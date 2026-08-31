@@ -46,6 +46,19 @@ flowchart LR
   neutral_agent --> manager
 ```
 
+**News Analyst Agent**
+
+```mermaid
+flowchart LR
+  news(News + Market)
+  llm(kanana 1.5 8B)
+  positive(Positive\n+1)
+  neutral(Neutral\n0)
+  negative(Negative\n-1)
+  
+  news --> llm
+```
+
 <details>
 <summary>
 <strong>왜 멀티 에이전트 시스템이 필요할까?</strong>
