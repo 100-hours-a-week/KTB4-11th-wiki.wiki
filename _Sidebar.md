@@ -34,7 +34,7 @@
 
 ### 🤖 [[AI|AI-Wiki]]
 
-</details>
+- [[에이전트 동작 설계|Agent-Planning]]
 
 <details>
 <summary>조사</summary>
@@ -45,4 +45,3 @@
 - [[시장 분석 라이브러리|Planning-Market-Analysis-Libraries]]
 
 </details>
-- [[에이전트 동작 설계|Agent-Planning]]
