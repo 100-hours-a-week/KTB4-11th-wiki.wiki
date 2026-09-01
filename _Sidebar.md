@@ -32,3 +32,7 @@
 - [[사용자 페르소나|User Persona]]
 
 </details>
+
+## 프로젝트 설계
+### 📋 Frontend
+- [[기술 검토 및 스택 선정|Frontend Tech Stack Selection]]
