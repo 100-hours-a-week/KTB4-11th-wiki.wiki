@@ -35,5 +35,4 @@
 - [[AI 판단 설명|Planning-Decision-Explanation]]
 - [[뉴스 분석 구조 제안 — FinSMART|Planning-News-Analysis-Proposal]]
 - [[시장 분석 라이브러리|Planning-Market-Analysis-Libraries]]
-
 - [[에이전트 동작 설계|Agent-Planning]]
