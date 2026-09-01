@@ -1,7 +1,6 @@
 ## 위키 메뉴
 
 - [[홈|Home]]
-- [[프론트엔드 위키|Frontend-Wiki]]
 - [[백엔드 위키|Backend-Wiki]]
 - [[클라우드 위키|Cloud-Wiki]]
 - [[인공지능 위키|AI-Wiki]]
@@ -34,5 +33,5 @@
 </details>
 
 ## 프로젝트 설계
-### 📋 Frontend
+### 📋 [[Frontend|Frontend-Wiki]]
 - [[기술 검토 및 스택 선정|Frontend Tech Stack Selection]]
