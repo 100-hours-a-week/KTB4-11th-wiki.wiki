@@ -7,6 +7,7 @@
 ```mermaid
 flowchart LR
   db[(Database)]
-  agent((Agent))
+  agent1((Agent))
+  agent2((Analyst))
   navernews(Naver News)
 ```
