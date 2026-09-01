@@ -1,5 +1,7 @@
 # StockSpoon AI Wiki
 
+- [[AI 설계|AI‐Design]]
+
 ### [서비스 바로가기]()
 [AI Repository](https://github.com/100-hours-a-week/KTB4-11th-AI)
 
