@@ -30,7 +30,7 @@
 ### 📋 [[Front-end|Frontend-Wiki]]
 - [[기술 검토 및 스택 선정|Frontend Tech Stack Selection]]
 
-### ⚙️[[Back-end|Backend-Wiki]]
+### ⚙️ [[Back-end|Backend-Wiki]]
 
 ### 🤖 [[AI|AI-Wiki]]
 - [[에이전트 시스템|Planning-Agent-System]]
