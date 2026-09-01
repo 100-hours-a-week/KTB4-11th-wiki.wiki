@@ -30,7 +30,7 @@
 ### 📋 [[Frontend|Frontend-Wiki]]
 - [[기술 검토 및 스택 선정|Frontend Tech Stack Selection]]
 
-### 📋 [[AI|AI-Wiki]]
+### 🤖 [[AI|AI-Wiki]]
 - [[에이전트 시스템|Planning-Agent-System]]
 - [[AI 판단 설명|Planning-Decision-Explanation]]
 - [[뉴스 분석 구조 제안 — FinSMART|Planning-News-Analysis-Proposal]]
