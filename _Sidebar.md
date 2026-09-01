@@ -3,7 +3,6 @@
 - [[홈|Home]]
 - [[백엔드 위키|Backend-Wiki]]
 - [[클라우드 위키|Cloud-Wiki]]
-- [[인공지능 위키|AI-Wiki]]
 
 <details>
 <summary>애자일</summary>
@@ -22,10 +21,6 @@
 
 - [[기획|Planning]]
 - [[상품 범위와 MVP|Planning-Product-Scope]]
-- [[에이전트 시스템|Planning-Agent-System]]
-- [[AI 판단 설명|Planning-Decision-Explanation]]
-- [[뉴스 분석 구조 제안 — FinSMART|Planning-News-Analysis-Proposal]]
-- [[시장 분석 라이브러리|Planning-Market-Analysis-Libraries]]
 - [[제품 경험 원칙|Planning-Product-Experience]]
 - [[사용자 페르소나|User Persona]]
 
@@ -34,3 +29,9 @@
 ## 프로젝트 설계
 ### 📋 [[Frontend|Frontend-Wiki]]
 - [[기술 검토 및 스택 선정|Frontend Tech Stack Selection]]
+
+### 📋 [[AI|AI-Wiki]]
+- [[에이전트 시스템|Planning-Agent-System]]
+- [[AI 판단 설명|Planning-Decision-Explanation]]
+- [[뉴스 분석 구조 제안 — FinSMART|Planning-News-Analysis-Proposal]]
+- [[시장 분석 라이브러리|Planning-Market-Analysis-Libraries]]
