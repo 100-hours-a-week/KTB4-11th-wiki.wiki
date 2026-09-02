@@ -321,18 +321,5 @@ EC 두 대에서 각각 약 4개의 Container를 실행한다.
 </ul>
 </li>
 <li>
-<p><strong>private subnet 을 고려하지 않은 이유</strong></p>
-<ul>
-<li>현재 AI 서버, APP 서버는 실시간으로 외부 API 주가 데이터를 받아오기 위해 인터넷에 접근해야한다</li>
-<li><strong>V1에서 저장하는 데이터</strong>
-<ul>
-<li>사용자 식별 - oauth 토큰 정도</li>
-<li>모의투자 계좌 및 거래 데이터</li>
-<li>AI 매매 결과 및 리포트</li>
-</ul>
-</li>
-<li>개인 정보/실제 금융 정보도 존재하지 않고, 외부로 통신할 때마다 비용이 나가야하는걸 감수할만큼 private 에 넣을 이유가 없음</li>
-</ul>
-</li>
 </ol>
 <!-- notionvc: fc53a62f-a089-465d-ac01-1584c17ecbe7 -->
