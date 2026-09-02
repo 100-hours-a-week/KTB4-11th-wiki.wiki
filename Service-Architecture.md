@@ -24,10 +24,6 @@ flowchart TB
 
         RDS[("RDS<br/>PostgreSQL")]
 
-        subgraph STATIC["정적 호스팅"]
-            S3["S3"]
-            CDN["CloudFront"]
-        end
     end
 
     subgraph EXT["외부 API"]
