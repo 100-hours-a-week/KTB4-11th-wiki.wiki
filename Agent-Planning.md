@@ -296,110 +296,44 @@ df["roe_rank"] = df.groupby("sector")["roe"].rank(pct=True)
 
 ```mermaid
 flowchart TB
-    KIS(["증권사 API"])
-    DART(["DART Open API"])
-    NEWS(["뉴스 API"])
-
-    subgraph COLLECT["수집 · 계산 계층 · Code"]
-        direction LR
-        C1["OHLCV 수집<br/>15분 · 1시간 · 일봉"]
-        C2["지표 계산<br/>TA-Lib · 일목"]
-        C3["수급 집계<br/>외국인 · 기관 · 공매도"]
-        C4["재무비율 · 밸류에이션<br/>PIT 필터 · 섹터 순위"]
-        C5["뉴스 수집 · 중복 제거"]
-        C6["공시 수집 · 분류"]
-    end
-
     DB[("Database")]
 
-    SCREEN["유니버스 스크리닝<br/>하드 필터 · 거래대금 상위"]
-    TRIG{"트리거 감지<br/>지표 전환 · 신규 공시 · 급변"}
+    SCREEN["유니버스 스크리닝 · 트리거 감지<br/>Code"]
 
-    subgraph ANALYST["I. 분석가 팀 · LLM · 병렬"]
-        direction LR
-        A1["시장 분석"]
-        A2["재무 분석"]
-        A3["뉴스 분석"]
-        A4["공시 분석"]
-    end
-
-    SCORE["가중 합산 · 상위 N 선별<br/>Code"]
-
-    subgraph RESEARCH["II. 리서처 팀 · LLM"]
-        direction LR
-        R1["Bull 논거"]
-        R2["Bear 논거"]
-        R3["진행자 판정"]
-    end
-
+    ANALYST["I. 분석가 팀<br/>시장 · 재무 · 뉴스 · 공시"]
+    RESEARCH["II. 리서처 팀<br/>Bull vs Bear 토론"]
     TRADER["III. 트레이더<br/>결정 신호 · 근거 리포트"]
-
-    subgraph RISK["IV. 리스크 팀 · LLM"]
-        direction LR
-        K1["Risky"]
-        K2["Neutral"]
-        K3["Safe"]
-    end
-
+    RISK["IV. 리스크 팀<br/>Risky · Neutral · Safe"]
     MGR["V. 펀드 매니저<br/>최종 확정"]
-    VALID{"리스크 검증 · Code<br/>비중 20% · 손절 -7% · 국면 필터"}
-    EXEC["가상 주문 실행"]
 
-    FAST["Fast Path · Code<br/>손절 · 익절 · 상하한가 차단"]
-
-    KIS --> C1
-    KIS --> C3
-    KIS --> C4
-    DART --> C6
-    NEWS --> C5
-    C1 --> C2
-
-    C2 --> DB
-    C3 --> DB
-    C4 --> DB
-    C5 --> DB
-    C6 --> DB
+    VALID{"리스크 검증<br/>Code"}
+    EXEC["가상 주문"]
 
     DB --> SCREEN
-    SCREEN --> TRIG
-    TRIG -->|"변화 없음"| DB
-    TRIG -->|"변화 있음"| ANALYST
-
-    DB -.->|"도구 호출 · as_of 필터"| ANALYST
-    ANALYST --> DB
-    DB --> SCORE
-    SCORE --> RESEARCH
-    R1 --> R3
-    R2 --> R3
-    RESEARCH --> DB
-
-    DB --> TRADER
-    TRADER --> DB
-    DB --> RISK
-    K1 --> K2
-    K2 --> K3
+    SCREEN -->|"변화 감지된 종목만"| ANALYST
+    ANALYST --> RESEARCH
+    RESEARCH --> TRADER
+    TRADER --> RISK
     RISK --> MGR
-    MGR --> DB
-
-    DB --> VALID
+    MGR --> VALID
     VALID -->|"승인"| EXEC
     VALID -->|"거부"| DB
     EXEC --> DB
 
-    DB --> FAST
-    FAST --> EXEC
+    DB -.->|"as_of 필터 조회"| ANALYST
+    DB -.-> RESEARCH
+    DB -.-> TRADER
+    DB -.-> RISK
 
-    classDef source fill:#E8EAF6,stroke:#3F51B5,stroke-width:2px,color:#1A237E
     classDef code fill:#E0F2F1,stroke:#00897B,stroke-width:2px,color:#004D40
     classDef llm fill:#FFF3E0,stroke:#F57C00,stroke-width:2px,color:#E65100
     classDef store fill:#FCE4EC,stroke:#C2185B,stroke-width:3px,color:#880E4F
     classDef gate fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#F57F17
     classDef exec fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px,color:#4A148C
 
-    class KIS,DART,NEWS source
-    class C1,C2,C3,C4,C5,C6,SCREEN,SCORE,FAST code
-    class A1,A2,A3,A4,R1,R2,R3,TRADER,K1,K2,K3,MGR llm
+    class SCREEN code
+    class ANALYST,RESEARCH,TRADER,RISK,MGR llm
     class DB store
-    class TRIG,VALID gate
+    class VALID gate
     class EXEC exec
 ```
