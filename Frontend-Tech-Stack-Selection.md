@@ -243,15 +243,16 @@ TradingView Lightweight Charts는 금융 시계열 데이터 표현에 특화된
 실시간 갱신 | 시계열 데이터 갱신 API 제공 | 데이터 갱신 가능 | React Props 기반 갱신
 주요 용도 | 금융 시계열 차트 | 다양한 복합 시각화 | 일반적인 React 차트
 
->Apache ECharts도 캔들 차트와 확대·축소 기능을 제공하지만 StockSpoon에서 필요한 시각화는 대부분 가격과 수익률을 시간축으로 표현하는 금융 시계열 차트입니다. Recharts는 React와 결합하기 쉽지만 캔들·거래량을 조합한 상세 주식 차트를 구현하려면 별도 구현이 많이 필요합니다. Lightweight Charts는 <a href="https://tradingview.github.io/lightweight-charts/docs/series-types"><span><span>선·캔들·히스토그램 시리즈</span></span></a>, <a href="https://tradingview.github.io/lightweight-charts/tutorials/how_to/price-and-volume"><span><span>가격과 거래량의 결합</span></span></a> 및 <a href="https://tradingview.github.io/lightweight-charts/tutorials/customization/crosshair"><span><span>Crosshair</span></span></a>를 제공하므로 현재 요구사항에 가장 적합하다고 판단했습니다.
+>Apache ECharts도 캔들 차트와 확대·축소 기능을 제공하지만 StockSpoon에서 필요한 시각화는 대부분 가격과 수익률을 시간축으로 표현하는 금융 시계열 차트입니다. Recharts는 React와 결합하기 쉽고 선택한 데이터의 값을 정보 상자로 보여주는 Tooltip 컴포넌트를 제공하지만, 캔들·거래량을 조합한 상세 주식 차트를 구현하려면 별도 구현이 많이 필요합니다.
 
-종목 상세의 기본 차트와 자세한 차트는 같은 라이브러리로 구현합니다. 기본 차트에서는 가격 Line Series를 표시하고, 자세한 차트에서는 캔들·이동평균선·거래량 Series를 함께 표시합니다. AI 대결 그래프에서는 두 개의 Line Series를 이용하여 각 대상의 수익률을 비교합니다.
+Lightweight Charts는 [선·캔들·히스토그램 시리즈](https://tradingview.github.io/lightweight-charts/docs/series-types), [가격과 거래량의 결합](https://tradingview.github.io/lightweight-charts/tutorials/how_to/price-and-volume) 및 [Crosshair](https://tradingview.github.io/lightweight-charts/tutorials/customization/crosshair)를 제공합니다. 완성된 Tooltip UI는 제공하지 않지만 Crosshair 이동 이벤트에서 선택 시점의 데이터를 가져올 수 있습니다. StockSpoon은 차트마다 표시할 정보와 디자인이 다르므로 해당 데이터를 이용해 Tooltip을 직접 구현하는 방식이 적합하다고 판단했습니다.
 
 #### 적용 시 고려사항
-- 이동평균선은 라이브러리가 투자 지표를 자동으로 계산해 주는 기능으로 간주하지 않고, 백엔드에서 전달받거나 프론트엔드에서 동일한 산식으로 계산한 값을 Line Series로 표시합니다. 기간 버튼을 변경할 때는 해당 기간의 데이터를 다시 조회하고, 실시간 시세는 마지막 데이터만 갱신합니다.
-- Crosshair와 Tooltip은 차트별로 다른 정보를 표시합니다. 종목 차트에서는 날짜·시가·고가·저가·종가·거래량을 표시하고, 대결 그래프에서는 같은 시점의 비교 대상별 수익률을 표시합니다. 
-- 모바일 환경의 터치 이동과 확대·축소 동작도 함께 검증합니다. 라이브러리 제어 코드가 화면마다 반복되지 않도록 차트 생성·갱신·크기 조절·해제를 담당하는 공통 React 컴포넌트를 구성합니다. 
-- 또한 Lightweight Charts의 <a href="https://github.com/tradingview/lightweight-charts/blob/master/website/docs/intro.mdx"><span><span>TradingView 출처 표시 조건</span></span></a>을 확인하여 서비스에 반영합니다.
+- 이동평균선은 라이브러리가 자동으로 계산하지 않으므로 백엔드에서 전달받거나 합의된 산식으로 계산한 값을 Line Series로 표시합니다. 기간 버튼을 변경하면 해당 기간의 데이터를 다시 조회하고, 실시간 시세 수신 시에는 마지막 데이터를 갱신합니다.
+- Lightweight Charts는 Tooltip UI를 기본 제공하지 않으므로 Crosshair 이동 이벤트에서 선택 시점의 데이터를 받아 직접 구현합니다. 종목 차트에서는 날짜·시가·고가·저가·종가·거래량을 표시하고, 대결 그래프에서는 같은 시점의 비교 대상별 수익률을 표시합니다.
+- 모바일 환경에서도 Crosshair 이동, Tooltip 표시와 확대·축소가 터치 제스처로 정상적으로 동작하는지 검증합니다.
+- 라이브러리 제어 코드가 화면마다 반복되지 않도록 차트 생성·데이터 갱신·크기 조절·해제를 담당하는 공통 React 컴포넌트를 구성합니다.
+> Lightweight Charts는 라이선스에 따라 TradingView를 라이브러리 제작자로 명시하고 관련 링크를 제공해야 하므로, [TradingView 출처 표시 조건](https://github.com/tradingview/lightweight-charts/blob/master/website/docs/intro.mdx)을 확인하여 서비스 화면에 반영해야 합니다.
 
 ---
 
