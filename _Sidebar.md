@@ -32,6 +32,9 @@
 
 ### ⚙️ [[Backend|Backend-Wiki]]
 
+### ☁️ [[Cloud|Cloud-Wiki]]
+- [[EC2 + Docker Compose 기반 초기 배포 설계]]
+
 ### 🤖 [[AI|AI-Wiki]]
 
 - [[에이전트 동작 설계|Agent-Planning]]
