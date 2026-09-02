@@ -377,3 +377,33 @@ flowchart LR
     class DB store
 ```
 
+### 데이터 수집
+
+```mermaid
+flowchart LR
+    KIS(["증권사 API"])
+    DART(["DART"])
+    NEWS(["뉴스 API"])
+
+    OHLCV["OHLCV · 지표 계산"]
+    FLOW["수급 집계"]
+    FIN["재무 · PIT 필터"]
+    TEXT["뉴스 · 공시 정제"]
+
+    DB[("Database")]
+
+    KIS --> OHLCV --> DB
+    KIS --> FLOW --> DB
+    KIS --> FIN
+    DART --> FIN --> DB
+    NEWS --> TEXT
+    DART --> TEXT --> DB
+
+    classDef source fill:#E8EAF6,stroke:#3F51B5,stroke-width:2px,color:#1A237E
+    classDef code fill:#E0F2F1,stroke:#00897B,stroke-width:2px,color:#004D40
+    classDef store fill:#FCE4EC,stroke:#C2185B,stroke-width:3px,color:#880E4F
+
+    class KIS,DART,NEWS source
+    class OHLCV,FLOW,FIN,TEXT code
+    class DB store
+```
