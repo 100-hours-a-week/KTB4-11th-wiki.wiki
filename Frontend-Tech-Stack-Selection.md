@@ -212,8 +212,7 @@ StockSpoon은 사용자가 조회하는 종목에 따라 구독 대상을 변경
 ---
 
 ## 9️⃣ 금융 데이터 시각화 및 호가 UI
-- StockSpoon에서는 종목 가격, 캔들, 이동평균선, 거래량과 대결 수익률을 표현하는 다양한 차트가 필요합니다. 모든 차트는 확대·축소와 구간 이동을 지원하고, 사용자가 차트를 터치하거나 드래그했을 때 선택한 시점의 가격·거래량·수익률을 보여줘야 합니다.
-- 이러한 기능을 직접 구현하려면 Canvas 또는 SVG 렌더링뿐만 아니라 좌표 계산, 시간축과 가격축, 확대·축소, 터치 제스처와 Crosshair 처리를 모두 구현해야 합니다. 구현 및 유지보수 비용이 크다고 판단하여 검증된 차트 라이브러리를 사용하고자 합니다. 반면 호가창은 차트가 아니라 가격별 매수·매도 잔량을 표시하는 목록형 UI이므로 StockSpoon 화면에 맞게 직접 구현합니다.
+StockSpoon에서는 종목 가격, 캔들, 이동평균선, 거래량과 대결 수익률을 표현하는 다양한 차트가 필요합니다. 모든 차트는 확대·축소와 구간 이동을 지원하고, 사용자가 차트를 터치하거나 드래그했을 때 선택한 시점의 가격·거래량·수익률을 보여줘야 합니다.
 
 ### 구현 대상
 화면 | 표시 데이터 | 필요한 상호작용 | 구현 방식
@@ -227,10 +226,12 @@ AI vs 사용자 완료 | 사용자와 AI의 기간 수익률 | 확대·축소, �
 
 > 차트 위를 터치하거나 드래그할 때는 <strong>Crosshair</strong>로 선택 시점을 나타내고, <strong>Tooltip</strong>을 통해 해당 시점의 날짜·가격·거래량 또는 대상별 수익률을 표시
 
+이러한 기능을 직접 구현하려면 Canvas 또는 SVG 렌더링뿐만 아니라 좌표 계산, 시간축과 가격축, 확대·축소, 터치 제스처와 Crosshair 처리를 모두 구현해야 하는데, 구현 및 유지보수 비용이 크다고 판단하여 검증된 차트 라이브러리를 사용하고자 합니다. 반면 호가창은 차트가 아니라 가격별 매수·매도 잔량을 표시하는 목록형 UI이므로 StockSpoon 화면에 맞게 직접 구현합니다.
+
 ---
 
 ### 주식 및 리포트 차트 — TradingView Lightweight Charts
-TradingView Lightweight Charts는 금융 시계열 데이터 표현에 특화된 차트 라이브러리
+TradingView Lightweight Charts는 금융 시계열 데이터 표현에 특화된 차트 라이브러리입니다.
 
 선·캔들·히스토그램 시리즈와 시간축 확대·축소, 구간 이동 및 Crosshair를 지원하므로 StockSpoon의 종목 차트와 대결 수익률 그래프에 활용할 수 있습니다.
 
@@ -242,31 +243,30 @@ TradingView Lightweight Charts는 금융 시계열 데이터 표현에 특화된
 실시간 갱신 | 시계열 데이터 갱신 API 제공 | 데이터 갱신 가능 | React Props 기반 갱신
 주요 용도 | 금융 시계열 차트 | 다양한 복합 시각화 | 일반적인 React 차트
 
->Apache ECharts도 캔들 차트와 확대·축소 기능을 제공하지만 StockSpoon에서 필요한 시각화는 대부분 가격과 수익률을 시간축으로 표현하는 금융 시계열 차트입니다. Recharts는 React와 결합하기 쉽지만 캔들·거래량을 조합한 상세 주식 차트를 구현하려면 추가 작업이 필요합니다. Lightweight Charts는 <a href="https://tradingview.github.io/lightweight-charts/docs/series-types"><span><span>선·캔들·히스토그램 시리즈</span></span></a>, <a href="https://tradingview.github.io/lightweight-charts/tutorials/how_to/price-and-volume"><span><span>가격과 거래량의 결합</span></span></a> 및 <a href="https://tradingview.github.io/lightweight-charts/tutorials/customization/crosshair"><span><span>Crosshair</span></span></a>를 제공하므로 현재 요구사항에 가장 적합하다고 판단했습니다.
+>Apache ECharts도 캔들 차트와 확대·축소 기능을 제공하지만 StockSpoon에서 필요한 시각화는 대부분 가격과 수익률을 시간축으로 표현하는 금융 시계열 차트입니다. Recharts는 React와 결합하기 쉽지만 캔들·거래량을 조합한 상세 주식 차트를 구현하려면 별도 구현이 많이 필요합니다. Lightweight Charts는 <a href="https://tradingview.github.io/lightweight-charts/docs/series-types"><span><span>선·캔들·히스토그램 시리즈</span></span></a>, <a href="https://tradingview.github.io/lightweight-charts/tutorials/how_to/price-and-volume"><span><span>가격과 거래량의 결합</span></span></a> 및 <a href="https://tradingview.github.io/lightweight-charts/tutorials/customization/crosshair"><span><span>Crosshair</span></span></a>를 제공하므로 현재 요구사항에 가장 적합하다고 판단했습니다.
 
 종목 상세의 기본 차트와 자세한 차트는 같은 라이브러리로 구현합니다. 기본 차트에서는 가격 Line Series를 표시하고, 자세한 차트에서는 캔들·이동평균선·거래량 Series를 함께 표시합니다. AI 대결 그래프에서는 두 개의 Line Series를 이용하여 각 대상의 수익률을 비교합니다.
 
 #### 적용 시 고려사항
-- 이동평균선은 백엔드에서 전달받거나 합의된 산식으로 계산한 값을 별도의 Line Series로 표시합니다. 기간 변경 시 해당 범위의 데이터를 조회하고, 실시간 시세는 전체 데이터를 다시 그리지 않고 마지막 데이터만 갱신합니다.
-- Crosshair와 Tooltip은 차트별로 다른 정보를 표시합니다. 종목 차트에서는 날짜·시가·고가·저가·종가·거래량을 표시하고, 대결 그래프에서는 같은 시점의 비교 대상별 수익률을 표시합니다. 모바일 환경의 터치 이동과 확대·축소 동작도 함께 검증합니다.
-- 라이브러리 제어 코드가 화면마다 반복되지 않도록 차트 생성·갱신·크기 조절·해제를 담당하는 공통 React 컴포넌트를 구성합니다. 또한 Lightweight Charts의 <a href="https://github.com/tradingview/lightweight-charts/blob/master/website/docs/intro.mdx"><span><span>TradingView 출처 표시 조건</span></span></a>을 확인하여 서비스에 반영합니다.
+- 이동평균선은 라이브러리가 투자 지표를 자동으로 계산해 주는 기능으로 간주하지 않고, 백엔드에서 전달받거나 프론트엔드에서 동일한 산식으로 계산한 값을 Line Series로 표시합니다. 기간 버튼을 변경할 때는 해당 기간의 데이터를 다시 조회하고, 실시간 시세는 마지막 데이터만 갱신합니다.
+- Crosshair와 Tooltip은 차트별로 다른 정보를 표시합니다. 종목 차트에서는 날짜·시가·고가·저가·종가·거래량을 표시하고, 대결 그래프에서는 같은 시점의 비교 대상별 수익률을 표시합니다. 
+- 모바일 환경의 터치 이동과 확대·축소 동작도 함께 검증합니다. 라이브러리 제어 코드가 화면마다 반복되지 않도록 차트 생성·갱신·크기 조절·해제를 담당하는 공통 React 컴포넌트를 구성합니다. 
+- 또한 Lightweight Charts의 <a href="https://github.com/tradingview/lightweight-charts/blob/master/website/docs/intro.mdx"><span><span>TradingView 출처 표시 조건</span></span></a>을 확인하여 서비스에 반영합니다.
 
 ---
 
 ### 실시간 호가창 — React 직접 구현
 호가창은 일반적인 그래프가 아니라 가격별 매수·매도 잔량을 행 단위로 표시하는 목록형 UI입니다. 가격과 등락률, 잔량 및 잔량에 비례한 배경 막대를 표시하고 현재가를 기준으로 위·아래 가격대를 탐색할 수 있어야 합니다.
 
-전용 차트 라이브러리를 사용하면 호가 행의 배치, 스크롤 위치, 잔량 막대와 주문 입력의 연결을 StockSpoon 디자인에 맞게 수정하기 어렵습니다. 따라서 호가 데이터는 WebSocket으로 수신하고, 화면은 React와 Tailwind CSS로 직접 구현합니다.
+>전용 차트 라이브러리를 사용하면 호가 행의 배치, 스크롤 위치, 잔량 막대와 주문 입력의 연결을 StockSpoon 디자인에 맞게 수정하기 어렵습니다. 따라서 호가 데이터 수신에는 WebSocket을 사용하고, 화면은 React와 Tailwind CSS로 직접 구현하는 것이 적합하다고 생각했습니다.
 
 - 가격을 식별값으로 사용하는 매수·매도 호가 행 구성
 - 잔량 비율에 따른 배경 막대 표시
 - 현재가를 기준으로 매도·매수 호가 배치
 - 위·아래 가격대를 확인할 수 있는 상하 스크롤
-- 호가 선택 시 주문 가격 입력값에 반영
-- 가격 또는 잔량 변경 시 짧은 강조 효과 제공
+- 변경된 가격 또는 잔량에 짧은 시각적 강조 적용
 
 #### 적용 시 고려사항
-- WebSocket 이벤트가 발생할 때마다 호가창 전체를 갱신하지 않고 변경된 가격 행만 반영합니다. 여러 이벤트가 짧은 시간에 연속으로 들어오면 일정 단위로 묶어 렌더링 횟수를 줄입니다.
-- 호가 행의 수가 많지 않다면 가상 스크롤 라이브러리는 사용하지 않습니다. 실제 데이터 규모가 커져 렌더링 문제가 확인되는 경우에만 도입을 검토합니다. 실시간 변경 효과는 Framer Motion 대신 CSS 기반의 짧은 강조 효과를 우선 사용하여 숫자 확인을 방해하거나 렌더링 부담이 커지지 않도록 합니다.
-
+- WebSocket 이벤트가 발생할 때마다 호가창 전체를 다시 그리지 않고 변경된 가격 행만 갱신합니다. 여러 이벤트가 짧은 시간에 연속으로 들어오면 일정 단위로 묶어 렌더링 횟수를 줄입니다.
+- 호가 행의 수가 많지 않다면 가상 스크롤 라이브러리는 사용하지 않습니다. 실제 데이터 규모가 커져 렌더링 문제가 확인되는 경우에만 도입을 검토합니다. 가격과 잔량 변화 효과도 Framer Motion을 기본으로 사용하지 않고 CSS 전환이나 짧은 강조 효과로 처리합니다. 실시간 이벤트마다 복잡한 레이아웃 애니메이션을 실행하면 숫자 확인이 어렵고 렌더링 부담이 증가할 수 있기 때문입니다.
 ---
