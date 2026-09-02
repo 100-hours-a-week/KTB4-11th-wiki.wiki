@@ -320,10 +320,10 @@ flowchart TB
     VALID -->|"거부"| DB
     EXEC --> DB
 
-    DB -.->|"as_of 필터 조회"| ANALYST
-    DB -.-> RESEARCH
-    DB -.-> TRADER
-    DB -.-> RISK
+    DB <-.-|"as_of 필터 조회"| ANALYST
+    DB <-.- RESEARCH
+    DB <-.- TRADER
+    DB <-.- RISK
 
     classDef code fill:#E0F2F1,stroke:#00897B,stroke-width:2px,color:#004D40
     classDef llm fill:#FFF3E0,stroke:#F57C00,stroke-width:2px,color:#E65100
