@@ -295,45 +295,61 @@ df["roe_rank"] = df.groupby("sector")["roe"].rank(pct=True)
 ## 구조도
 
 ```mermaid
-flowchart TB
-    DB[("Database")]
+flowchart LR
+    subgraph SRC[" "]
+        direction TB
+        S1["📈 <b>Market</b><br/>OHLCV · 지표 · 일목"]
+        S2["💰 <b>Flow</b><br/>외국인 · 기관 · 공매도"]
+        S3["📰 <b>News</b><br/>뉴스 · 감성"]
+        S4["📊 <b>Fundamentals</b><br/>재무제표 · 컨센서스"]
+    end
 
-    SCREEN["유니버스 스크리닝 · 트리거 감지<br/>Code"]
+    subgraph RESEARCH["Researcher Team"]
+        direction TB
+        BULL["📈 <b>Bullish</b>"]
+        DISC(["Discussion"])
+        BEAR["📉 <b>Bearish</b>"]
+        BULL --- DISC --- BEAR
+    end
 
-    ANALYST["I. 분석가 팀<br/>시장 · 재무 · 뉴스 · 공시"]
-    RESEARCH["II. 리서처 팀<br/>Bull vs Bear 토론"]
-    TRADER["III. 트레이더<br/>결정 신호 · 근거 리포트"]
-    RISK["IV. 리스크 팀<br/>Risky · Neutral · Safe"]
-    MGR["V. 펀드 매니저<br/>최종 확정"]
+    TRADER["👤 <b>Trader</b><br/>결정 신호 · 근거 리포트"]
 
-    VALID{"리스크 검증<br/>Code"}
-    EXEC["가상 주문"]
+    subgraph RISK["Risk Management Team"]
+        direction TB
+        K1["🔴 Aggressive"]
+        K2["⚪ Neutral"]
+        K3["🔵 Conservative"]
+    end
 
-    DB --> SCREEN
-    SCREEN -->|"변화 감지된 종목만"| ANALYST
-    ANALYST --> RESEARCH
-    RESEARCH --> TRADER
-    TRADER --> RISK
-    RISK --> MGR
-    MGR --> VALID
-    VALID -->|"승인"| EXEC
-    VALID -->|"거부"| DB
-    EXEC --> DB
+    MGR["🎯 <b>Manager</b><br/>최종 확정"]
+    EXEC["💵 <b>Execution</b><br/>가상 주문"]
 
-    DB <-.-|"as_of 필터 조회"| ANALYST
-    DB <-.- RESEARCH
-    DB <-.- TRADER
-    DB <-.- RISK
+    SRC ==> RESEARCH
+    BULL ==>|"Buy Evidence"| TRADER
+    BEAR ==>|"Sell Evidence"| TRADER
+    TRADER ==>|"Transaction Proposal"| RISK
+    RISK ==> MGR
+    MGR ==>|"Decision"| EXEC
 
-    classDef code fill:#E0F2F1,stroke:#00897B,stroke-width:2px,color:#004D40
-    classDef llm fill:#FFF3E0,stroke:#F57C00,stroke-width:2px,color:#E65100
-    classDef store fill:#FCE4EC,stroke:#C2185B,stroke-width:3px,color:#880E4F
-    classDef gate fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#F57F17
-    classDef exec fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px,color:#4A148C
+    classDef src fill:#FFF8E1,stroke:#FFA000,stroke-width:2px,color:#E65100
+    classDef bull fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef bear fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    classDef disc fill:#FFF,stroke:#BDBDBD,stroke-width:1px,color:#616161
+    classDef trader fill:#F3E5F5,stroke:#8E24AA,stroke-width:2px,color:#4A148C
+    classDef risk fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef mgr fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A237E
+    classDef exec fill:#1E88E5,stroke:#1565C0,stroke-width:2px,color:#FFF
 
-    class SCREEN code
-    class ANALYST,RESEARCH,TRADER,RISK,MGR llm
-    class DB store
-    class VALID gate
+    class S1,S2,S3,S4 src
+    class BULL bull
+    class BEAR bear
+    class DISC disc
+    class TRADER trader
+    class K1,K2,K3 risk
+    class MGR mgr
     class EXEC exec
+
+    style SRC fill:none,stroke:none
+    style RESEARCH fill:#FFF3E0,stroke:#FB8C00,stroke-width:2px,color:#E65100
+    style RISK fill:#FFF,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
 ```
