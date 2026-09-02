@@ -33,7 +33,6 @@ flowchart TB
         LLM["LLM API<br/>Terra / Luna"]
     end
 
-    WEB -->|HTTPS| CDN --> S3
     WEB -->|HTTPS · REST| BE
 
     BE <-->|프라이빗 IP| RDS
