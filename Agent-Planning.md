@@ -191,11 +191,11 @@ df["roe_rank"] = df.groupby("sector")["roe"].rank(pct=True)
 
 동일 봉·동일 프롬프트 버전에 대해서는 재분석하지 않는다.
 
-#### 뉴스 분석 에이전트
+### 뉴스 분석 에이전트
 
-#### 공시 분석 에이전트
+### 공시 분석 에이전트
 
-#### 재무재표 분석 에이전트
+### 재무재표 분석 에이전트
 
 ```json
 {
@@ -292,7 +292,7 @@ df["roe_rank"] = df.groupby("sector")["roe"].rank(pct=True)
 `fiscal_period`와 `price_date`를 캐시 키에 분리해 포함한다.
 분기 공시가 없으면 재분석 없이 밸류에이션만 재계산한다.
 
-### 구조도
+## 구조도
 
 ```mermaid
 flowchart TB
