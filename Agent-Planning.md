@@ -56,6 +56,72 @@
 
 ### 공시 분석 에이전트
 
+### 재무재표 분석 에이전트
+
+기업의 재무 상태와 밸류에이션을 평가한다.
+재무제표는 이미 정형 데이터이므로 지표 계산은 코드가 수행하며,
+LLM은 섹터 내 상대 위치와 항목 간 관계를 해석한다.
+
+**1단계 — 원천 데이터 조회**
+
+| 도구 | 파라미터 | 반환 |
+|---|---|---|
+| `get_financial_statements` | symbol, period | 재무상태표, 손익계산서 (분기/연간) |
+| `get_financial_ratios` | symbol | 수익성·안정성·성장성·활동성 비율 |
+| `get_consensus` | symbol | 추정 실적, 목표주가, 투자의견 |
+| `get_sector_peers` | symbol | 동종 업계 종목 목록 및 지표 |
+
+**2단계 — 파생 지표 계산 (코드)**
+
+| 구분 | 지표 | 산식 |
+|---|---|---|
+| 밸류에이션 | PER | 시가총액 / 지배주주순이익(TTM) |
+| | PBR | 시가총액 / 자본총계 |
+| | PSR | 시가총액 / 매출액(TTM) |
+| | EV/EBITDA | (시총 + 순차입금) / EBITDA |
+| 수익성 | ROE | 순이익 / 자본총계 |
+| | ROA | 순이익 / 자산총계 |
+| | 영업이익률 | 영업이익 / 매출액 |
+| 안정성 | 부채비율 | 부채총계 / 자본총계 |
+| | 유동비율 | 유동자산 / 유동부채 |
+| | 이자보상배율 | 영업이익 / 이자비용 |
+| 성장성 | 매출 성장률 | YoY, 3년 CAGR |
+| | 영업이익 성장률 | YoY, 3년 CAGR |
+| | EPS 성장률 | YoY, 3년 CAGR |
+| 이벤트 | 실적 서프라이즈 | (실제 영업이익 − 컨센서스) / \|컨센서스\| |
+| | 발표 후 경과일 | 현재일 − 실적발표일 |
+
+**3단계 — 섹터 내 순위 정규화**
+
+절대값은 업종 간 비교가 불가능하므로 섹터 내 백분위 순위로 변환한다.
+은행 PBR 0.4와 바이오 PBR 8은 절대값 비교가 무의미하다.
+
+```python
+df["per_rank"] = df.groupby("sector")["per"].rank(pct=True)
+df["roe_rank"] = df.groupby("sector")["roe"].rank(pct=True)
+```
+
+**데이터 정합성 규칙 (Point-in-Time)**
+
+| 항목 | 규칙 | 근거 |
+|---|---|---|
+| 재무제표 사용 시점 | 공시 접수일(`rcept_dt`) 이후에만 참조 | 분기보고서는 분기 종료 후 45일 이내 제출. 미제출 기간에 참조 시 look-ahead |
+| 정정 공시 | 발표 시점의 값을 사용, 정정 이력은 별도 보존 | 최종 확정치를 과거 시점에 적용하면 미래 정보 유입 |
+| TTM 계산 | 발표된 분기만 누적 | 미발표 분기 추정 금지 |
+| 컨센서스 | 실적 발표 직전 시점의 값 고정 | 발표 후 갱신된 컨센서스로 서프라이즈 계산 시 순환 참조 |
+| 결측 처리 | 섹터 중앙값 대입 금지, `null` 유지 | 결측 자체가 정보 (신규 상장, 관리종목 등) |
+
+**갱신 주기**
+
+재무제표는 분기 단위로 갱신되므로 사이클마다 재조회하지 않는다.
+
+| 데이터 | 갱신 시점 |
+|---|---|
+| 재무제표·비율 | 분기 공시 접수 시 |
+| 컨센서스 | 주 1회 |
+| 밸류에이션 (PER/PBR 등) | 일 1회 (주가 변동 반영) |
+| 섹터 순위 | 일 1회 |
+
 ## 동작 결과
 
 ### 시장 분석 에이전트
@@ -131,6 +197,100 @@
 
 #### 재무재표 분석 에이전트
 
+```json
+{
+  "agent": "fundamentals_analyst",
+  "symbol": "005930",
+  "as_of": "2026-09-02T14:00:00+09:00",
+  "fiscal_period": "2026Q2",
+  "disclosure_date": "2026-08-14",
+  "sector": "Semiconductors",
+  "peer_count": 34,
+
+  "by_category": {
+    "valuation": {
+      "reading": "PER 18.4 (sector pct 68), PBR 1.6 (pct 55), EV/EBITDA 7.2 (pct 41)",
+      "signal": -0.2
+    },
+    "profitability": {
+      "reading": "ROE 14.2% (pct 78), operating margin 21.3% (pct 82)",
+      "signal": 0.5
+    },
+    "stability": {
+      "reading": "Debt-to-equity 38%, current ratio 2.1, interest coverage 14.7x",
+      "signal": 0.6
+    },
+    "growth": {
+      "reading": "Revenue +12.4% YoY, operating income +31.2% YoY, 3Y EPS CAGR 8.1%",
+      "signal": 0.7
+    },
+    "earnings_event": {
+      "reading": "Q2 operating income beat consensus by 14.2%, 19 days since announcement",
+      "signal": 0.6
+    }
+  },
+
+  "sector_relative": {
+    "valuation_percentile": 0.68,
+    "quality_percentile": 0.80,
+    "growth_percentile": 0.74,
+    "note": "Above-median valuation offset by top-quintile quality and growth"
+  },
+
+  "consensus": {
+    "analyst_count": 27,
+    "target_price": 89000,
+    "upside_pct": 16.6,
+    "revision_trend_3m": "upward"
+  },
+
+  "conflicts": [
+    "Valuation is in the expensive tercile while quality and growth are top-quintile — momentum and value factors point in opposite directions",
+    "Operating income growth (+31.2%) far exceeds revenue growth (+12.4%), indicating margin expansion that may not be sustainable"
+  ],
+
+  "data_quality": {
+    "statements_available": true,
+    "consensus_available": true,
+    "missing_fields": [],
+    "staleness_days": 19
+  },
+
+  "confidence": 0.72,
+  "summary": "Strong profitability and accelerating earnings growth with a healthy balance sheet. Valuation is above the sector median, so the case depends on the post-earnings drift continuing rather than on a valuation discount.",
+  "summary_ko": "수익성이 견조하고 이익 성장이 가속 중이며 재무구조도 안정적이다. 다만 밸류에이션이 섹터 중앙값을 상회해, 저평가 매력보다는 실적 발표 후 표류(PEAD) 지속 여부가 관건이다."
+}
+```
+
+**필드 설계 근거**
+
+| 필드 | 용도 | 소비 주체 |
+|---|---|---|
+| `signal` | -1~+1 스케일 정규화 값 | 가중 합산 노드 |
+| `sector_relative` | 섹터 내 백분위 | 리서처 팀 (동종 대비 논거) |
+| `earnings_event` | PEAD 구간 판정 | 트레이더 (이벤트 가점) |
+| `consensus.revision_trend_3m` | 추정치 상향/하향 방향 | Bull/Bear 리서처 |
+| `conflicts` | 팩터 간 상충 명시 | Bull/Bear 리서처 |
+| `data_quality` | 결측·경과일 | 리스크 관리 팀 (신뢰도 하향 판단) |
+| `staleness_days` | 최근 공시 후 경과일 | 90일 초과 시 `confidence` 자동 감쇄 |
+
+**제약 사항**
+
+- 에이전트는 매수·매도를 권고하지 않는다. 재무 상태 평가와 시사점만 산출한다.
+- 재무 비율을 LLM이 직접 계산하지 않는다. 반드시 도구 호출로 얻는다.
+- 절대값 단독 판단을 금지한다. 반드시 섹터 내 상대 위치와 함께 해석한다.
+- 미발표 분기를 추정하지 않는다. 결측은 `data_quality.missing_fields`에 기록한다.
+- 밸류에이션과 성장성이 상충하는 경우 `conflicts`에 반드시 기록한다.
+
+**저장 정책**
+
+```
+캐시 키: {symbol}:fundamentals:{fiscal_period}:{price_date}:{prompt_version}
+```
+
+재무제표 기반 항목은 분기 단위, 밸류에이션은 일 단위로 갱신되므로
+`fiscal_period`와 `price_date`를 캐시 키에 분리해 포함한다.
+분기 공시가 없으면 재분석 없이 밸류에이션만 재계산한다.
 
 ### 구조도
 
