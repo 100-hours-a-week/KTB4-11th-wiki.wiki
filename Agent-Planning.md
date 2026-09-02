@@ -377,25 +377,3 @@ flowchart LR
     class DB store
 ```
 
-### 시장 분석 에이전트
-
-```mermaid
-flowchart LR
-    DB[("Database")]
-
-    OBS["가격 · 거래량<br/>관찰"]
-    SEL["지표 선택<br/>최대 8개"]
-    INT["해석"]
-    REP["JSON 리포트"]
-
-    DB --> OBS --> SEL
-    SEL -.->|"도구 호출<br/>as_of 필터"| DB
-    DB -.->|"지표 리포트"| INT
-    SEL --> INT --> REP --> DB
-
-    classDef llm fill:#FFF3E0,stroke:#F57C00,stroke-width:2px,color:#E65100
-    classDef store fill:#FCE4EC,stroke:#C2185B,stroke-width:3px,color:#880E4F
-
-    class OBS,SEL,INT,REP llm
-    class DB store
-```
