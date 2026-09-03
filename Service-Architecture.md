@@ -123,8 +123,6 @@ flowchart TB
     VALIDATE -->|거부| RDS
     EXECUTE --> RDS
 
-    RDS --> FAST
-
     classDef sched fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#F57F17
     classDef code fill:#E0F2F1,stroke:#00897B,stroke-width:2px,color:#004D40
     classDef llm fill:#FFF3E0,stroke:#F57C00,stroke-width:2px,color:#E65100
