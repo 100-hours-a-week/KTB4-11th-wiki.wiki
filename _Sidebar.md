@@ -31,7 +31,7 @@
 - [[기술 검토 및 스택 선정|Frontend Tech Stack Selection]]
 
 ### ⚙️ [[Backend|Backend-Wiki]]
-- [ERD 설계](ERD 설계)
+- [[ERD|Backend ‐ ERD]]
 
 ### ☁️ [[Cloud|Cloud-Wiki]]
 - [[EC2 + Docker Compose 기반 초기 배포 설계]]
