@@ -147,8 +147,6 @@ flowchart TB
 | 에이전트 실행 모듈 | RDS, LLM API | 외부 API 장애 시 재시도 큐로 격리 |
 | Fast Path | RDS만 | LLM·외부 API 장애와 무관하게 항상 동작 |
 
-⚠️ **Fast Path를 별도 모듈로 분리한 이유**: 손절·익절은 시장 급변 시 지연 없이 실행되어야 한다. LLM API가 느려지거나 장애가 나도 Fast Path는 영향받지 않아야 한다.
-
 ## 데이터 계층
 
 ### 저장 정책
