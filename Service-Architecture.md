@@ -105,7 +105,6 @@ flowchart TB
         VALIDATE["리스크 검증 모듈<br/>코드 규칙"]
         EXECUTE["가상 주문 모듈"]
 
-        FAST["Fast Path<br/>손절 · 익절 즉시 처리"]
     end
 
     RDS[("RDS")]
@@ -125,7 +124,6 @@ flowchart TB
     EXECUTE --> RDS
 
     RDS --> FAST
-    FAST --> EXECUTE
 
     classDef sched fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#F57F17
     classDef code fill:#E0F2F1,stroke:#00897B,stroke-width:2px,color:#004D40
