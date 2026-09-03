@@ -100,7 +100,6 @@ flowchart TB
             AG5["매니저"]
         end
 
-        VALIDATE["리스크 검증 모듈<br/>코드 규칙"]
         EXECUTE["가상 주문 모듈"]
 
     end
@@ -114,9 +113,7 @@ flowchart TB
 
     AG1 --> AG2 --> AG3 --> AG4 --> AG5
     AGENTS <-.-> RDS
-    AG5 --> VALIDATE
-    VALIDATE -->|승인| EXECUTE
-    VALIDATE -->|거부| RDS
+    AG5 --> EXECUTE
     EXECUTE --> RDS
 
     classDef sched fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#F57F17
