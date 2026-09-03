@@ -25,6 +25,7 @@ UI 라이브러리 | React | 19.2.x | 선정
 프레임워크 | Next.js | 16.3.x | 선정
 언어 | TypeScript | 5.9.x | 선정
 서버 상태 관리 | TanStack Query | 5.x | 선정
+클라이언트 상태 관리 | Zustand | 5.x | 선정
 폼 상태 관리 | React Hook Form | 7.x | 선정
 런타임 검증 | Zod | 4.x | 선정
 스타일링 | Tailwind CSS | 4.x | 선정
