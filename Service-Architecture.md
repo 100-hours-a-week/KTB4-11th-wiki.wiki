@@ -113,7 +113,7 @@ flowchart TB
     RDS --> AGENTS
 
     AG1 --> AG2 --> AG3 --> AG4 --> AG5
-    AGENTS <-.->|as_of 필터 조회| RDS
+    AGENTS <-.-> RDS
     AG5 --> VALIDATE
     VALIDATE -->|승인| EXECUTE
     VALIDATE -->|거부| RDS
