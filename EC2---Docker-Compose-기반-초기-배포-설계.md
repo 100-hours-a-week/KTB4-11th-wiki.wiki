@@ -317,4 +317,10 @@ CPU, RAM 상한선을 정해두는 방법으로는,
 
 ### [서버 구조 산정]
 
-<img width="491" height="651" alt="image" src="https://github.com/user-attachments/assets/1606d660-b719-489e-b452-91933e406b7e" />
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/94f9c2a3-b238-4a90-9743-cf81a3d40108"
+    alt="image"
+    width="900"
+  />
+</p>
