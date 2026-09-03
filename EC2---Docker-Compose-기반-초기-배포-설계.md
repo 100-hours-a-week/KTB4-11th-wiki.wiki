@@ -180,6 +180,12 @@ S3: 재테크 공부를 하기 위해 여러 리포트를 조회하고 오래 �
 => **결론:** GCP는 제공 크레딧 자체는 더 크지만 90일이라는 사용 기한이 있다.  
 현재 V1 운영 패턴에서는 AWS의 최대 $200 크레딧으로 약 **4.8개월 운영 가능**하므로 **AWS를 선택한다.**
 
+> **[비용 산정 근거]**
+> 1. [AWS Pricing Calculator](https://calculator.aws/#/createCalculator/ec2-enhancement)
+> 2. [Google Cloud Pricing Calculator](https://cloud.google.com/products/calculator)
+> 3. [AWS Free Tier 공식 페이지](https://aws.amazon.com/ko/free/)
+> 4. [GCP 무료 체험 공식 FAQ](https://cloud.google.com/signup-faqs?hl=ko)
+
 # AWS에서 무엇을 사용할 것인가?
 
 우리의 목표: 빠르고 가성비있게 서비스가 배포되기를 원함.
