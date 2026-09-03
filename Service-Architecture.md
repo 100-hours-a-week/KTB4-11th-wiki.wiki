@@ -136,7 +136,6 @@ flowchart TB
 | 수집 모듈 | 증권사 API, DART, 뉴스 API | 외부 API 장애 시 이 모듈만 실패 |
 | 피처 계산 모듈 | RDS (읽기·쓰기) | 순수 계산, 외부 API 무관 |
 | 에이전트 실행 모듈 | RDS, LLM API | 외부 API 장애 시 재시도 큐로 격리 |
-| Fast Path | RDS만 | LLM·외부 API 장애와 무관하게 항상 동작 |
 
 ## 데이터 계층
 
