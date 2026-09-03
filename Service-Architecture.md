@@ -91,8 +91,6 @@ flowchart TB
             F3["패턴 감지"]
         end
 
-        TRIGGER["변화 감지 모듈"]
-
         subgraph AGENTS["에이전트 실행 모듈 · LangGraph"]
             direction LR
             AG1["분석가 팀"]
@@ -112,9 +110,7 @@ flowchart TB
     CRON --> COLLECT
     COLLECT --> FEATURE
     FEATURE --> RDS
-    RDS --> TRIGGER
-    TRIGGER -->|변화 있음| AGENTS
-    TRIGGER -->|변화 없음| RDS
+    RDS --> AGENTS
 
     AG1 --> AG2 --> AG3 --> AG4 --> AG5
     AGENTS <-.->|as_of 필터 조회| RDS
