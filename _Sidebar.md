@@ -35,6 +35,7 @@
 
 ### ☁️ [[Cloud|Cloud-Wiki]]
 - [[EC2 + Docker Compose 기반 초기 배포 설계]]
+- [[CI(지속적 통합) 파이프라인 설계]]
 
 ### 🤖 [[AI|AI-Wiki]]
 
