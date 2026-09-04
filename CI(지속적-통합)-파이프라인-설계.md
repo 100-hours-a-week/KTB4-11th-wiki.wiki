@@ -148,7 +148,7 @@ jobs:
        - name: Build
          run: ./gradlew build --build-cache
 ```
-#### AI CI
+
 #### AI CI
 - 사용 기술 스택: **LangGraph** **/ Python**
 - 개발 인원: 2명
