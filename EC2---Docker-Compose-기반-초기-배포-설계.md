@@ -313,7 +313,218 @@ CPU, RAM 상한선을 정해두는 방법으로는,
     - 배포/롤백 방법
     - 각각 따로 설정이 필요함
 2. 도커 사용
-    - 설정을 하나의 방식으로 관리할 수 있음.
+    - Docker compose.yaml 파일 하나에 여러 애플리케이션의 실행 방법, 재시작 방법, 자원 제한 방법, 배포 방법, 자원 상한선 설정 모두 정의할 수 있다.
+    
+(예시)
+```yaml
+name: stockspoon
+
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    volumes:
+      # Nginx 설정 파일
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+      # Let's Encrypt 인증서가 EC2에 설치되어 있다는 전제
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+    networks:
+      - edge
+
+    # 2 vCPU EC2 기준
+    cpus: "0.10"
+    cpu_shares: 128
+    mem_limit: 256m
+    mem_reservation: 128m
+    pids_limit: 128
+
+    init: true
+    restart: unless-stopped
+    logging: *default-logging
+
+
+  frontend:
+    # GitHub Actions에서 빌드하여 ECR에 Push한 이미지
+    image: ${ECR_REGISTRY}/stockspoon-frontend:${IMAGE_TAG}
+
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+
+      # Node.js Heap이 과도하게 증가하지 않도록 제한
+      NODE_OPTIONS: "--max-old-space-size=384"
+
+    expose:
+      - "3000"
+
+    networks:
+      - edge
+
+    # 2 vCPU EC2 기준
+    cpus: "0.15"
+    cpu_shares: 256
+    mem_limit: 512m
+    mem_reservation: 256m
+    pids_limit: 128
+
+    init: true
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))\""
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+    restart: unless-stopped
+    logging: *default-logging
+
+
+  backend:
+    # GitHub Actions에서 빌드하여 ECR에 Push한 이미지
+    image: ${ECR_REGISTRY}/stockspoon-backend:${IMAGE_TAG}
+
+    env_file:
+      - ./env/backend.env
+
+    environment:
+      # 컨테이너 메모리 제한보다 JVM Heap을 낮게 설정
+      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx768m"
+
+    expose:
+      - "8080"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - edge
+      - data
+
+    # 2 vCPU EC2 기준
+    cpus: "0.70"
+    cpu_shares: 512
+    mem_limit: 1g
+    mem_reservation: 768m
+    pids_limit: 256
+
+    init: true
+
+    healthcheck:
+      # Backend 이미지에 wget 또는 curl이 설치되어 있어야 함
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health || exit 1"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+    stop_grace_period: 30s
+    restart: unless-stopped
+    logging: *default-logging
+
+
+  db:
+    # 운영에서는 원하는 PostgreSQL Major 버전을 고정하고,
+    # 더 엄격하게 관리하려면 이미지 Digest까지 고정
+    image: postgres:16-alpine
+
+    env_file:
+      - ./env/db.env
+
+    environment:
+      TZ: Asia/Seoul
+
+    volumes:
+      # PostgreSQL 데이터 영속화
+      - postgres_data:/var/lib/postgresql/data
+
+    # DB 포트는 외부에 공개하지 않음
+    # Backend만 내부 Docker 네트워크를 통해 db:5432로 접근
+
+    networks:
+      - data
+
+    # DB 자원 우선 배정
+    cpus: "0.90"
+    cpu_shares: 1024
+    mem_limit: 1536m
+    mem_reservation: 1g
+    pids_limit: 256
+
+    # PostgreSQL의 공유 메모리 영역
+    shm_size: 128m
+
+    # 소규모 서비스 기준 PostgreSQL 설정
+    command:
+      - postgres
+      - -c
+      - max_connections=50
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=64MB
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+    stop_grace_period: 60s
+    restart: unless-stopped
+    logging: *default-logging
+
+
+networks:
+  # Nginx, Frontend, Backend 통신용
+  edge:
+    driver: bridge
+
+  # Backend와 DB 통신용
+  # Nginx와 Frontend는 DB 네트워크에 접근하지 못함
+  data:
+    driver: bridge
+
+
+volumes:
+  postgres_data:
+    driver: local
+```
+
 
 → 운영 안정성을 위해 자원의 상한선을 정하는 방법 두가지 중, 개발 편의를 위해 Docker를 사용하겠습니다.
 
