@@ -46,19 +46,120 @@
     - 하지만 GitHub Actions로 충분한 상황에서 CI 관리 지점을 AWS까지 늘릴 필요가 없음
 #### 결론
 → **GitHub Actions를 CI 도구로 선정한다.**
+
+
 # CI 설계
 ## 설계 기준
 1. 개발자가 의도한 대로 기능이 예상대로 제대로 동작 → 테스트 코드 실행
 2. 빌드 가능한 코드인지 확인 → 직접 빌드
-3. 빠르게 확인 → 캐시
+3. 빠르게 확인 → 캐시, 테스트가 오래 걸리는 도구 배제, 기능 작동에 문제 없는 범위까지 과도하게 잡아내는 옵션 배제
+4. 개발자의 실수를 보완해줄 수 있는 코드 품질 분석 도구 선택 → 위의 조건을 충족하는 선에서 코드(JS, Java, Python)마다 특성을 고려한 코드 품질 분석 도구를 선택
 
-#### Frontend CI
+---
+
+## 코드 검증 도구 선택 
+
+| 레이어 | 도구 | 켠 것 |
+|---|---|---|
+| Frontend | Biome (린트만) | correctness · suspicious · security |
+| Backend | SpotBugs | CORRECTNESS · MT_CORRECTNESS · SECURITY · STYLE |
+| AI | Ruff | F · B · S · ASYNC · I |
+
+### Biome
+
+ESLint가 JS로 AST를 순회하고 플러그인을 개별 로딩하는 반면, Biome은 Rust로 작성돼 코어를 병렬로 쓴다. 같은 규모의 프로젝트에서 **ESLint 20~60초 → Biome 1~3초**. 검사 강도가 아니라 구현 차이다.
+
+린트와 포맷이 명령어부터 분리돼 있어(`biome lint` / `biome format` / `biome ci`) 필요한 쪽만 쓸 수 있다. v1에서는 포매터를 끄고 린터만 사용한다.
+
+한계 — Next.js 전용 룰(`next/image` 사용 권고 등)과 타입 정보가 필요한 룰은 커버하지 못한다. 전자는 최적화 권고라 급하지 않고, 후자는 `tsc --noEmit`이 담당한다.
+
+### SpotBugs
+
+소스가 아니라 **컴파일된 바이트코드**를 읽는다. 컴파일러가 타입을 확정하고 제어 흐름을 정리해둔 상태라, 분기를 따라가며 "이 경로로 오면 null" 같은 데이터 흐름 분석이 가능하다.
+
+그래서 소스만 봐서는 못 잡는 것들이 걸린다. 예를 들어 `List<Long>`에 `contains(3)`을 호출하는 코드는 문법도 컴파일도 정상이지만, 바이트코드에서는 `Integer`가 `Long` 컬렉션에 들어가는 게 그대로 보여 "항상 false"임이 드러난다.
+
+V1에서는 탐지 카테고리를 4개로 좁혀 노이즈를 줄였다.
+
+### Ruff
+
+Python은 컴파일 단계가 없어서 문법이 멀쩡해도 실행 중에 `NameError`, `TypeError`가 난다. Ruff는 그 자리를 메우는 도구다 — 자바로 치면 컴파일러가 하던 역할의 일부를 맡는다.
+
+규칙이 접두어로 묶여 있어 필요한 것만 켤 수 있다(`F` 버그, `B` 버그 패턴, `S` 보안, `ASYNC` 비동기, `I` import 정렬). 특히 `ASYNC`는 async 함수 안의 동기 I/O 호출을 잡는데, 이벤트 루프를 멈추게 하는 유형이라 부하 상황에서만 드러나 테스트로는 발견되지 않는다.
+
+포매터 옵션은 의도적으로 거의 없다(Black 철학).
+
+---
+
+
+
+### Frontend CI
 - 사용 기술 스택: **Next.js / TypeScript**
 - 개발 인원: 1명
 - 브랜치 전략
     - main, dev로 나눠서 개발
     - dev에는 직접 commit 및 push, 배포를 위해서는 main에 바로 merge
     - 가끔 긴급한 수정 사항이 발생할 때는 main에 바로 commit할 수도 있다
+#### 디렉터리 배치
+
+`biome.json`은 **`package.json`과 같은 폴더**에 둔다.
+
+```
+레포루트/
+├── package.json          # scripts 추가
+├── package-lock.json
+├── biome.json            # 신규
+├── tsconfig.json
+├── app/
+└── .github/workflows/
+    └── ci.yaml           # 스텝 추가
+```
+
+#### 설치 (레포 루트에서) - Biome
+
+```bash
+npm i -D --save-exact @biomejs/biome
+npx biome init          # biome.json 생성 후 아래 내용으로 교체
+```
+
+### `biome.json` (신규)
+
+```json
+{
+  "$schema": "https://biomejs.dev/schemas/2.0.0/schema.json",
+  "files": {
+    "includes": ["**", "!**/.next", "!**/node_modules", "!**/dist"]
+  },
+  "formatter": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "correctness": "error", // 실제 버그 
+      "suspicious": "error", // 버그 가능성
+      "security": "off", 
+      "style": "off", // 컨벤션 = 협업용
+      "a11y": "off", // 접근성 
+      "complexity": "off",
+      "performance": "off"
+    }
+  }
+}
+```
+rules 안에 biome이 제공하는 검사항목 중 필요한 기능만 옵션으로 켜고 끌 수 있다.
+버그 동작과 무관한 검사항목(협업용을 위한 검사항목, 과도하게 잡아내는 검사항목)은 off로 처리하였다.
+
+### `package.json` (scripts에 2줄 추가)
+
+```json
+"scripts": {
+  "lint": "biome lint .",
+  "typecheck": "tsc --noEmit"
+}
+```
+
+### `.github/workflows/ci.yaml`
+
 ```yaml
 name: Frontend CI
 on:
@@ -69,7 +170,14 @@ on:
     paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
       - "**/*.md"
       - "docs/**"
-# 같은 브랜치에 새로운 push가 오면 이전 작업은 취소한다.
+  pull_request: # 머지 전에 막으려면 필요  ← 추가
+    branches:
+      - dev
+      - main
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+# 같은 브랜치에 새로운 push가 오면 이전 작업은 취소한다
 concurrency:
   group: fe-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -77,7 +185,7 @@ jobs:
   test-build:
     runs-on: ubuntu-26.04
     steps:
-      # 1. ci runner에 repo의 코드를 가져온다
+      # 1. CI Runner에 Repo의 코드를 가져온다
       - name: Checkout
         uses: actions/checkout@v4
       # 2. 환경 설정 및 의존성 캐시 진행
@@ -95,26 +203,109 @@ jobs:
           key: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
           restore-keys: |
             ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
-      # 4. 의존성 설치 (여기서 의존성 캐시된 부분이 존재하면, 재사용하여 설치 시간 단축 가능하다)
+      # 4. 의존성 설치
       - name: Install dependencies
         run: npm ci
-      # 5. 테스트 코드 실행을 통해 개발자가 예상한 대로 코드가 동작하는 지 확인한다. 
+      # 5. 린트 — 3~5초. - 여기서 Biome 도구 사용됨.
+      - name: Lint
+        run: npm run lint
+      # 6. 타입 검사 — 린트에서 막혀도 타입 에러는 같이 보여준다  
+      - name: Typecheck
+        if: always()
+        run: npm run typecheck
+      # 7. 테스트 코드 실행
       - name: Test
         run: npm test
-      # 6. 빌드를 하여 배포가 가능한 상태인지 확인한다
+      # 8. 빌드를 하여 배포가 가능한 상태인지 확인한다
       - name: Build
         run: npm run build
 ```
-#### Backend CI
+
+### Backend CI
 - 사용 기술 스택: **Spring Boot / Java**
 - 개발 인원: 1명
 - 브랜치 전략
     - main, dev로 나눠서 개발
     - dev에는 직접 commit 및 push, 배포를 위해서는 main에 바로 merge
     - 가끔 긴급한 수정 사항이 발생할 때는 main에 바로 commit할 수도 있다
+#### 디렉터리 배치
+
+```
+레포루트/
+├── build.gradle
+├── config/
+│   └── spotbugs/
+│       └── include.xml   # 신규
+├── src/
+└── .github/workflows/
+    └── ci.yaml           # 스텝 추가
+```
+
+#### `build.gradle` (추가) - spotbugs를 사용하기 위한 설정
+
+```groovy
+plugins {
+    id 'com.github.spotbugs' version '6.0.15'   // plugins.gradle.org에서 최신 확인
+}
+
+spotbugs {
+    includeFilter = file("config/spotbugs/include.xml")
+    reportLevel   = com.github.spotbugs.snom.Confidence.valueOf('HIGH')
+    effort        = com.github.spotbugs.snom.Effort.valueOf('DEFAULT')
+}
+
+tasks.named('spotbugsMain') {
+    reports { html.required = true }   // 실패 시 아티팩트로 받아볼 리포트
+}
+
+tasks.named('spotbugsTest') { enabled = false }   // 테스트 코드는 검사 안 함
+```
+
+#### `config/spotbugs/include.xml` (신규) - Spotbugs에서 원하는 검사항목만 선택하여 추가
+
+```xml
+<FindBugsFilter>
+  <Match><Bug category="CORRECTNESS"/></Match>
+  <Match><Bug category="MT_CORRECTNESS"/></Match>
+  <Match><Bug category="SECURITY"/></Match>
+  <Match><Bug category="STYLE"/></Match>   <!-- = Dodgy code -->
+
+  <!-- Bad practice 중 장애 직결 패턴만 -->
+  <Match>
+    <Bug pattern="OS_OPEN_STREAM,
+                  OS_OPEN_STREAM_EXCEPTION_PATH,
+                  ODR_OPEN_DATABASE_RESOURCE,
+                  ODR_OPEN_DATABASE_RESOURCE_EXCEPTION_PATH,
+                  DE_MIGHT_IGNORE"/>
+  </Match>
+</FindBugsFilter>
+```
+
+#### 카테고리 단위로 켠 것
+
+| 필터 코드 | UI 표시명 | 잡는 것 | 예시 |
+|---|---|---|---|
+| `CORRECTNESS` | Correctness | 명백히 의도와 다르게 동작하는 코드 | 문자열을 `==`로 비교, 특정 분기에서만 발생하는 NPE, 타입이 달라 항상 `false`인 `contains()` |
+| `MT_CORRECTNESS` | Multithreaded correctness | 멀티스레드 환경에서만 깨지는 코드 | 싱글톤 빈의 인스턴스 필드에 상태 저장, 깨진 더블체크 락킹, 동기화 누락 |
+| `SECURITY` | Security | 외부 입력이 위험하게 흘러가는 지점 | SQL 인젝션, 하드코딩된 비밀번호, 검증 없는 리다이렉트 |
+| `STYLE` | **Dodgy code** | 부정확하거나 오류를 유발할 수 있는 코드 | `int` 곱셈 결과를 `long`에 대입(오버플로), 죽은 지역 변수, 의심스러운 형변환 |
+
+> **주의:** UI에는 "Dodgy code"로 보이지만 필터에 쓰는 코드는 `STYLE`이다. `DODGY`라고 쓰면 아무것도 안 걸린다.
+
+
+
+#### `.github/workflows/ci.yaml`
+
 ```yaml
 name: Backend CI
 on:
+  # feature 브랜치의 코드를 dev에 통합하기 전에 CI를 진행한다  ← 추가
+  pull_request:
+    branches:
+      - dev
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
   push:
     branches: # dev, main 브랜치의 코드가 업데이트 될 때마다 진행한다
       - dev
@@ -124,7 +315,7 @@ on:
       - "docs/**"
 # 같은 브랜치에 새로운 push가 오면 이전 작업은 취소한다
 concurrency:
-  group: be-ci-${{ github.ref }}
+  group: be-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -140,13 +331,22 @@ jobs:
           distribution: "temurin"
           java-version: "21"
       # 3. Gradle 실행 환경을 구성
-      # 여기서 사용된 액션은 ~/.gradle의 일부를 자동 캐싱 (의존성, Gradle 프로그램 자체, 이전 compile/test 결과 캐싱)
+      # 여기서 사용된 액션은 ~/.gradle의 일부를 자동 캐싱
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-      # 4. ./gradlew build 명령어로 Compile, Test, Package를 수행 -> 빌드 가능 여부 확인
-      # --build-cache 옵션을 통해 위의 "Setup Gradle" 에서 캐시한 결과를 재사용 한다 (미활성화 시 미적용)
-       - name: Build
-         run: ./gradlew build --build-cache
+      # 4. 바이트코드 정적 분석 → 컴파일까지만 하므로 Build보다 먼저 실패한다  ← 추가
+      - name: SpotBugs
+        run: ./gradlew spotbugsMain --build-cache
+      # 5. Compile, Test, Package를 수행 → 빌드 가능 여부 확인
+      - name: Build
+        run: ./gradlew build --build-cache
+      # 6. 검사 실패 시 리포트를 받아볼 수 있게 남긴다  ← 추가
+      - name: Upload SpotBugs report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotbugs-report
+          path: build/reports/spotbugs/
 ```
 
 #### AI CI 
@@ -163,6 +363,47 @@ jobs:
 > **왜 Lint인가**  
 > Python은 문법적으로 정상이어도 실행 중에 런타임 오류가 발생 가능하다. 그래서 코드 실행하기 전에 정적으로 찾을 수 있는 문제를 빠르게 발견하기 위함이다.
 - 우리 서비스는 리포트 생성이 핵심 기능 → 테스트를 통해 결과 흐름이 깨지지 않았는지 확인하는 비중을 크게 잡았다.
+
+=> 이 두가지를 다 할 수 있는 도구가 바로 Ruff이다. 
+### 디렉터리 배치
+
+```
+레포루트/
+├── pyproject.toml        # [tool.ruff] 섹션 추가
+├── requirements.txt
+├── src/
+├── tests/
+└── .github/workflows/
+    └── ci.yaml           # 3곳 수정
+```
+
+### `pyproject.toml` (추가)
+
+```toml
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+exclude = [".venv", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["F", "B", "S", "ASYNC", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]      # 테스트에서 assert 허용
+```
+
+`pyproject.toml`이 없으면 `ruff.toml`로 만들어도 된다. 그때는 `[tool.ruff]` 헤더 없이 키만 쓴다.
+
+| 접두어 | 내용 |
+|---|---|
+| `F` | Pyflakes — 미정의 이름, 미사용 import |
+| `B` | bugbear — 가변 기본인자 등 버그 패턴 |
+| `S` | bandit — 보안 |
+| `ASYNC` | async 안에서의 동기 호출 등 |
+| `I` | import 정렬 (diff 노이즈 제거) |
+
+### `.github/workflows/ci.yaml`
+
 ```yaml
 name: AI CI
 on:
@@ -194,26 +435,27 @@ jobs:
         uses: actions/checkout@v7
       # 2. Python 실행 환경을 구성하고 pip 의존성 캐시를 복원한다
       - name: Setup Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v6      # ← v7은 존재하지 않음
         with:
           python-version: "3.12"
           cache: "pip"
           cache-dependency-path: requirements.txt
       # 3. 애플리케이션 실행 및 CI 검사에 필요한 의존성을 설치
-      # (여기서 의존성 캐시가 존재 시 재사용하여 시간 단축)
       - name: Install dependencies
         run: |
           python -m pip install -r requirements.txt
           python -m pip install ruff pytest
-      # 4. 코드 포멧 확인 -> 두 개발자의 코드 스타일을 일치 시키기 위함
+      # 4. 코드 포멧 확인 → 두 개발자의 코드 스타일을 일치 시키기 위함
       - name: Format Check
         run: ruff format --check .
-      # 5. 코드를 실행하기 전에 정적으로 찾을 수 있는 문제를 빠르게 검사한다
-      # 파이썬은 별도의 빌드 단계가 없어서, 문법적으로는 정상이라도 실행 중에 nameError, TypeError 등 런타임 오류 발생 가능 
+      # 5. 실행 전에 정적으로 찾을 수 있는 문제를 검사한다
       - name: Lint
-        run: ruff check .
-      # 6. 테스트 코드를 실행하여 개발자가 의도한 대로 동작하는지 체크 
+        run: ruff check . --output-format=github    # ← PR에 인라인 표시
+      # 6. 테스트 코드를 실행하여 의도한 대로 동작하는지 체크
       - name: Test
         run: pytest
 ```
- 
+
+> **ASYNC 룰이 핵심.** async 노드 안에서 `requests.get()`이나 `time.sleep()` 같은 동기 호출을 잡는다. 이벤트 루프를 멈추게 하는 유형이라 테스트로는 안 걸리고 부하 상황에서만 드러난다.
+
+> **선택:** Ruff 설치를 `requirements.txt` 설치보다 앞으로 빼면, 린트 실패 시 의존성 설치(20~60초)를 건너뛴다. 지금 순서로도 동작에는 문제 없다.
