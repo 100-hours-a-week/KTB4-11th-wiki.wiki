@@ -69,9 +69,13 @@
 
 ESLint가 JS로 AST를 순회하고 플러그인을 개별 로딩하는 반면, Biome은 Rust로 작성돼 코어를 병렬로 쓴다. 같은 규모의 프로젝트에서 **ESLint 20~60초 → Biome 1~3초**. 검사 강도가 아니라 구현 차이다.
 
+> Biome 공식 테스트에서 Scanner를 사용하지 않을 때 약 2,000개 파일은 800ms, 약 5,000개 파일은 1초에 검사됐다. 일반적인 린트 규칙만 사용하는 경우 CI 부담이 작아 빠른 정적 검사 도구로 선택했다. ([Biome 공식 Linter 문서](https://next.biomejs.dev/linter/?utm_source=chatgpt.com))
+
 린트와 포맷이 명령어부터 분리돼 있어(`biome lint` / `biome format` / `biome ci`) 필요한 쪽만 쓸 수 있다. v1에서는 포매터를 끄고 린터만 사용한다.
 
 한계 — Next.js 전용 룰(`next/image` 사용 권고 등)과 타입 정보가 필요한 룰은 커버하지 못한다. 전자는 최적화 권고라 급하지 않고, 후자는 `tsc --noEmit`이 담당한다.
+
+> TypeScript 공식 Performance 문서의 예시에서는 24,906라인을 대상으로 Type Check 1.07초, 전체 처리 1.75초가 측정됐다. 따라서 별도의 무거운 타입 분석 도구를 추가하지 않고 tsc로 타입 검사를 맡긴다. ([TypeScript 공식 Performance 문서](https://github.com/microsoft/TypeScript/wiki/Performance?utm_source=chatgpt.com))
 
 ### SpotBugs
 
@@ -81,13 +85,19 @@ ESLint가 JS로 AST를 순회하고 플러그인을 개별 로딩하는 반면, 
 
 V1에서는 탐지 카테고리를 4개로 좁혀 노이즈를 줄였다.
 
+> SpotBugs 공식 문서는 최근 컴퓨터와 충분한 메모리를 사용하더라도 큰 프로그램 분석에는 보통 수분이 걸릴 수 있으며, 매우 큰 프로그램은 환경에 따라 수십 분까지 걸릴 수 있다고 설명한다. [SpotBugs 공식 문서 - Running the Analysis](https://spotbugs.readthedocs.io/en/stable/gui.html?utm_source=chatgpt.com#running-the-analysis) 
+따라서 빠르게 배포 가능 여부를 검증한다는 V1 CI 목적에 맞춰 모든 문제를 검사 대상으로 삼지 않고, 실제 장애와 연결될 가능성이 높은 CORRECTNESS, MT_CORRECTNESS, SECURITY, STYLE과 일부 리소스 누수 패턴만 결과에 포함하였다.
+
 ### Ruff
 
-Python은 컴파일 단계가 없어서 문법이 멀쩡해도 실행 중에 `NameError`, `TypeError`가 난다. Ruff는 그 자리를 메우는 도구다 — 자바로 치면 컴파일러가 하던 역할의 일부를 맡는다.
+Python은 별도의 컴파일 빌드 단계가 없기 때문에 Ruff를 이용해 실행 전에 정적으로 발견 가능한 코드 오류와 잘못된 코드 패턴을 검사한다.  
+Ruff는 그 자리를 메우는 도구다 — 자바로 치면 컴파일러가 하던 역할의 일부를 맡는다.
 
 규칙이 접두어로 묶여 있어 필요한 것만 켤 수 있다(`F` 버그, `B` 버그 패턴, `S` 보안, `ASYNC` 비동기, `I` import 정렬). 특히 `ASYNC`는 async 함수 안의 동기 I/O 호출을 잡는데, 이벤트 루프를 멈추게 하는 유형이라 부하 상황에서만 드러나 테스트로는 발견되지 않는다.
 
 포매터 옵션은 의도적으로 거의 없다(Black 철학).
+
+> Ruff 공식 CPython 벤치마크에서 Lint는 캐시 없이 평균 293.8ms, 캐시 사용 시 평균 48.0ms였다. Ruff Formatter 공식 벤치마크에서는 CPython 138.3ms, PyTorch 274.9ms, Home Assistant 307.8ms가 측정됐다. [Ruff 공식 CPython Lint Benchmark](https://docs.astral.sh/ruff/contributing/?utm_source=chatgpt.com#cpython-benchmark)
 
 ---
 
@@ -456,6 +466,6 @@ jobs:
         run: pytest
 ```
 
-> **ASYNC 룰이 핵심.** async 노드 안에서 `requests.get()`이나 `time.sleep()` 같은 동기 호출을 잡는다. 이벤트 루프를 멈추게 하는 유형이라 테스트로는 안 걸리고 부하 상황에서만 드러난다.
+> **ASYNC 룰** async 노드 안에서 `requests.get()`이나 `time.sleep()` 같은 동기 호출을 잡는다. 이벤트 루프를 멈추게 하는 유형이라 테스트로는 안 걸리고 부하 상황에서만 드러난다.
 
 > **선택:** Ruff 설치를 `requirements.txt` 설치보다 앞으로 빼면, 린트 실패 시 의존성 설치(20~60초)를 건너뛴다. 지금 순서로도 동작에는 문제 없다.
