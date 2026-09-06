@@ -42,6 +42,7 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | created_at | TIMESTAMP | x | --- | --- |
 
 ### 2. 모의투자 도메인
+---
 #### account
 모의 투자를 진행할 계좌 테이블로, 한 사용자가 여러 투자 계좌를 가질 수 있어 users 테이블과 연결됨
 
