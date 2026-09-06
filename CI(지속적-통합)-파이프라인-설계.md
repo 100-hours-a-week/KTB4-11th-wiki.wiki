@@ -525,55 +525,100 @@ tasks.named('spotbugsTest') { enabled = false }   // 테스트 코드는 검사 
 
 > **주의:** UI에는 "Dodgy code"로 보이지만 필터에 쓰는 코드는 `STYLE`이다. `DODGY`라고 쓰면 아무것도 안 걸린다.
 
+#### CI 코드 Flow
 
+##### dev CI
 
-#### `.github/workflows/ci.yaml`
+```text
+dev 브랜치 업데이트
+    ↓
+① Repository Checkout
+    ↓
+② Java 환경 설정
+    ↓
+③ Gradle 환경 설정 + Cache 복원
+    ↓
+④ SpotBugs
+    ↓
+⑤ Compile + Test + Package
+```
+
+앞 단계에서 실패하면 이후 단계는 진행하지 않고 CI를 실패 처리한다.
+
+##### main CI
+
+```text
+main 브랜치 업데이트
+    ↓
+① 현재 commit이 GitHub PR Merge 결과인지 확인
+    ↓
+├── GitHub PR Merge 결과 → CI 스킵
+│
+└── main 직접 push
+        ↓
+    ② Repository Checkout
+        ↓
+    ③ Java 환경 설정
+        ↓
+    ④ Gradle 환경 설정 + Cache 복원
+        ↓
+    ⑤ SpotBugs
+        ↓
+    ⑥ Compile + Test + Package
+```
+
+### `.github/workflows/ci-dev.yaml`
+
+<details>
+<summary>dev CI 코드</summary>
 
 ```yaml
-name: Backend CI
+name: Backend Dev CI
+
 on:
-  # feature 브랜치의 코드를 dev에 통합하기 전에 CI를 진행한다  ← 추가
-  pull_request:
+  push:
     branches:
       - dev
     paths-ignore:
       - "**/*.md"
       - "docs/**"
-  push:
-    branches: # dev, main 브랜치의 코드가 업데이트 될 때마다 진행한다
-      - dev
-      - main
-    paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
-      - "**/*.md"
-      - "docs/**"
-# 같은 브랜치에 새로운 push가 오면 이전 작업은 취소한다
+
+permissions:
+  contents: read
+
 concurrency:
-  group: be-ci-${{ github.workflow }}-${{ github.ref }}
+  group: be-dev-ci-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-26.04
+
     steps:
       # 1. CI Runner에 Repo의 코드를 가져온다
       - name: Checkout
-        uses: actions/checkout@v4
-      # 2. Java 실행 환경을 구성
+        uses: actions/checkout@v7
+
+      # 2. Java 실행 환경을 구성한다
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "21"
-      # 3. Gradle 실행 환경을 구성
-      # 여기서 사용된 액션은 ~/.gradle의 일부를 자동 캐싱
+
+      # 3. Gradle 실행 환경을 구성하고 Cache를 사용한다
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-      # 4. 바이트코드 정적 분석 → 컴파일까지만 하므로 Build보다 먼저 실패한다  ← 추가
+
+      # 4. 컴파일된 Bytecode를 SpotBugs로 정적 분석한다
       - name: SpotBugs
         run: ./gradlew spotbugsMain --build-cache
-      # 5. Compile, Test, Package를 수행 → 빌드 가능 여부 확인
+
+      # 5. Compile, Test, Package를 수행한다
       - name: Build
         run: ./gradlew build --build-cache
-      # 6. 검사 실패 시 리포트를 받아볼 수 있게 남긴다  ← 추가
+
+      # SpotBugs 검사 실패 시 결과를 확인할 수 있도록 Report를 남긴다
       - name: Upload SpotBugs report
         if: failure()
         uses: actions/upload-artifact@v4
@@ -581,6 +626,104 @@ jobs:
           name: spotbugs-report
           path: build/reports/spotbugs/
 ```
+
+</details>
+
+### `.github/workflows/ci-main.yaml`
+
+<details>
+<summary>main CI 코드</summary>
+
+```yaml
+name: Backend Main CI
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+
+concurrency:
+  group: be-main-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 현재 main commit이 GitHub PR을 통해 merge된 결과인지 확인한다
+  check_trigger:
+    runs-on: ubuntu-26.04
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      run_ci: ${{ steps.check.outputs.run_ci }}
+
+    steps:
+      - name: Check Main Push Type
+        id: check
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { data: pulls } =
+              await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                commit_sha: context.sha
+              });
+
+            const mergedToMain = pulls.some(
+              pr => pr.merged_at && pr.base.ref === 'main'
+            );
+
+            core.setOutput('run_ci', mergedToMain ? 'false' : 'true');
+
+  build:
+    needs: check_trigger
+    if: needs.check_trigger.outputs.run_ci == 'true'
+
+    runs-on: ubuntu-26.04
+
+    permissions:
+      contents: read
+
+    steps:
+      # 1. CI Runner에 Repo의 코드를 가져온다
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # 2. Java 실행 환경을 구성한다
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      # 3. Gradle 실행 환경을 구성하고 Cache를 사용한다
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # 4. 컴파일된 Bytecode를 SpotBugs로 정적 분석한다
+      - name: SpotBugs
+        run: ./gradlew spotbugsMain --build-cache
+
+      # 5. Compile, Test, Package를 수행한다
+      - name: Build
+        run: ./gradlew build --build-cache
+
+      # SpotBugs 검사 실패 시 Report를 남긴다
+      - name: Upload SpotBugs report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotbugs-report
+          path: build/reports/spotbugs/
+```
+
+</details>
+
 
 #### AI CI 
 - 사용 기술 스택: **LangGraph** **/ Python**
@@ -636,59 +779,206 @@ select = ["F", "B", "S", "ASYNC", "I"]
 | `ASYNC` | async 안에서의 동기 호출 등 |
 | `I` | import 정렬 (diff 노이즈 제거) |
 
-### `.github/workflows/ci.yaml`
+#### CI 코드 Flow
+
+##### dev CI
+
+```text
+dev 브랜치 업데이트
+    ↓
+① Repository Checkout
+    ↓
+② Python 환경 설정 + pip Cache 복원
+    ↓
+③ 의존성 설치
+    ↓
+④ Format Check
+    ↓
+⑤ Lint
+    ↓
+⑥ Test
+```
+
+앞 단계에서 실패하면 이후 단계는 진행하지 않고 CI를 실패 처리한다.
+
+##### main CI
+
+```text
+main 브랜치 업데이트
+    ↓
+① 현재 commit이 GitHub PR Merge 결과인지 확인
+    ↓
+├── GitHub PR Merge 결과 → CI 스킵
+│
+└── main 직접 push
+        ↓
+    ② Repository Checkout
+        ↓
+    ③ Python 환경 설정 + pip Cache 복원
+        ↓
+    ④ 의존성 설치
+        ↓
+    ⑤ Format Check
+        ↓
+    ⑥ Lint
+        ↓
+    ⑦ Test
+```
+
+### `.github/workflows/ci-dev.yaml`
+
+<details>
+<summary>dev CI 코드</summary>
 
 ```yaml
-name: AI CI
+name: AI Dev CI
+
 on:
-  # feature 브랜치의 코드를 dev에 통합하기 전에 CI를 진행한다
-  pull_request:
-    branches:
-      - dev
-    paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
-      - "**/*.md"
-      - "docs/**"
-  # dev, main 브랜치의 코드가 업데이트 될 때마다 진행한다
   push:
     branches:
       - dev
-      - main
     paths-ignore:
       - "**/*.md"
       - "docs/**"
-# 같은 PR 또는 브랜치에 새로운 push가 오면 이전 작업은 취소한다
+
+permissions:
+  contents: read
+
 concurrency:
-  group: ai-ci-${{ github.workflow }}-${{ github.ref }}
+  group: ai-dev-ci-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-26.04
+
     steps:
       # 1. CI Runner에 Repo의 코드를 가져온다
       - name: Checkout
         uses: actions/checkout@v7
-      # 2. Python 실행 환경을 구성하고 pip 의존성 캐시를 복원한다
+
+      # 2. Python 실행 환경을 구성하고 pip 의존성 Cache를 복원한다
       - name: Setup Python
-        uses: actions/setup-python@v6      # ← v7은 존재하지 않음
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: "pip"
           cache-dependency-path: requirements.txt
-      # 3. 애플리케이션 실행 및 CI 검사에 필요한 의존성을 설치
+
+      # 3. 애플리케이션 실행 및 CI 검사에 필요한 의존성을 설치한다
       - name: Install dependencies
         run: |
           python -m pip install -r requirements.txt
           python -m pip install ruff pytest
-      # 4. 코드 포멧 확인 → 두 개발자의 코드 스타일을 일치 시키기 위함
+
+      # 4. 코드 Format을 확인한다
       - name: Format Check
         run: ruff format --check .
+
       # 5. 실행 전에 정적으로 찾을 수 있는 문제를 검사한다
       - name: Lint
-        run: ruff check . --output-format=github    # ← PR에 인라인 표시
-      # 6. 테스트 코드를 실행하여 의도한 대로 동작하는지 체크
+        run: ruff check . --output-format=github
+
+      # 6. 테스트 코드를 실행한다
       - name: Test
         run: pytest
 ```
+
+</details>
+
+### `.github/workflows/ci-main.yaml`
+
+<details>
+<summary>main CI 코드</summary>
+
+```yaml
+name: AI Main CI
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+
+concurrency:
+  group: ai-main-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 현재 main commit이 GitHub PR을 통해 merge된 결과인지 확인한다
+  check_trigger:
+    runs-on: ubuntu-26.04
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      run_ci: ${{ steps.check.outputs.run_ci }}
+
+    steps:
+      - name: Check Main Push Type
+        id: check
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { data: pulls } =
+              await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                commit_sha: context.sha
+              });
+
+            const mergedToMain = pulls.some(
+              pr => pr.merged_at && pr.base.ref === 'main'
+            );
+
+            core.setOutput('run_ci', mergedToMain ? 'false' : 'true');
+
+  test:
+    needs: check_trigger
+    if: needs.check_trigger.outputs.run_ci == 'true'
+
+    runs-on: ubuntu-26.04
+
+    permissions:
+      contents: read
+
+    steps:
+      # 1. CI Runner에 Repo의 코드를 가져온다
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # 2. Python 실행 환경을 구성하고 pip 의존성 Cache를 복원한다
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements.txt
+
+      # 3. 애플리케이션 실행 및 CI 검사에 필요한 의존성을 설치한다
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install ruff pytest
+
+      # 4. 코드 Format을 확인한다
+      - name: Format Check
+        run: ruff format --check .
+
+      # 5. 실행 전에 정적으로 찾을 수 있는 문제를 검사한다
+      - name: Lint
+        run: ruff check . --output-format=github
+
+      # 6. 테스트 코드를 실행한다
+      - name: Test
+        run: pytest
+```
+
+</details>
 
 > **ASYNC 룰** async 노드 안에서 `requests.get()`이나 `time.sleep()` 같은 동기 호출을 잡는다. 이벤트 루프를 멈추게 하는 유형이라 테스트로는 안 걸리고 부하 상황에서만 드러난다.
 
