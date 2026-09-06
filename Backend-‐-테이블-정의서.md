@@ -15,12 +15,9 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
 | user_id| BIGINT| x | PK | --- |
-| 닉네임 | VARCHAR(8)| x | --- | --- |
-| 닉네임 | VARCHAR(8)| x | --- | --- |
-| 닉네임 | VARCHAR(8)| x | --- | --- |
-| 닉네임 | VARCHAR(8)| x | --- | --- |
-| 닉네임 | VARCHAR(8)| x | --- | --- |
-| 닉네임 | VARCHAR(8)| x | --- | --- |
-| 닉네임 | VARCHAR(8)| x | --- | --- |
-| 닉네임 | VARCHAR(8)| x | --- | --- |
-| 닉네임 | VARCHAR(8)| x | --- | --- |
+| nickname | VARCHAR(8)| x | --- | --- |
+| email | VARCHAR(254)| x | --- | --- |
+| status | VARCHAR(20)| x | --- | --- |
+| profile_image_url | TEXT | x | --- | --- |
+| created_at | TIMESTAMP | x | --- | --- |
+| updated_at | TIMESTAMP | x | --- | --- |
