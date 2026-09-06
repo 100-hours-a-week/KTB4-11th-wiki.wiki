@@ -11,13 +11,28 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 ## ERD 작성
 
 ### users
+계좌 생성, 투자 대결 등을 진행할 가장 기본적인 사용자 계정
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
-| user_id| BIGINT| x | PK | --- |
+| user_id | BIGINT| x | PK | --- |
 | nickname | VARCHAR(8)| x | --- | --- |
 | email | VARCHAR(254)| x | --- | --- |
 | status | VARCHAR(20)| x | --- | --- |
 | profile_image_url | TEXT | x | --- | --- |
 | created_at | TIMESTAMP | x | --- | --- |
 | updated_at | TIMESTAMP | x | --- | --- |
+
+사용자 탈퇴 시 hard delete 되도록 설계하여 deleted_at은 존재하지 않음
+
+### OAuth
+사용자가 자체 로그인 없이 OAuth인증을 통해 카카오 로그인이 가능하도록 기획
+추후 카카오 외 플랫폼을 이용한 로그인도 고려한다면 테이블을 따로 두는 것이 적절하지만 현재는 카카오 로그인만 존재하므로 users 테이블과 1대1 관계로 연결
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| OAuth_id | BIGINT| x | PK | --- |
+| user_id| BIGINT| x | FK | --- |
+| platform | VARCHAR(8)| x | --- | --- |
+| platform_id | VARCHAR(254)| x | --- | --- |
+| created_at | TIMESTAMP | x | --- | --- |
