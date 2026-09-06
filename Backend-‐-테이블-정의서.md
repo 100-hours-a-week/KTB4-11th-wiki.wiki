@@ -65,9 +65,7 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | --- | --- | --- | --- | --- |
 | portfolio_id | BIGINT| x | PK | --- |
 | account_id | BIGINT| x | FK | --- |
-| account_name | VARCHAR(8)| x | --- | --- |
-| initial_capital | VARCHAR(254)| x | --- | --- |
-| created_at | TIMESTAMP | x | --- | --- |
+| net_contributed_capital | DECIMAL(18,2) | x | --- | --- |
+| management_type | VARCHAR(8) | x | --- | --- |
+| cash_balance| DECIMAL(18,2) | x | --- | --- |
 | is_active | BOOLEAN | x | --- | --- |
-| is_duel_account | BOOLEAN | x | --- | --- |
-| ai_allocation_percent| INT | x | --- | --- |
