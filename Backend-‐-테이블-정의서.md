@@ -24,6 +24,7 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | updated_at | TIMESTAMP | x | --- | --- |
 
 사용자 탈퇴 시 hard delete 되도록 설계하여 deleted_at은 존재하지 않음
+
 ---
 
 ### OAuth
