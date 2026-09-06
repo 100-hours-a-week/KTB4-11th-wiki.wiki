@@ -75,3 +75,88 @@ v1에는 결제·정산처럼 중간에 끊기면 정합성이 깨지는 파이�
 전송은 변경된 레이어만 받으므로 평시 배포는 5MB 내외지만, 의존성 변경이나 서버 재생성 시 전체 이미지를 받는다. 이런 날이 몇 번 겹치면 GHCR의 Free 쿼터 1GB는 쉽게 초과된다.
 
 **결론** — 1GB당, 월 $0.10(약 150원)의 저장 비용으로 전송 비용의 변동성을 제거할 수 있어 ECR을 선택했다. 추가로 Lifecycle Policy에 "최근 10개 이미지만 보존"을 설정해 저장 비용도 상한을 둘 예정이다.
+
+## 배포 구조 및 Docker Compose 구성
+
+FE, BE, AI는 각각 별도의 Repository에서 관리하며, 각 Repository에는 해당 애플리케이션을 Docker Image로 만들기 위한 Dockerfile을 둔다.
+
+```
+FE Repository
+ └─ Dockerfile
+      ↓ CI
+   ECR / frontend
+
+BE Repository
+ └─ Dockerfile
+      ↓ CI
+   ECR / backend
+
+AI Repository
+ └─ Dockerfile
+      ↓ CI
+   ECR / ai
+```
+
+cloud repository 를 생성하여 App 서버에서 사용될 하나의 docker-compose.yml에 실행될 모든 컨테이너를 정의한다.
+
+단, 배포는 서비스별로 독립적으로 진행합니다.
+예를 들어 특정 서비스만 배포할 경우에는 `docker compose up -d --no-deps [배포할 서비스명]` 명령어를 사용합니다.
+(--no-deps를 사용하면 해당 서비스가 의존하는 다른 서비스를 함께 재생성하지 않습니다)
+
+```
+└─ docker-compose.yml
+   ├─ frontend
+   ├─ backend
+   ├─ nginx
+   └─ postgres
+```
+
+## CD 절차
+
+### FE CD
+<html><head></head><body>
+순서 | 단계 | 하는 일 | 실패 시
+-- | -- | -- | --
+1 | 배포 전 확인 | EC2, Docker, 디스크·메모리 및 현재 FE 상태 확인 | 배포 중단
+2 | 현재 Image 기록 | 현재 실행 중인 FE Image Tag / Commit SHA 저장 | 배포 중단
+3 | Image Pull | ECR에서 신규 FE Image 다운로드 | 기존 서비스 유지
+4 | 기존 FE 종료 | 기존 FE 컨테이너 정상 종료 | 기존 FE 재실행
+5 | 신규 FE 배포 | docker compose up -d --no-deps frontend | 이전 Image로 Rollback
+6 | Health Check | FE HTTP 서버가 정상적으로 응답하는지 확인 | Rollback
+7 | 서버 자원 확인 | CPU, Memory, Disk 상태 확인 | Rollback
+8 | 배포 완료 | 신규 FE Image를 현재 운영 버전으로 확정 | -
+
+</body></html>
+
+### BE CD 
+<html><head></head><body>
+순서 | 단계 | 하는 일 | 실패 시
+-- | -- | -- | --
+1 | 배포 전 확인 | EC2, Docker, DB, 현재 BE 상태 확인 | 배포 중단
+2 | 현재 Image 기록 | 현재 BE Image Tag / Commit SHA 저장 | 배포 중단
+3 | Image Pull | ECR에서 신규 BE Image 다운로드 | 기존 서비스 유지
+4 | Graceful Shutdown | 처리 중인 요청이 끝날 시간을 준 뒤 기존 BE 종료 | 기존 BE 재실행
+5 | 신규 BE 실행 | 신규 Image로 BE 컨테이너 실행 | Rollback
+6 | Flyway Migration | Spring Boot 기동 과정에서 DB Schema Migration | Rollback 정책 적용
+7 | Health Check | Spring Boot 및 DB 연결 정상 여부 확인 | Rollback
+8 | 서버 자원 확인 | CPU, Memory, Disk 상태 확인 | Rollback
+9 | 리포트 조회 확인 | 핵심 기능인 리포트 데이터 조회 API 1회 요청 | Rollback
+10 | 배포 완료 | 신규 BE Image를 현재 운영 버전으로 확정 | -
+
+</body></html>
+
+### AI CD
+<html><head></head><body>
+순서 | 단계 | 하는 일 | 실패 시
+-- | -- | -- | --
+1 | 배포 전 확인 | EC2, Docker, 현재 AI 서버 상태 확인 | 배포 중단
+2 | 현재 Image 기록 | 현재 AI Image Tag / Commit SHA 저장 | 배포 중단
+3 | Image Pull | ECR에서 신규 AI Image 다운로드 | 기존 서비스 유지
+4 | 기존 AI 종료 | 진행 중인 요청이 끝날 시간을 준 뒤 종료 | 기존 AI 재실행
+5 | 신규 AI 배포 | 신규 Image로 AI 컨테이너 실행 | Rollback
+6 | Health Check | AI 서버 자체의 정상 기동 확인 | Rollback
+7 | 서버 자원 확인 | CPU, Memory 상태 확인 | Rollback
+8 | 리포트 조회 확인 | 핵심 결과인 리포트 데이터가 정상 조회되는지 확인 | Rollback
+9 | 배포 완료 | 신규 AI Image를 현재 운영 버전으로 확정 | -
+
+</body></html>
