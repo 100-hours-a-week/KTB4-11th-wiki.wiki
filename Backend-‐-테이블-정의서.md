@@ -10,8 +10,7 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 
 ## ERD 작성
 
-<img width="1828" height="834" alt="image" src="https://github.com/user-attachments/assets/1e838ac3-9d51-4384-b150-94cfa21d263e" />
-
+---
 ### 1. 사용자 도메인
 
 #### users
@@ -23,9 +22,9 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | nickname | VARCHAR(8)| x | --- | --- |
 | email | VARCHAR(254)| x | --- | --- |
 | status | VARCHAR(20)| x | --- | --- |
-| profile_image_url | TEXT | x | --- | --- |
+| profile_image_url | TEXT | o | --- | --- |
 | created_at | TIMESTAMP | x | --- | --- |
-| updated_at | TIMESTAMP | x | --- | --- |
+| updated_at | TIMESTAMP | o | --- | --- |
 
 사용자 탈퇴 시 hard delete 되도록 설계하여 deleted_at은 존재하지 않음
 
@@ -37,11 +36,11 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | --- | --- | --- | --- | --- |
 | OAuth_id | BIGINT| x | PK | --- |
 | user_id| BIGINT| x | FK | --- |
-| platform | VARCHAR(8)| x | --- | --- |
-| platform_id | VARCHAR(254)| x | --- | --- |
+| provider | VARCHAR(8)| x | --- | --- |
+| provider_user_id | VARCHAR(254)| x | --- | --- |
 | created_at | TIMESTAMP | x | --- | --- |
 
-***
+---
 ### 2. 모의투자 도메인
 
 #### account
@@ -52,10 +51,23 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | --- | --- | --- | --- | --- |
 | account_id | BIGINT| x | PK | --- |
 | user_id| BIGINT| x | FK | --- |
+| account_name | VARCHAR(20)| o | --- | --- |
+| initial_capital | DECIMAL(18,2) | x | --- | --- |
+| created_at | TIMESTAMP | x | --- | --- |
+| is_active | BOOLEAN | x | --- | --- |
+| is_duel_account | BOOLEAN | o | --- | --- |
+| ai_allocation_percent| INT | x | --- | --- |
+
+#### portfolio
+하나의 계좌에서 AI가 금액을 위임 받아 투자하고 사용자가 직접 투자도 가능해야 하므로 2개의 계좌처럼 동작하는 경우가 필요하므로 account 테이블과 연결됨
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| portfolio_id | BIGINT| x | PK | --- |
+| account_id | BIGINT| x | FK | --- |
 | account_name | VARCHAR(8)| x | --- | --- |
 | initial_capital | VARCHAR(254)| x | --- | --- |
 | created_at | TIMESTAMP | x | --- | --- |
 | is_active | BOOLEAN | x | --- | --- |
 | is_duel_account | BOOLEAN | x | --- | --- |
 | ai_allocation_percent| INT | x | --- | --- |
-
