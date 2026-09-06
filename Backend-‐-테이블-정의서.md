@@ -10,7 +10,6 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 
 ## ERD 작성
 
----
 ### 1. 사용자 도메인
 
 #### users
