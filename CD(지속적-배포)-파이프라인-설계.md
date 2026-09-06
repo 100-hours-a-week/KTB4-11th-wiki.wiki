@@ -114,49 +114,43 @@ cloud repository 를 생성하여 App 서버에서 사용될 하나의 docker-co
 ## CD 절차
 
 ### FE CD
-<html><head></head><body>
-순서 | 단계 | 하는 일 | 실패 시
--- | -- | -- | --
-1 | 배포 전 확인 | EC2, Docker, 디스크·메모리 및 현재 FE 상태 확인 | 배포 중단
-2 | 현재 Image 기록 | 현재 실행 중인 FE Image Tag / Commit SHA 저장 | 배포 중단
-3 | Image Pull | ECR에서 신규 FE Image 다운로드 | 기존 서비스 유지
-4 | 기존 FE 종료 | 기존 FE 컨테이너 정상 종료 | 기존 FE 재실행
-5 | 신규 FE 배포 | docker compose up -d --no-deps frontend | 이전 Image로 Rollback
-6 | Health Check | FE HTTP 서버가 정상적으로 응답하는지 확인 | Rollback
-7 | 서버 자원 확인 | CPU, Memory, Disk 상태 확인 | Rollback
-8 | 배포 완료 | 신규 FE Image를 현재 운영 버전으로 확정 | -
 
-</body></html>
+| 순서 | 단계 | 하는 일 | 실패 시 |
+| --- | --- | --- | --- |
+| 1 | 배포 전 확인 | EC2, Docker, 디스크·메모리 및 현재 FE 상태 확인 | 배포 중단 |
+| 2 | 현재 Image 기록 | 현재 실행 중인 FE Image Tag / Commit SHA 저장 | 배포 중단 |
+| 3 | Image Pull | ECR에서 신규 FE Image 다운로드 | 기존 서비스 유지 |
+| 4 | 기존 FE 종료 | 기존 FE 컨테이너 정상 종료 | 기존 FE 재실행 |
+| 5 | 신규 FE 배포 | `docker compose up -d --no-deps frontend` | 이전 Image로 Rollback |
+| 6 | Health Check | FE HTTP 서버가 정상적으로 응답하는지 확인 | Rollback |
+| 7 | 서버 자원 확인 | CPU, Memory, Disk 상태 확인 | Rollback |
+| 8 | 배포 완료 | 신규 FE Image를 현재 운영 버전으로 확정 | - |
 
-### BE CD 
-<html><head></head><body>
-순서 | 단계 | 하는 일 | 실패 시
--- | -- | -- | --
-1 | 배포 전 확인 | EC2, Docker, DB, 현재 BE 상태 확인 | 배포 중단
-2 | 현재 Image 기록 | 현재 BE Image Tag / Commit SHA 저장 | 배포 중단
-3 | Image Pull | ECR에서 신규 BE Image 다운로드 | 기존 서비스 유지
-4 | Graceful Shutdown | 처리 중인 요청이 끝날 시간을 준 뒤 기존 BE 종료 | 기존 BE 재실행
-5 | 신규 BE 실행 | 신규 Image로 BE 컨테이너 실행 | Rollback
-6 | Flyway Migration | Spring Boot 기동 과정에서 DB Schema Migration | Rollback 정책 적용
-7 | Health Check | Spring Boot 및 DB 연결 정상 여부 확인 | Rollback
-8 | 서버 자원 확인 | CPU, Memory, Disk 상태 확인 | Rollback
-9 | 리포트 조회 확인 | 핵심 기능인 리포트 데이터 조회 API 1회 요청 | Rollback
-10 | 배포 완료 | 신규 BE Image를 현재 운영 버전으로 확정 | -
+### BE CD
 
-</body></html>
+| 순서 | 단계 | 하는 일 | 실패 시 |
+| --- | --- | --- | --- |
+| 1 | 배포 전 확인 | EC2, Docker, DB, 현재 BE 상태 확인 | 배포 중단 |
+| 2 | 현재 Image 기록 | 현재 BE Image Tag / Commit SHA 저장 | 배포 중단 |
+| 3 | Image Pull | ECR에서 신규 BE Image 다운로드 | 기존 서비스 유지 |
+| 4 | Graceful Shutdown | 처리 중인 요청이 끝날 시간을 준 뒤 기존 BE 종료 | 기존 BE 재실행 |
+| 5 | 신규 BE 실행 | 신규 Image로 BE 컨테이너 실행 | Rollback |
+| 6 | Flyway Migration | Spring Boot 기동 과정에서 DB Schema Migration | Rollback 정책 적용 |
+| 7 | Health Check | Spring Boot 및 DB 연결 정상 여부 확인 | Rollback |
+| 8 | 서버 자원 확인 | CPU, Memory, Disk 상태 확인 | Rollback |
+| 9 | 리포트 조회 확인 | 핵심 기능인 리포트 데이터 조회 API 1회 요청 | Rollback |
+| 10 | 배포 완료 | 신규 BE Image를 현재 운영 버전으로 확정 | - |
 
 ### AI CD
-<html><head></head><body>
-순서 | 단계 | 하는 일 | 실패 시
--- | -- | -- | --
-1 | 배포 전 확인 | EC2, Docker, 현재 AI 서버 상태 확인 | 배포 중단
-2 | 현재 Image 기록 | 현재 AI Image Tag / Commit SHA 저장 | 배포 중단
-3 | Image Pull | ECR에서 신규 AI Image 다운로드 | 기존 서비스 유지
-4 | 기존 AI 종료 | 진행 중인 요청이 끝날 시간을 준 뒤 종료 | 기존 AI 재실행
-5 | 신규 AI 배포 | 신규 Image로 AI 컨테이너 실행 | Rollback
-6 | Health Check | AI 서버 자체의 정상 기동 확인 | Rollback
-7 | 서버 자원 확인 | CPU, Memory 상태 확인 | Rollback
-8 | 리포트 조회 확인 | 핵심 결과인 리포트 데이터가 정상 조회되는지 확인 | Rollback
-9 | 배포 완료 | 신규 AI Image를 현재 운영 버전으로 확정 | -
 
-</body></html>
+| 순서 | 단계 | 하는 일 | 실패 시 |
+| --- | --- | --- | --- |
+| 1 | 배포 전 확인 | EC2, Docker, 현재 AI 서버 상태 확인 | 배포 중단 |
+| 2 | 현재 Image 기록 | 현재 AI Image Tag / Commit SHA 저장 | 배포 중단 |
+| 3 | Image Pull | ECR에서 신규 AI Image 다운로드 | 기존 서비스 유지 |
+| 4 | 기존 AI 종료 | 진행 중인 요청이 끝날 시간을 준 뒤 종료 | 기존 AI 재실행 |
+| 5 | 신규 AI 배포 | 신규 Image로 AI 컨테이너 실행 | Rollback |
+| 6 | Health Check | AI 서버 자체의 정상 기동 확인 | Rollback |
+| 7 | 서버 자원 확인 | CPU, Memory 상태 확인 | Rollback |
+| 8 | 리포트 조회 확인 | 핵심 결과인 리포트 데이터가 정상 조회되는지 확인 | Rollback |
+| 9 | 배포 완료 | 신규 AI Image를 현재 운영 버전으로 확정 | - |
