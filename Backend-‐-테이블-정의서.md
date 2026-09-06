@@ -1,7 +1,7 @@
 # 테이블 정의서
 | 각 테이블의 상세 정의를 표나 문장 형태로 작성합니다. 테이블별로 설명, 컬럼 목록 (데이터 타입, 제약조건 포함), PK/FK 여부, 기능적 역할 등을 명시하세요. 예를 들어 Order 테이블 정의에는 "주문 정보를 저장하는 테이블로, user_id는 사용자 테이블을 참조하는 FK. 한 주문은 여러 상품을 가질 수 있어 OrderItem 테이블과 연결됨" 등의 설명을 기술합니다. 이때 컬럼의 데이터 타입 선택 근거도 필요하면 언급합니다 (예: 금액은 DECIMAL 사용 - 부동소수점 오차 방지).
 
-[ERD 주소](https://www.erdcloud.com/d/EykAQZYYSxMsni3ve)
+[ERD Cloud주소](https://www.erdcloud.com/d/EykAQZYYSxMsni3ve)
 
 ## DB
 PostgreSQL 사용 예상
@@ -10,7 +10,11 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 
 ## ERD 작성
 
-### users
+<img width="1828" height="834" alt="image" src="https://github.com/user-attachments/assets/1e838ac3-9d51-4384-b150-94cfa21d263e" />
+
+### 1. 사용자 도메인
+
+#### users
 계좌 생성, 투자 대결 등을 진행할 가장 기본적인 사용자 계정
 
 | 컬럼 | 타입 | Null | Key | 설명 |
@@ -25,9 +29,7 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 
 사용자 탈퇴 시 hard delete 되도록 설계하여 deleted_at은 존재하지 않음
 
----
-
-### OAuth
+#### OAuth
 사용자가 자체 로그인 없이 OAuth인증을 통해 카카오 로그인이 가능하도록 기획
 추후 카카오 외 플랫폼을 이용한 로그인도 고려한다면 테이블을 따로 두는 것이 적절하지만 현재는 카카오 로그인만 존재하므로 users 테이블과 1대1 관계로 연결
 
@@ -37,4 +39,18 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | user_id| BIGINT| x | FK | --- |
 | platform | VARCHAR(8)| x | --- | --- |
 | platform_id | VARCHAR(254)| x | --- | --- |
+| created_at | TIMESTAMP | x | --- | --- |
+
+### 2. 모의투자 도메인
+#### account
+모의 투자를 진행할 계좌 테이블로, 한 사용자가 여러 투자 계좌를 가질 수 있어 users 테이블과 연결됨
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| account_id | BIGINT| x | PK | --- |
+| user_id| BIGINT| x | FK | --- |
+| account_name | VARCHAR(8)| x | --- | --- |
+| initial_capital | VARCHAR(254)| x | --- | --- |
+| created_at | TIMESTAMP | x | --- | --- |
+| created_at | TIMESTAMP | x | --- | --- |
 | created_at | TIMESTAMP | x | --- | --- |
