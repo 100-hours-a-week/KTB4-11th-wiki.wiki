@@ -29,6 +29,7 @@
 ## 프로젝트 설계
 ### 📋 [[Frontend|Frontend-Wiki]]
 - [[기술 검토 및 스택 선정|Frontend Tech Stack Selection]]
+- [[유저 플로우 차트|User FlowChart]]
 
 ### ⚙️ [[Backend|Backend-Wiki]]
 - [[테이블 정의서|Backend ‐ 테이블 정의서]]
