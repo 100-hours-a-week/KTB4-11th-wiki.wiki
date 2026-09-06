@@ -15,4 +15,10 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | user_id| BIGINT| x | PK | --- |
 | 닉네임 | VARCHAR(8)| x | --- | --- |
 | 닉네임 | VARCHAR(8)| x | --- | --- |
-
+| 닉네임 | VARCHAR(8)| x | --- | --- |
+| 닉네임 | VARCHAR(8)| x | --- | --- |
+| 닉네임 | VARCHAR(8)| x | --- | --- |
+| 닉네임 | VARCHAR(8)| x | --- | --- |
+| 닉네임 | VARCHAR(8)| x | --- | --- |
+| 닉네임 | VARCHAR(8)| x | --- | --- |
+| 닉네임 | VARCHAR(8)| x | --- | --- |
