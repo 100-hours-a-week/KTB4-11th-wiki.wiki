@@ -1,35 +1,46 @@
 # CI/CD를 왜 도입해야할까?
+
 ## V1
+
 짧은 기간, 4명의 개발 인원, 빠른 배포를 위해 MVP 구현에 집중하여 정신없이 준비하다보면 서비스 런칭 이후에 버그 발견과 수정이 계속 될 것으로 예상된다.
 
-재배포 과정은 .. (장애 발견 후 코드 수정 이후)
+**[재배포 과정]**
+
 ```
 [로컬] ① 소스 확인 → ② 빌드/테스트 → ③ 이미지 빌드 → ④ 레지스트리 push
-                                                            │
-[서버] ⑤ SSH 접속 → ⑥ 롤백지점 기록 → ⑦ 태그 교체 → ⑧ 이미지 pull
-                                                            │
-                    ⑨ 컨테이너 교체 → ⑩ 기동 대기 → ⑪ 검증 → ⑫ 정리
+                                
+[서버] ⑤ SSH 접속 → ⑥ 롤백지점 기록 → ⑦ 태그 교체 → ⑧ 이미지 pull → ⑨ 컨테이너 교체 → ⑩ 기동 대기 → ⑪ 검증 → ⑫ 정리
 ```
+
 이 과정은 순서와 명령어가 정해진 반복작업이다. 개발 인원도 적은 우리 서비스의 개발팀원들은 장애 대응을 위해 코드 짜기도 바쁜데, 재배포도 직접하느라 반복적인 시간이 추가로 쓰일 것이다.
 
 빠른 장애 대응은 사용자 경험과도 직결된다. 재배포에 발생하는 반복적인 작업은 자동화 기술을 도입하여 재배포 시간을 단축하고, 개발 팀원들이 코드 개발에 집중할 수 있는 환경을 만들면 StockSpoon의 성장에 큰 도움이 되지 않을까?
 
 그래서 배포 과정을 자동화하는 CI/CD 도입을 결정하였다.
+
 # CI 설계
+
 ## CI란
+
 개발자가 작성한 코드를 자주 중앙 저장소에 병합하고, 자동으로 빌드와 테스트를 수행하는 소프트웨어 개발 관행이다.
+
 ## 우리가 CI에 요구하는 것
+
 - 빠른 속도 + "배포에 문제 없을 정도만" 확인
 
 ### CI(+CD) 기술 선택
+
 #### 비교 기준
+
 1. **비용**
     - 초기 서비스이므로 가능한 무료 또는 저비용으로 운영 여부
 2. **현재 개발 환경과의 적합성**
     - 현재 소스코드를 GitHub에서 관리하고 있으므로 자연스럽게 연동 여부
 3. **AWS와의 연동성**
     - CSP로 AWS를 선정했으므로 EC2 등 AWS 리소스와 쉽게 연동할 수 있는가
+
 #### 후보
+
 1. **GitHub Actions (모든 기준 충족)**
     - GitHub Free에서 기본 사용량 제공
     - 현재 GitHub 개발 흐름과 바로 연동 가능
@@ -44,12 +55,15 @@
 5. **AWS CodeBuild (탈락)**
     - AWS 연동성이 높고 초기 비용도 크지 않음
     - 하지만 GitHub Actions로 충분한 상황에서 CI 관리 지점을 AWS까지 늘릴 필요가 없음
+
 #### 결론
+
 → **GitHub Actions를 CI 도구로 선정한다.**
 
-
 # CI 설계
+
 ## 설계 기준
+
 1. 개발자가 의도한 대로 기능이 예상대로 제대로 동작 → 테스트 코드 실행
 2. 빌드 가능한 코드인지 확인 → 직접 빌드
 3. 빠르게 확인 → 캐시, 테스트가 오래 걸리는 도구 배제, 기능 작동에 문제 없는 범위까지 과도하게 잡아내는 옵션 배제
@@ -59,14 +73,14 @@
 
 | 상황 | CI 진행 여부 | 이유 |
 |---|---|---|
-| dev 브랜치 업데이트 | 진행 | 개발 중 통합된 코드가 정상적으로 동작하고 빌드 가능한지 확인 |
-| GitHub PR을 통해 main에 merge | 스킵 | dev에서 이미 CI를 통과한 코드이므로 동일한 검사를 반복하지 않음 |
-| main 브랜치에 직접 push | 진행 | dev CI를 거치지 않은 코드가 main에 들어올 수 있으므로 배포 전 검증 필요 |
-| 문서만 변경 | 스킵 | 애플리케이션 동작 및 배포 결과에 영향을 주지 않음 |
+| dev 브랜치 업데이트 | O | 개발 중 통합된 코드가 정상적으로 동작하고 빌드 가능한지 확인 |
+| GitHub PR을 통해 main에 merge | X | dev에서 이미 CI를 통과한 코드이므로 동일한 검사를 반복하지 않음 |
+| main 브랜치에 직접 push | O | dev CI를 거치지 않은 코드가 main에 들어올 수 있으므로 배포 전 검증 필요 |
+| 문서만 변경 | X | 애플리케이션 동작 및 배포 결과에 영향을 주지 않음 |
 
 ---
 
-## 코드 검증 도구 선택 
+## 코드 검증 도구 선택
 
 | 레이어 | 도구 | 켠 것 |
 |---|---|---|
@@ -94,12 +108,12 @@ ESLint가 JS로 AST를 순회하고 플러그인을 개별 로딩하는 반면, 
 
 V1에서는 탐지 카테고리를 4개로 좁혀 노이즈를 줄였다.
 
-> SpotBugs 공식 문서는 최근 컴퓨터와 충분한 메모리를 사용하더라도 큰 프로그램 분석에는 보통 수분이 걸릴 수 있으며, 매우 큰 프로그램은 환경에 따라 수십 분까지 걸릴 수 있다고 설명한다. [SpotBugs 공식 문서 - Running the Analysis](https://spotbugs.readthedocs.io/en/stable/gui.html?utm_source=chatgpt.com#running-the-analysis) 
+> SpotBugs 공식 문서는 최근 컴퓨터와 충분한 메모리를 사용하더라도 큰 프로그램 분석에는 보통 수분이 걸릴 수 있으며, 매우 큰 프로그램은 환경에 따라 수십 분까지 걸릴 수 있다고 설명한다. [SpotBugs 공식 문서 - Running the Analysis](https://spotbugs.readthedocs.io/en/stable/gui.html?utm_source=chatgpt.com#running-the-analysis)
 따라서 빠르게 배포 가능 여부를 검증한다는 V1 CI 목적에 맞춰 모든 문제를 검사 대상으로 삼지 않고, 실제 장애와 연결될 가능성이 높은 CORRECTNESS, MT_CORRECTNESS, SECURITY, STYLE과 일부 리소스 누수 패턴만 결과에 포함하였다.
 
 ### Ruff
 
-Python은 별도의 컴파일 빌드 단계가 없기 때문에 Ruff를 이용해 실행 전에 정적으로 발견 가능한 코드 오류와 잘못된 코드 패턴을 검사한다.  
+Python은 별도의 컴파일 빌드 단계가 없기 때문에 Ruff를 이용해 실행 전에 정적으로 발견 가능한 코드 오류와 잘못된 코드 패턴을 검사한다.
 Ruff는 그 자리를 메우는 도구다 — 자바로 치면 컴파일러가 하던 역할의 일부를 맡는다.
 
 규칙이 접두어로 묶여 있어 필요한 것만 켤 수 있다(`F` 버그, `B` 버그 패턴, `S` 보안, `ASYNC` 비동기, `I` import 정렬). 특히 `ASYNC`는 async 함수 안의 동기 I/O 호출을 잡는데, 이벤트 루프를 멈추게 하는 유형이라 부하 상황에서만 드러나 테스트로는 발견되지 않는다.
@@ -110,15 +124,15 @@ Ruff는 그 자리를 메우는 도구다 — 자바로 치면 컴파일러가 �
 
 ---
 
-
-
 ### Frontend CI
+
 - 사용 기술 스택: **Next.js / TypeScript**
 - 개발 인원: 1명
 - 브랜치 전략
     - main, dev로 나눠서 개발
     - dev에는 직접 commit 및 push, 배포를 위해서는 main에 바로 merge
     - 가끔 긴급한 수정 사항이 발생할 때는 main에 바로 commit할 수도 있다
+
 #### 디렉터리 배치
 
 `biome.json`은 **`package.json`과 같은 폴더**에 둔다.
@@ -166,6 +180,7 @@ npx biome init          # biome.json 생성 후 아래 내용으로 교체
   }
 }
 ```
+
 rules 안에 biome이 제공하는 검사항목 중 필요한 기능만 옵션으로 켜고 끌 수 있다.
 버그 동작과 무관한 검사항목(협업용을 위한 검사항목, 과도하게 잡아내는 검사항목)은 off로 처리하였다.
 
@@ -183,6 +198,7 @@ rules 안에 biome이 제공하는 검사항목 중 필요한 기능만 옵션�
 앞 단계에서 실패하면 이후 단계는 진행하지 않고 CI를 실패 처리한다.
 
 #### dev CI
+
 ```
 dev 브랜치 업데이트
 ↓
@@ -242,224 +258,228 @@ main 브랜치 업데이트
 ⑬ Docker Image Build + ECR Push
 ```
 
-<details> <summary>dev CI 코드 `.github/workflows/ci-dev.yaml` </summary>
+<details>
+<summary>dev CI 코드 `.github/workflows/ci-dev.yaml` </summary>
 
 ```yaml
 name: Frontend Dev CI
 
 on:
-push:
-branches:
-- dev
+  push:
+    branches:
+      - dev
 paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
-- "/*.md"
-- "docs/"
+      - "/*.md"
+      - "docs/"
 
 permissions:
-contents: read
+  contents: read
 
 dev에 새로운 push가 오면 이전 CI는 취소하고 최신 코드만 검사한다
 concurrency:
-group: fe-dev-ci-${{ github.ref }}
-cancel-in-progress: true
+  group: fe-dev-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-test-build:
-runs-on: ubuntu-26.04
+  test-build:
+    runs-on: ubuntu-26.04
 
-steps:
-  # 1. CI Runner에 Repo의 코드를 가져온다
-  - name: Checkout
-    uses: actions/checkout@v7
+    steps:
+      # 1. CI Runner에 Repo의 코드를 가져온다
+      - name: Checkout
+        uses: actions/checkout@v7
 
-  # 2. Node.js 실행 환경을 구성하고 npm 의존성 Cache를 사용한다
-  - name: Setup Node.js
-    uses: actions/setup-node@v7
-    with:
-      node-version: "22"
-      cache: "npm"
-      cache-dependency-path: package-lock.json
+      # 2. Node.js 실행 환경을 구성하고 npm 의존성 Cache를 사용한다
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
 
-  # 3. 이전 Next.js Build Cache를 복원한다
-  - name: Restore Next.js cache
-    uses: actions/cache@v5
-    with:
-      path: ${{ github.workspace }}/.next/cache
-      key: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
-      restore-keys: |
-        ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
+      # 3. 이전 Next.js Build Cache를 복원한다
+      - name: Restore Next.js cache
+        uses: actions/cache@v5
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
 
-  # 4. 의존성을 설치한다
-  - name: Install dependencies
-    run: npm ci
+      # 4. 의존성을 설치한다
+      - name: Install dependencies
+        run: npm ci
 
-  # 5. Biome을 이용해 정적으로 발견 가능한 코드 문제를 검사한다
-  - name: Lint
-    run: npm run lint
+      # 5. Biome을 이용해 정적으로 발견 가능한 코드 문제를 검사한다
+      - name: Lint
+        run: npm run lint
 
-  # 6. TypeScript 타입 오류를 검사한다
-  - name: Typecheck
-    run: npm run typecheck
+      # 6. TypeScript 타입 오류를 검사한다
+      - name: Typecheck
+        run: npm run typecheck
 
-  # 7. 테스트 코드를 실행한다
-  - name: Test
-    run: npm test
+      # 7. 테스트 코드를 실행한다
+      - name: Test
+        run: npm test
 
-  # 8. 실제 Build가 가능한 코드인지 확인한다
-  - name: Build
-    run: npm run build
+      # 8. 실제 Build가 가능한 코드인지 확인한다
+      - name: Build
+        run: npm run build
 ```
 
 </details>
 
-<details> <summary>main CI 코드 `.github/workflows/ci-main.yaml` </summary>
+<details>
+<summary>main CI 코드 `.github/workflows/ci-main.yaml` </summary>
 
 ```yaml
 name: Frontend Main CI
 
 on:
-push:
-branches:
-- main
+  push:
+    branches:
+      - main
 paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
-- "/*.md"
-- "docs/"
+      - "/*.md"
+      - "docs/"
 
 main에 새로운 push가 오면 이전 Workflow는 취소하고 최신 코드만 확인한다
 concurrency:
-group: fe-main-ci-${{ github.ref }}
-cancel-in-progress: true
+  group: fe-main-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
 
 현재 main commit이 GitHub PR을 통해 merge된 결과인지 확인한다
-check_trigger:
-runs-on: ubuntu-26.04
+  check_trigger:
+    runs-on: ubuntu-26.04
 
-permissions:
-  contents: read
-  # 현재 commit과 연결된 GitHub PR을 조회하기 위해 필요
-  pull-requests: read
+    permissions:
+      contents: read
+      # 현재 commit과 연결된 GitHub PR을 조회하기 위해 필요
+      pull-requests: read
 
-outputs:
-  run_ci: ${{ steps.check.outputs.run_ci }}
+    outputs:
+      run_ci: ${{ steps.check.outputs.run_ci }}
 
-steps:
-  - name: Check Main Push Type
-    id: check
-    uses: actions/github-script@v9
-    with:
-      script: |
-        const { data: pulls } =
-          await github.rest.repos.listPullRequestsAssociatedWithCommit({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            commit_sha: context.sha
-          });
+    steps:
+      - name: Check Main Push Type
+        id: check
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { data: pulls } =
+              await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                commit_sha: context.sha
+              });
 
-        const mergedToMain = pulls.some(
-          pr => pr.merged_at && pr.base.ref === 'main'
-        );
+            const mergedToMain = pulls.some(
+              pr => pr.merged_at && pr.base.ref === 'main'
+            );
 
-        // GitHub PR Merge 결과 → CI Skip
-        // main 직접 Push → CI 진행
-        core.setOutput('run_ci', mergedToMain ? 'false' : 'true');
+            // GitHub PR Merge 결과 → CI Skip
+            // main 직접 Push → CI 진행
+            core.setOutput('run_ci', mergedToMain ? 'false' : 'true');
 main에 직접 push된 경우에만 CI를 진행한다
-test-build:
-needs: check_trigger
-if: needs.check_trigger.outputs.run_ci == 'true'
+  test-build:
+    needs: check_trigger
+    if: needs.check_trigger.outputs.run_ci == 'true'
 
-runs-on: ubuntu-26.04
+    runs-on: ubuntu-26.04
 
-permissions:
-  # Repository 코드를 가져오기 위해 필요
-  contents: read
+    permissions:
+      # Repository 코드를 가져오기 위해 필요
+      contents: read
 
-  # GitHub OIDC를 통해 AWS 임시 인증 정보를 발급받기 위해 필요
-  id-token: write
+      # GitHub OIDC를 통해 AWS 임시 인증 정보를 발급받기 위해 필요
+      id-token: write
 
-steps:
-  # 1. CI Runner에 Repo의 코드를 가져온다
-  - name: Checkout
-    uses: actions/checkout@v7
+    steps:
+      # 1. CI Runner에 Repo의 코드를 가져온다
+      - name: Checkout
+        uses: actions/checkout@v7
 
-  # 2. Node.js 실행 환경을 구성하고 npm 의존성 Cache를 사용한다
-  - name: Setup Node.js
-    uses: actions/setup-node@v7
-    with:
-      node-version: "22"
-      cache: "npm"
-      cache-dependency-path: package-lock.json
+      # 2. Node.js 실행 환경을 구성하고 npm 의존성 Cache를 사용한다
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
 
-  # 3. 이전 Next.js Build Cache를 복원한다
-  - name: Restore Next.js cache
-    uses: actions/cache@v5
-    with:
-      path: ${{ github.workspace }}/.next/cache
-      key: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
-      restore-keys: |
-        ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
+      # 3. 이전 Next.js Build Cache를 복원한다
+      - name: Restore Next.js cache
+        uses: actions/cache@v5
+        with:
+          path: ${{ github.workspace }}/.next/cache
+          key: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx') }}
+          restore-keys: |
+            ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
 
-  # 4. 의존성을 설치한다
-  - name: Install dependencies
-    run: npm ci
+      # 4. 의존성을 설치한다
+      - name: Install dependencies
+        run: npm ci
 
-  # 5. Biome을 이용해 정적으로 발견 가능한 코드 문제를 검사한다
-  - name: Lint
-    run: npm run lint
+      # 5. Biome을 이용해 정적으로 발견 가능한 코드 문제를 검사한다
+      - name: Lint
+        run: npm run lint
 
-  # 6. TypeScript 타입 오류를 검사한다
-  - name: Typecheck
-    run: npm run typecheck
+      # 6. TypeScript 타입 오류를 검사한다
+      - name: Typecheck
+        run: npm run typecheck
 
-  # 7. 테스트 코드를 실행한다
-  - name: Test
-    run: npm test
+      # 7. 테스트 코드를 실행한다
+      - name: Test
+        run: npm test
 
-  # 8. 실제 Build가 가능한 코드인지 확인한다
-  - name: Build
-    run: npm run build
+      # 8. 실제 Build가 가능한 코드인지 확인한다
+      - name: Build
+        run: npm run build
 
-  # 9. Docker Image Build를 위해 Buildx 환경을 구성한다
-  - name: Set up Docker Buildx
-    uses: docker/setup-buildx-action@v4
+      # 9. Docker Image Build를 위해 Buildx 환경을 구성한다
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
 
-  # 10. GitHub OIDC를 이용해 AWS 인증을 진행한다
-  - name: Configure AWS credentials
-    uses: aws-actions/configure-aws-credentials@v6
-    with:
-      role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-      aws-region: ap-northeast-2
+      # 10. GitHub OIDC를 이용해 AWS 인증을 진행한다
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
 
-  # 11. ECR에 로그인한다
-  - name: Login to Amazon ECR
-    id: login-ecr
-    uses: aws-actions/amazon-ecr-login@v2
+      # 11. ECR에 로그인한다
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
 
-  # 12. 실제 배포할 Docker Image를 Build하고 ECR에 저장한다
-  - name: Docker Image Build and Push to ECR
-    uses: docker/build-push-action@v7
-    with:
-      context: .
-      push: true
-      tags: ${{ steps.login-ecr.outputs.registry }}/stocks-frontend:${{ github.sha }}
+      # 12. 실제 배포할 Docker Image를 Build하고 ECR에 저장한다
+      - name: Docker Image Build and Push to ECR
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.login-ecr.outputs.registry }}/stocks-frontend:${{ github.sha }}
 
       # main의 이전 Docker Layer Cache를 GitHub Actions Cache에서 불러온다
-      cache-from: type=gha,scope=stocks-frontend-main
+          cache-from: type=gha,scope=stocks-frontend-main
 
       # 이번 Docker Build Layer를 다음 main Build에서 재사용할 수 있도록 저장한다
-      cache-to: type=gha,mode=max,scope=stocks-frontend-main
+          cache-to: type=gha,mode=max,scope=stocks-frontend-main
 ```
 
 </details>
 
 ### Backend CI
+
 - 사용 기술 스택: **Spring Boot / Java**
 - 개발 인원: 1명
 - 브랜치 전략
     - main, dev로 나눠서 개발
     - dev에는 직접 commit 및 push, 배포를 위해서는 main에 바로 merge
     - 가끔 긴급한 수정 사항이 발생할 때는 main에 바로 commit할 수도 있다
+
 #### 디렉터리 배치
 
 ```
@@ -567,10 +587,8 @@ main 브랜치 업데이트
     ⑥ Compile + Test + Package
 ```
 
-### `.github/workflows/ci-dev.yaml`
-
 <details>
-<summary>dev CI 코드</summary>
+<summary>dev CI 코드 `.github/workflows/ci-dev.yaml`</summary>
 
 ```yaml
 name: Backend Dev CI
@@ -629,10 +647,8 @@ jobs:
 
 </details>
 
-### `.github/workflows/ci-main.yaml`
-
 <details>
-<summary>main CI 코드</summary>
+<summary>main CI 코드 `.github/workflows/ci-main.yaml`</summary>
 
 ```yaml
 name: Backend Main CI
@@ -724,8 +740,8 @@ jobs:
 
 </details>
 
+#### AI CI
 
-#### AI CI 
 - 사용 기술 스택: **LangGraph** **/ Python**
 - 개발 인원: 2명
 - 브랜치 전략
@@ -733,14 +749,17 @@ jobs:
     - 기능 개발 시 feature 브랜치를 따서 개발 → dev에 통합
     - dev에서 배포 준비가 되면 main에 merge
     - 가끔 긴급한 수정 사항이 발생할 때는 main에 바로 commit할 수도 있다
+
 #### AI CI에서 추가로 한 고민
+
 - 개발 인원이 2명이라 코드 통합 과정에서 불필요한 diff를 줄이기 위해 포맷 검사를 추가하였다.
 - 별도 빌드 단계가 없는 코드이다. 그래서 실행 전에 잡을 수 있는 문제를 Lint로 잡았다.
-> **왜 Lint인가**  
+> **왜 Lint인가**
 > Python은 문법적으로 정상이어도 실행 중에 런타임 오류가 발생 가능하다. 그래서 코드 실행하기 전에 정적으로 찾을 수 있는 문제를 빠르게 발견하기 위함이다.
 - 우리 서비스는 리포트 생성이 핵심 기능 → 테스트를 통해 결과 흐름이 깨지지 않았는지 확인하는 비중을 크게 잡았다.
 
-=> 이 두가지를 다 할 수 있는 도구가 바로 Ruff이다. 
+=> 이 두가지를 다 할 수 있는 도구가 바로 Ruff이다.
+
 ### 디렉터리 배치
 
 ```
@@ -825,10 +844,8 @@ main 브랜치 업데이트
     ⑦ Test
 ```
 
-### `.github/workflows/ci-dev.yaml`
-
 <details>
-<summary>dev CI 코드</summary>
+<summary>dev CI 코드 `.github/workflows/ci-dev.yaml`</summary>
 
 ```yaml
 name: AI Dev CI
@@ -886,10 +903,8 @@ jobs:
 
 </details>
 
-### `.github/workflows/ci-main.yaml`
-
 <details>
-<summary>main CI 코드</summary>
+<summary>main CI 코드 `.github/workflows/ci-main.yaml`</summary>
 
 ```yaml
 name: AI Main CI
@@ -977,8 +992,9 @@ jobs:
       - name: Test
         run: pytest
 ```
-
 </details>
+
+  
 
 > **ASYNC 룰** async 노드 안에서 `requests.get()`이나 `time.sleep()` 같은 동기 호출을 잡는다. 이벤트 루프를 멈추게 하는 유형이라 테스트로는 안 걸리고 부하 상황에서만 드러난다.
 
