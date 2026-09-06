@@ -69,3 +69,12 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 | management_type | VARCHAR(8) | x | --- | --- |
 | cash_balance| DECIMAL(18,2) | x | --- | --- |
 | is_active | BOOLEAN | x | --- | --- |
+
+#### orders
+
+#### exections
+
+#### holding
+
+--- 
+### 3. 시장·종목 도메인
