@@ -12,6 +12,7 @@ PostgreSQL은 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제) 등
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
-| 홍길동 | 프론트엔드 | JavaScript | --- | --- |
-| 홍길동 | 프론트엔드 | JavaScript | --- | --- |
+| user_id| int | x | PK | --- |
+| 닉네임 | string | x | --- | --- |
 
+<img width="406" height="254" alt="image" src="https://github.com/user-attachments/assets/a0149519-71ec-4060-bbc8-d7d4c2529af9" />
