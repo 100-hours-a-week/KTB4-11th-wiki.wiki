@@ -121,55 +121,62 @@ order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생�
 #### stocks
 
 모의투자 대상 종목의 기본 정보를 저장하는 테이블이다.
-종목코드를 PK로 사용하며, 주문·보유종목·관심종목 테이블에서 참조한다.
-한국투자증권 API 등의 외부 종목 정보를 수집하여 종목명, 업종,
-시장 및 거래 관련 상태를 갱신한다.
+한국투자증권 API 등을 통해 종목명, 업종, 소속시장 및 거래 관련 정보를 수집한다.
+stock_code를 PK로 사용하며, 주문·보유종목·관심종목 테이블에서 참조한다.
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
-| stock_code | VARCHAR(10) | x | PK | 종목을 식별하는 코드 |
-| stock_name | VARCHAR(10) | o | --- | 종목명 |
-| sector | VARCHAR(50) | o | --- | 화면 표시 및 분류에 사용하는 업종명 |
-| is_tradable | BOOLEAN | o | --- | 서비스에서 해당 종목을 거래할 수 있는지 여부 |
-| market_code | VARCHAR(10) | o | --- | 종목이 속한 시장을 식별하는 코드 |
-| updated_at | TIMESTAMP | o | --- | 종목 정보를 마지막으로 갱신한 일시 |
-| created_at | TIMESTAMP | o | --- | 종목 상장일. 현재 ERD에서는 이 컬럼명으로 사용 |
-| delisted_on | TIMESTAMP | o | --- | 상장폐지일. 해당하지 않는 종목은 NULL |
-| listed_share_count | BIGINT | o | --- | 상장주식수. 현재 ERD 한글명은 ‘발행주식수’로 표기 |
-| is_preferred_stock | BOOLEAN | o | --- | 우선주 여부 |
-| mrkt_warn_cls_code | VARCHAR(2) | o | --- | API에서 제공하는 시장경고코드. 미확인 상태는 NULL |
+| stock_code | VARCHAR(10) | x | PK | 종목 식별 코드 |
+| stock_name | VARCHAR(10) | x | — | 종목명 |
+| sector | VARCHAR(50) | o | — | 업종명. 정보가 없으면 NULL |
+| is_tradable | BOOLEAN | o | — | 거래 가능 여부. 미확인은 NULL |
+| market_code | VARCHAR(10) | x | — | 소속시장 코드 |
+| updated_at | TIMESTAMP | x | — | 종목 정보의 최종 갱신일시 |
+| created_at | TIMESTAMP | o | — | 상장일. 현재 ERD에서 사용하는 컬럼명 |
+| delisted_on | TIMESTAMP | o | — | 상장폐지일. 해당하지 않거나 미확인인 경우 NULL |
+| listed_share_count | BIGINT | o | — | 상장주식수. 현재 ERD 한글명은 ‘발행주식수’ |
+| is_preferred_stock | BOOLEAN | o | — | 우선주 여부. 미확인 또는 해당 없음은 NULL |
+| mrkt_warn_cls_code | VARCHAR(2) | o | — | API 시장경고코드. 미확인은 NULL |
 
-종목코드는 앞자리 0과 문자형 코드를 보존하기 위해 VARCHAR로 저장한다.
-상장주식수는 큰 정수 수량을 저장할 수 있도록 BIGINT를 사용한다.
-시장경고코드는 원본 코드를 저장하고, 조회 시 화면 표시용 이름으로 변환한다.
-시장경고 여부와 실제 거래 가능 여부는 별도로 관리한다.
+종목코드는 앞자리 0과 문자형 코드를 보존하기 위해 VARCHAR를 사용한다.
+상장주식수는 큰 정수 수량을 저장하기 위해 BIGINT를 사용한다.
+시장경고코드는 원본 코드를 저장하고 화면 표시 시 해당 이름으로 변환한다.
+
+시장경고와 거래 가능 여부는 별개로 관리한다.
+is_tradable이 NULL인 경우 거래 가능한 상태로 간주하지 않는다.
+updated_at에는 최초 등록 시에도 종목 정보를 수집한 시각을 기록한다.
 
 #### search_history
 
-사용자별 종목 검색어 이력을 저장하는 테이블이다.
-user_id는 users 테이블을 참조하는 FK이며,
-한 사용자에게 여러 검색 이력이 연결될 수 있다.
+사용자별 검색어 이력을 저장하는 테이블이다.
+user_id는 users.user_id를 참조하며, 한 사용자에게 여러 검색 이력이 연결된다.
+사용자별 최근 검색어 조회에 활용한다.
+
 검색어에는 종목명 일부나 검색 결과가 없는 입력도 포함될 수 있으므로,
-종목 테이블을 직접 참조하지 않는다.
+종목 테이블에 대한 FK는 두지 않는다.
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
 | search_id | BIGINT | x | PK | 검색 이력 식별자 |
-| user_id | BIGINT | x | FK | 검색한 사용자 식별자. users.user_id 참조 |
-| keyword | VARCHAR(120) | o | --- | 사용자가 입력한 검색어 |
-| created_at | TIMESTAMPTZ | o | --- | 검색일시 |
+| user_id | BIGINT | x | FK | 검색한 사용자. users.user_id 참조 |
+| keyword | VARCHAR(120) | x | — | 사용자가 입력한 검색어 |
+| created_at | TIMESTAMPTZ | x | — | 검색일시 |
 
-검색어는 최대 120자까지 저장할 수 있다.
+검색어는 최대 120자까지 저장할 수 있도록 VARCHAR(120)을 사용한다.
 검색일시는 시간대를 고려한 시점을 저장하도록 TIMESTAMPTZ를 사용한다.
-동일 검색어의 재검색을 새 행으로 저장할지,
-기존 기록의 검색일시를 갱신할지는 별도 정책으로 확정한다.
+모든 컬럼에 NOT NULL을 적용한다.
+
+동일 검색어의 중복 저장 여부와 검색 이력 보관 기간은 별도로 확정한다.
+빈 문자열이나 공백만 있는 검색어를 막는 검증은 NOT NULL과 별도로 필요하다.
 
 #### watchlist_items
 
-
 계좌별 관심종목을 저장하는 연결 테이블이다.
-사용자가 보유한 계좌마다 서로 다른 관심종목을 등록할 수 있다.
-account_id는 accounts 테이블을, stock_code는 stocks 테이블을 참조한다.
+한 계좌에 여러 관심종목을 등록할 수 있고,
+동일한 종목을 여러 계좌에서 각각 관심종목으로 등록할 수 있다.
+
+account_id는 accounts.account_id를,
+stock_code는 stocks.stock_code를 참조한다.
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
@@ -177,8 +184,8 @@ account_id는 accounts 테이블을, stock_code는 stocks 테이블을 참조한
 | account_id | BIGINT | x | PK, FK | 관심종목을 등록한 계좌. accounts.account_id 참조 |
 
 (account_id, stock_code)를 복합 PK로 사용하여
-같은 계좌에 동일 종목이 중복 등록되지 않도록 한다.
-서로 다른 계좌에서는 같은 종목을 각각 관심종목으로 등록할 수 있다.
+같은 계좌에 동일한 종목이 중복 등록되지 않도록 한다.
+두 컬럼의 타입은 각각 참조 대상 PK와 동일하게 맞춘다.
 
 ---
 ### 4. 투자 대결 도메인
