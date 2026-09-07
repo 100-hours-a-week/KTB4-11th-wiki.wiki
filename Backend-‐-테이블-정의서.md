@@ -65,31 +65,29 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 
 #### orders
 사용자 또는 AI의 매수·매도 주문 정보를 저장하는 테이블.
-portfolio_id는 포트폴리오 테이블을, stock_code는 주식 종목 테이블을 참조하는 FK이다.
-부분체결을 제공하지 않으므로 주문 한 건에는 체결 정보가 없거나 한 건만 연결된다.
+account_id, stock_code를 통해 어느 계좌가 어느 종목을 주문하였는지 구분하도록 FK를 가짐.
+부분체결을 제공하지 않으므로 주문 한 건에는 체결 정보가 없거나 한 건만 연결.
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
 | order_id | BIGINT | x | PK | 주문 식별자 |
-| portfolio_id | BIGINT | x | FK | 주문을 요청한 포트폴리오 식별자 |
 | stock_code | VARCHAR(10) | x | FK | 주문 대상 종목코드 |
-| order_side | VARCHAR(6) | o | --- | 매수·매도 구분: buy, sell |
-| order_type | VARCHAR(6) | o | --- | 주문 유형: limit, market 등 |
-| limit_price | DECIMAL(18,0) | o | --- | 지정가 주문의 희망 단가. 시장가 주문은 NULL |
-| quantity | BIGINT | o | --- | 주문한 주식 수량 |
-| order__status | VARCHAR(20) | o | --- | 주문 상태: 취소, 대기, 체결 |
-| reserved_cash | DECIMAL(18,0) | o | --- | 매수 주문을 위해 확보한 현금 |
-| created_at | TIMESTAMPTZ | o | --- | 주문일시 |
+| account_id | BIGINT | x | FK | 주문을 요청한 계좌 식별자 |
+| order_side | VARCHAR(6) | x | — | 매수·매도 구분 |
+| order_type | VARCHAR(6) | x | — | 지정가·시장가 등 주문 유형 |
+| limit_price | DECIMAL(18,0) | o | — | 지정가격. 시장가 주문은 NULL |
+| quantity | BIGINT | x | — | 주문수량 |
+| order_status | VARCHAR(20) | x | — | 대기·체결·취소 등 주문 상태 |
+| reserved_cash | DECIMAL(18,0) | x | — | 매수 주문을 위해 확보한 현금 |
+| created_at | TIMESTAMPTZ | x | — | 주문일시 |
 
-금액은 부동소수점 오차를 방지하기 위해 DECIMAL을 사용하며,
-지정가격과 매수 주문증거금은 소수점 없는 원 단위로 저장한다.
-종목코드는 앞자리 0을 보존하기 위해 문자열로 저장한다.
+지정가 주문은 limit_price가 반드시 있어야 하며, 시장가 주문은 NULL로 저장한다.
+reserved_cash는 매도 주문의 경우 0으로 저장한다.
 
 
 #### exections
-주문의 실제 체결 결과를 저장하는 테이블.
-order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생한 경우에만 행을 생성한다.
-체결가격·수량과 매도 시 확정된 실현손익을 기록한다.
+주문의 실제 체결 결과를 저장하는 테이블이므로 orders 테이블과 연결되어 order_id를 FK로 가짐.
+order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생한 경우에만 생성.
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
@@ -97,11 +95,13 @@ order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생�
 | order_id | BIGINT | x | FK | 체결된 주문의 식별자 |
 | execution_price | DECIMAL(18,0) | o | --- | 실제 체결된 주당 가격 |
 | execution_quantity | BIGINT | o | --- | 실제 체결수량. 전량 체결이므로 주문수량과 동일 |
-| realized__pnl | DECIMAL(18,2) | o | --- | 매도 시 실현손익금. 이익은 양수, 손실은 음수이며 매수는 NULL |
-| realized_return_percent | DECIMAL(12,4) | o | --- | 매도 시 실현손익률. 퍼센트 단위로 저장하며 매수는 NULL |
+| realized__pnl | DECIMAL(18,1) | o | --- | 매도 시 실현손익금. 이익은 양수, 손실은 음수이며 매수는 NULL |
+| realized_return_percent | DECIMAL(12,1) | o | --- | 매도 시 실현손익률. 퍼센트 단위로 저장하며 매수는 NULL |
 | created_at | TIMESTAMPTZ | o | --- | 체결일시 |
 
 #### holding
+계좌별 종목 보유 현황을 저장하며 (account_id, stock_code)를 복합 PK로 사용해 같은 계좌의 동일 종목 보유 정보를 한 행으로 관리.
+
 | 컬럼 | 타입 | Null | Key | 설명 | 
 | --- | --- | --- | --- | --- |
 | stock_code | VARCHAR(6)| x | PK, FK | --- |
@@ -133,13 +133,10 @@ stock_code를 PK로 사용하며, 주문·보유종목·관심종목 테이블�
 | is_preferred_stock | BOOLEAN | o | — | 우선주 여부. 미확인 또는 해당 없음은 NULL |
 | mrkt_warn_cls_code | VARCHAR(2) | o | — | API 시장경고코드. 미확인은 NULL |
 
-종목코드는 앞자리 0과 문자형 코드를 보존하기 위해 VARCHAR를 사용한다.
-상장주식수는 큰 정수 수량을 저장하기 위해 BIGINT를 사용한다.
-시장경고코드는 원본 코드를 저장하고 화면 표시 시 해당 이름으로 변환한다.
-
-시장경고와 거래 가능 여부는 별개로 관리한다.
+종목코드는 앞자리 0과 문자형 코드를 보존하기 위해 VARCHAR로 저장한다.
+시장경고코드는 API 원본 코드를 저장하고 화면 표시 시 이름으로 변환한다.
+거래 가능 여부가 NULL인 종목을 거래 가능한 종목으로 취급하지 않는다.
 is_tradable이 NULL인 경우 거래 가능한 상태로 간주하지 않는다.
-updated_at에는 최초 등록 시에도 종목 정보를 수집한 시각을 기록한다.
 
 #### search_history
 
