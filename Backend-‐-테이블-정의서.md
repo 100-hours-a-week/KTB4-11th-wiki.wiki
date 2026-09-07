@@ -73,6 +73,13 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 #### exections
 
 #### holding
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| stock_code | VARCHAR(6)| x | PK, FK | --- |
+| portfolio_id | BIGINT| x | PK, FK | --- |
+| quantity | BIGINT | x | --- | --- |
+| average_purchase_price | DECIMAL(18,0) | x | --- | --- |
+
 
 --- 
 ### 3. 시장·종목 도메인
