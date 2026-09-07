@@ -7,7 +7,6 @@
 - [[인공지능 위키|AI-Wiki]]
 - [[팀프로젝트 운영 기준|Team-Project-Operations]]
 
-
 <details>
 <summary>애자일</summary>
 
@@ -36,3 +35,23 @@
 - [[정보 구조|IA]]
 
 </details>
+
+## 프로젝트 설계
+
+### 📋 [[Frontend|Frontend-Wiki]]
+- [[기술 검토 및 스택 선정|Frontend Tech Stack Selection]]
+- [[유저 플로우 차트|User FlowChart]]
+
+### ⚙️ [[Backend|Backend-Wiki]]
+- [[테이블 정의서|Backend ‐ 테이블 정의서]]
+
+### ☁️ [[Cloud|Cloud-Wiki]]
+- [[EC2 + Docker Compose 기반 초기 배포 설계]]
+- [[CI(지속적 통합) 파이프라인 설계]]
+- [[CD(지속적 배포) 파이프라인 설계]]
+
+### 🤖 [[AI|AI-Wiki]]
+- [[에이전트 동작 설계|Agent-Planning]]
+- [[모델 추론 성능 최적화|Optimize-Model-Inferencing]]
+- [[서비스 아키텍처 모듈화|Service-Architecture]]
+- <details><summary>조사</summary><ul><li> [[에이전트 시스템|Planning-Agent-System]]<li> [[AI 판단 설명|Planning-Decision-Explanation]]<li> [[뉴스 분석 구조 제안 — FinSMART|Planning-News-Analysis-Proposal]]<li> [[시장 분석 라이브러리|Planning-Market-Analysis-Libraries]]</details>
