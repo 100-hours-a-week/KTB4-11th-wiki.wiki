@@ -76,6 +76,8 @@ v1에는 결제·정산처럼 중간에 끊기면 정합성이 깨지는 파이�
 
 **결론** — 1GB당, 월 $0.10(약 150원)의 저장 비용으로 전송 비용의 변동성을 제거할 수 있어 ECR을 선택했다. 추가로 Lifecycle Policy에 "최근 10개 이미지만 보존"을 설정해 저장 비용도 상한을 둘 예정이다.
 
+# 최종 CD 전략 및 코드
+
 ## 배포 구조 및 Docker Compose 구성
 
 FE, BE, AI는 각각 별도의 Repository에서 관리하며, 각 Repository에는 해당 애플리케이션을 Docker Image로 만들기 위한 Dockerfile을 둔다.
@@ -111,7 +113,86 @@ cloud repository 를 생성하여 App 서버에서 사용될 하나의 docker-co
    └─ postgres
 ```
 
-## CD 절차
+
+## CI / CD 트리거 전략
+
+### 흐름도
+
+```mermaid
+flowchart TB
+  subgraph NORMAL["평상시 — 일반 배포"]
+    direction TB
+    n1["feature → dev<br/>push 또는 PR"]
+    n2["CI 실행<br/>정적분석 · 테스트 · 이미지 build/push"]
+    n3["dev → main<br/>Pull Request 생성"]
+    n4["CD 실행<br/>ECR pull → 배포 → Health Check"]
+    n5["PR Merge<br/>main push 발생"]
+    n6["CI 실행"]
+    n7["CD 스킵<br/>guard가 PR 경유 커밋으로 판단"]
+    n1 --> n2 --> n3 --> n4 --> n5 --> n6 --> n7
+  end
+
+  subgraph URGENT["긴급 — hotfix"]
+    direction TB
+    e1["main 직접 push"]
+    e2["CI 실행"]
+    e3{"CI 성공?"}
+    e4["CD 실행<br/>workflow_run으로 연결"]
+    e5["배포 중단"]
+    e1 --> e2 --> e3
+    e3 -->|성공| e4
+    e3 -->|실패| e5
+  end
+```
+
+### 트리거 매트릭스
+
+| 이벤트 | CI | CD | 비고 |
+|---|:---:|:---:|---|
+| feature → dev (push / PR) | ✅ | ❌ | 코드 통합 및 이미지 생성 |
+| **dev → main PR 생성** | ❌ | ✅ | 개발자가 배포 시점을 직접 결정 |
+| PR Merge (main push) | ✅ | ❌ | PR 시점에 배포 완료 → 중복 방지 |
+| **main 직접 push** | ✅ | ✅ | CI 성공 후 순차 실행 |
+
+### 설계 의도
+
+**배포 시점을 개발자가 결정한다.**
+dev에 코드가 쌓여도 배포되지 않고, `dev → main` PR을 여는 순간 배포된다.
+"통합"과 "배포"를 분리해 의도치 않은 배포를 막는다.
+
+**긴급 상황에서는 검증을 건너뛰지 않는다.**
+main 직접 push도 CI를 먼저 통과해야 CD가 실행된다.
+`workflow_run` 트리거가 CI 성공(`conclusion == success`)을 조건으로 걸어 순서를 강제한다.
+
+**같은 코드를 두 번 배포하지 않는다.**
+PR 머지는 main push를 발생시키므로 CD가 다시 호출될 수 있다.
+`guard` job이 해당 커밋에 연결된 PR을 GitHub API로 조회하여,
+PR을 경유한 커밋이면 배포를 건너뛴다. (직접 push한 커밋은 연결된 PR이 없다.)
+
+### 트리거 설정 요약
+
+```yaml
+# CI
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+    branches: [dev]          # main을 제외해야 PR 시 CD만 실행됨
+
+# CD
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: ["Frontend CI"]
+    types: [completed]
+    branches: [main]
+```
+
+> 이 전략은 Frontend · Backend · AI 레포에 동일하게 적용한다. -> 모두 브랜치가 dev, main이 있으므로
+> 레포별로 달라지는 값은 워크플로 이름, ECR 리포지토리명, concurrency group 세 가지뿐이다.
+
 
 ### FE CD
 
