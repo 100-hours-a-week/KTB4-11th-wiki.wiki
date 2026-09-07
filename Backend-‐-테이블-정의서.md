@@ -50,7 +50,7 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 | account_id | BIGINT| x | PK | --- |
 | user_id| BIGINT| x | FK | --- |
 | account_name | VARCHAR(20)| o | --- | --- |
-| initial_capital | DECIMAL(18,2) | x | --- | --- |
+| initial_capital | DECIMAL(18, 0) | x | --- | --- |
 | created_at | TIMESTAMP | x | --- | --- |
 | is_active | BOOLEAN | x | --- | --- |
 | is_duel_account | BOOLEAN | o | --- | --- |
@@ -63,9 +63,9 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 | --- | --- | --- | --- | --- |
 | portfolio_id | BIGINT| x | PK | --- |
 | account_id | BIGINT| x | FK | --- |
-| net_contributed_capital | DECIMAL(18,2) | x | --- | --- |
+| net_contributed_capital | DECIMAL(18,0) | x | --- | --- |
 | management_type | VARCHAR(8) | x | --- | --- |
-| cash_balance| DECIMAL(18,2) | x | --- | --- |
+| cash_balance| DECIMAL(18,0) | x | --- | --- |
 | is_active | BOOLEAN | x | --- | --- |
 
 #### orders
