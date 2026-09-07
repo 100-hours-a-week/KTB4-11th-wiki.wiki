@@ -128,7 +128,9 @@ order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생�
 
 #### competition
 
-#### 
+#### competition_participants
+
+#### competition_daily_performances
 
 --- 
 ### 5. AI 에이전트 도메인
