@@ -28,7 +28,6 @@
 - [[AI 판단 설명|Planning-Decision-Explanation]]
 - [[뉴스 분석 구조 제안 — FinSMART|Planning-News-Analysis-Proposal]]
 - [[시장 분석 라이브러리|Planning-Market-Analysis-Libraries]]
-- [[기획·애자일 문서 정합성 검토|Planning-Agile-Alignment-Review]]
 - [[제품 경험 원칙|Planning-Product-Experience]]
 - [[사용자 페르소나|User Persona]]
 - [[사용자 흐름|User Flow]]
