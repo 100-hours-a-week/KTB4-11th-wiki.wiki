@@ -58,8 +58,7 @@ StockSpoon의 주요 기능을 사용자가 서비스를 시작한 시점부터 
 
 ## 4. 모의계좌 관리
 
-<img width="2110" height="1156" alt="10  모의 계좌 관리" src="https://github.com/user-attachments/assets/565526b9-b4a5-4bca-bdbb-eec37feb0df2" />
-
+<img width="1313" height="676" alt="스크린샷 2026-09-08 오전 8 15 04" src="https://github.com/user-attachments/assets/e4e37a02-bbc1-4074-882c-836d5bae163b" />
 
 사용자는 Home 또는 마이페이지에서 현재 계좌 영역을 선택하여 사용할 모의계좌를 변경하거나 새 계좌를 만들 수 있습니다. 계좌 변경에 실패하면 기존 선택을 유지한 상태로 오류를 안내하고 다시 시도할 수 있도록 구성했습니다.
 
@@ -132,7 +131,8 @@ StockSpoon의 주요 기능을 사용자가 서비스를 시작한 시점부터 
 
 ## 8. 마이페이지 및 계정 관리
 
-<img width="1973" height="1038" alt="9  프로필 수정 및 계정 관리" src="https://github.com/user-attachments/assets/0f47bb4a-525e-4315-89e3-b5e71d1ae393" />
+<img width="1180" height="604" alt="스크린샷 2026-09-08 오전 8 13 34" src="https://github.com/user-attachments/assets/0ce405a4-c8f5-4308-ab88-8104c13cc66b" />
+
 
 
 사용자는 마이페이지에서 프로필 이미지와 닉네임을 수정하거나 로그아웃·회원 탈퇴를 진행할 수 있습니다. 프로필 이미지는 파일 크기 조건을 검사하고, 닉네임은 허용된 입력 규칙을 통과한 경우에만 저장합니다. 유효하지 않은 값은 원인을 안내한 뒤 다시 입력할 수 있도록 합니다.
