@@ -69,11 +69,45 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 | is_active | BOOLEAN | x | --- | --- |
 
 #### orders
+사용자 또는 AI의 매수·매도 주문 정보를 저장하는 테이블.
+portfolio_id는 포트폴리오 테이블을, stock_code는 주식 종목 테이블을 참조하는 FK이다.
+부분체결을 제공하지 않으므로 주문 한 건에는 체결 정보가 없거나 한 건만 연결된다.
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| order_id | BIGINT | x | PK | 주문 식별자 |
+| portfolio_id | BIGINT | x | FK | 주문을 요청한 포트폴리오 식별자 |
+| stock_code | VARCHAR(10) | x | FK | 주문 대상 종목코드 |
+| order_side | VARCHAR(6) | o | --- | 매수·매도 구분: buy, sell |
+| order_type | VARCHAR(6) | o | --- | 주문 유형: limit, market 등 |
+| limit_price | DECIMAL(18,0) | o | --- | 지정가 주문의 희망 단가. 시장가 주문은 NULL |
+| quantity | BIGINT | o | --- | 주문한 주식 수량 |
+| order__status | VARCHAR(20) | o | --- | 주문 상태: 취소, 대기, 체결 |
+| reserved_cash | DECIMAL(18,0) | o | --- | 매수 주문을 위해 확보한 현금 |
+| created_at | TIMESTAMPTZ | o | --- | 주문일시 |
+
+금액은 부동소수점 오차를 방지하기 위해 DECIMAL을 사용하며,
+지정가격과 매수 주문증거금은 소수점 없는 원 단위로 저장한다.
+종목코드는 앞자리 0을 보존하기 위해 문자열로 저장한다.
+
 
 #### exections
+주문의 실제 체결 결과를 저장하는 테이블.
+order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생한 경우에만 행을 생성한다.
+체결가격·수량과 매도 시 확정된 실현손익을 기록한다.
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| execution_id | BIGINT | x | PK | 체결 식별자 |
+| order_id | BIGINT | x | FK | 체결된 주문의 식별자 |
+| execution_price | DECIMAL(18,0) | o | --- | 실제 체결된 주당 가격 |
+| execution_quantity | BIGINT | o | --- | 실제 체결수량. 전량 체결이므로 주문수량과 동일 |
+| realized__pnl | DECIMAL(18,2) | o | --- | 매도 시 실현손익금. 이익은 양수, 손실은 음수이며 매수는 NULL |
+| realized_return_percent | DECIMAL(12,4) | o | --- | 매도 시 실현손익률. 퍼센트 단위로 저장하며 매수는 NULL |
+| created_at | TIMESTAMPTZ | o | --- | 체결일시 |
 
 #### holding
-| 컬럼 | 타입 | Null | Key | 설명 |
+| 컬럼 | 타입 | Null | Key | 설명 | 
 | --- | --- | --- | --- | --- |
 | stock_code | VARCHAR(6)| x | PK, FK | --- |
 | portfolio_id | BIGINT| x | PK, FK | --- |
