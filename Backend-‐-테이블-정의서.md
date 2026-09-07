@@ -81,7 +81,7 @@ account_id, stock_code를 통해 어느 계좌가 어느 종목을 주문하였�
 reserved_cash는 매도 주문의 경우 0으로 저장한다.
 
 
-### `exections`
+### `executions`
 주문의 실제 체결 결과를 저장하는 테이블이므로 orders 테이블과 연결되어 order_id를 FK로 가짐.
 order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생한 경우에만 생성.
 
