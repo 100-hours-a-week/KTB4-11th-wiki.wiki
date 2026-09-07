@@ -156,7 +156,7 @@ npm i -D --save-exact @biomejs/biome
 npx biome init          # biome.json 생성 후 아래 내용으로 교체
 ```
 
-### `biome.json` (신규)
+#### `biome.json` (신규)
 
 ```json
 {
@@ -193,70 +193,17 @@ rules 안에 biome이 제공하는 검사항목 중 필요한 기능만 옵션�
 }
 ```
 
-### CI 코드 Flow
+#### CI 코드 Flow
 
 앞 단계에서 실패하면 이후 단계는 진행하지 않고 CI를 실패 처리한다.
 
-#### dev CI
-
-```
-dev 브랜치 업데이트
-↓
-① Repository Checkout
-↓
-② Node.js 환경 설정 + npm Cache 복원
-↓
-③ Next.js Build Cache 복원
-↓
-④ 의존성 설치
-↓
-⑤ Lint
-↓
-⑥ Type Check
-↓
-⑦ Test
-↓
-⑧ Next.js Build
-```
-
-#### main CI
-
-main 브랜치에 직접 push된 경우에는 dev CI를 거치지 않았을 수 있으므로 CI를 진행한다.
-GitHub PR을 통해 main에 merge된 경우에는 dev에서 이미 CI를 통과했으므로 동일한 CI를 반복하지 않는다.
-
-```
-main 브랜치 업데이트
-↓
-① 현재 commit이 GitHub PR Merge 결과인지 확인
-↓
-├── GitHub PR Merge 결과 → CI 스킵
-│
-└── main 직접 push
-↓
-② Repository Checkout
-↓
-③ Node.js 환경 설정 + npm Cache 복원
-↓
-④ Next.js Build Cache 복원
-↓
-⑤ 의존성 설치
-↓
-⑥ Lint
-↓
-⑦ Type Check
-↓
-⑧ Test
-↓
-⑨ Next.js Build
-↓
-⑩ Docker Buildx 설정
-↓
-⑪ AWS 인증
-↓
-⑫ ECR 로그인
-↓
-⑬ Docker Image Build + ECR Push
-```
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/be07e6fd-69d7-4895-8bdc-edb68932ad8c"
+    alt="CI Flow"
+    width="100%"
+  />
+</p>
 
 <details>
 <summary>dev CI 코드 `.github/workflows/ci-dev.yaml` </summary>
@@ -547,45 +494,15 @@ tasks.named('spotbugsTest') { enabled = false }   // 테스트 코드는 검사 
 
 #### CI 코드 Flow
 
-##### dev CI
-
-```text
-dev 브랜치 업데이트
-    ↓
-① Repository Checkout
-    ↓
-② Java 환경 설정
-    ↓
-③ Gradle 환경 설정 + Cache 복원
-    ↓
-④ SpotBugs
-    ↓
-⑤ Compile + Test + Package
-```
-
 앞 단계에서 실패하면 이후 단계는 진행하지 않고 CI를 실패 처리한다.
 
-##### main CI
-
-```text
-main 브랜치 업데이트
-    ↓
-① 현재 commit이 GitHub PR Merge 결과인지 확인
-    ↓
-├── GitHub PR Merge 결과 → CI 스킵
-│
-└── main 직접 push
-        ↓
-    ② Repository Checkout
-        ↓
-    ③ Java 환경 설정
-        ↓
-    ④ Gradle 환경 설정 + Cache 복원
-        ↓
-    ⑤ SpotBugs
-        ↓
-    ⑥ Compile + Test + Package
-```
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/2a327a3b-cf5f-46df-a52b-d89f559393ef"
+    alt="CI Flow"
+    width="100%"
+  />
+</p>
 
 <details>
 <summary>dev CI 코드 `.github/workflows/ci-dev.yaml`</summary>
@@ -740,7 +657,9 @@ jobs:
 
 </details>
 
-#### AI CI
+</br> 
+
+### AI CI
 
 - 사용 기술 스택: **LangGraph** **/ Python**
 - 개발 인원: 2명
@@ -760,7 +679,7 @@ jobs:
 
 => 이 두가지를 다 할 수 있는 도구가 바로 Ruff이다.
 
-### 디렉터리 배치
+#### 디렉터리 배치
 
 ```
 레포루트/
@@ -773,7 +692,7 @@ jobs:
     └── ci-main.yaml      # main 브랜치 직접 push CI
 ```
 
-### `pyproject.toml` (추가)
+#### `pyproject.toml` (추가)
 
 ```toml
 [tool.ruff]
@@ -800,49 +719,15 @@ select = ["F", "B", "S", "ASYNC", "I"]
 
 #### CI 코드 Flow
 
-##### dev CI
-
-```text
-dev 브랜치 업데이트
-    ↓
-① Repository Checkout
-    ↓
-② Python 환경 설정 + pip Cache 복원
-    ↓
-③ 의존성 설치
-    ↓
-④ Format Check
-    ↓
-⑤ Lint
-    ↓
-⑥ Test
-```
-
 앞 단계에서 실패하면 이후 단계는 진행하지 않고 CI를 실패 처리한다.
 
-##### main CI
-
-```text
-main 브랜치 업데이트
-    ↓
-① 현재 commit이 GitHub PR Merge 결과인지 확인
-    ↓
-├── GitHub PR Merge 결과 → CI 스킵
-│
-└── main 직접 push
-        ↓
-    ② Repository Checkout
-        ↓
-    ③ Python 환경 설정 + pip Cache 복원
-        ↓
-    ④ 의존성 설치
-        ↓
-    ⑤ Format Check
-        ↓
-    ⑥ Lint
-        ↓
-    ⑦ Test
-```
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/85e23d2b-ca92-4e41-bde2-39e27d29c375"
+    alt="CI Flow"
+    width="100%"
+  />
+</p>
 
 <details>
 <summary>dev CI 코드 `.github/workflows/ci-dev.yaml`</summary>
