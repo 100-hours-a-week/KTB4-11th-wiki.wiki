@@ -118,11 +118,68 @@ order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생�
 
 --- 
 ### 3. 시장·종목 도메인
+
 #### stocks
 
-#### search_history 
+모의투자 대상 종목의 기본 정보를 저장하는 테이블이다.
+종목코드를 PK로 사용하며, 주문·보유종목·관심종목 테이블에서 참조한다.
+한국투자증권 API 등의 외부 종목 정보를 수집하여 종목명, 업종,
+시장 및 거래 관련 상태를 갱신한다.
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| stock_code | VARCHAR(10) | x | PK | 종목을 식별하는 코드 |
+| stock_name | VARCHAR(10) | o | --- | 종목명 |
+| sector | VARCHAR(50) | o | --- | 화면 표시 및 분류에 사용하는 업종명 |
+| is_tradable | BOOLEAN | o | --- | 서비스에서 해당 종목을 거래할 수 있는지 여부 |
+| market_code | VARCHAR(10) | o | --- | 종목이 속한 시장을 식별하는 코드 |
+| updated_at | TIMESTAMP | o | --- | 종목 정보를 마지막으로 갱신한 일시 |
+| created_at | TIMESTAMP | o | --- | 종목 상장일. 현재 ERD에서는 이 컬럼명으로 사용 |
+| delisted_on | TIMESTAMP | o | --- | 상장폐지일. 해당하지 않는 종목은 NULL |
+| listed_share_count | BIGINT | o | --- | 상장주식수. 현재 ERD 한글명은 ‘발행주식수’로 표기 |
+| is_preferred_stock | BOOLEAN | o | --- | 우선주 여부 |
+| mrkt_warn_cls_code | VARCHAR(2) | o | --- | API에서 제공하는 시장경고코드. 미확인 상태는 NULL |
+
+종목코드는 앞자리 0과 문자형 코드를 보존하기 위해 VARCHAR로 저장한다.
+상장주식수는 큰 정수 수량을 저장할 수 있도록 BIGINT를 사용한다.
+시장경고코드는 원본 코드를 저장하고, 조회 시 화면 표시용 이름으로 변환한다.
+시장경고 여부와 실제 거래 가능 여부는 별도로 관리한다.
+
+#### search_history
+
+사용자별 종목 검색어 이력을 저장하는 테이블이다.
+user_id는 users 테이블을 참조하는 FK이며,
+한 사용자에게 여러 검색 이력이 연결될 수 있다.
+검색어에는 종목명 일부나 검색 결과가 없는 입력도 포함될 수 있으므로,
+종목 테이블을 직접 참조하지 않는다.
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| search_id | BIGINT | x | PK | 검색 이력 식별자 |
+| user_id | BIGINT | x | FK | 검색한 사용자 식별자. users.user_id 참조 |
+| keyword | VARCHAR(120) | o | --- | 사용자가 입력한 검색어 |
+| created_at | TIMESTAMPTZ | o | --- | 검색일시 |
+
+검색어는 최대 120자까지 저장할 수 있다.
+검색일시는 시간대를 고려한 시점을 저장하도록 TIMESTAMPTZ를 사용한다.
+동일 검색어의 재검색을 새 행으로 저장할지,
+기존 기록의 검색일시를 갱신할지는 별도 정책으로 확정한다.
 
 #### watchlist_items
+
+계좌별 관심종목을 저장하는 연결 테이블이다.
+사용자가 보유한 계좌마다 서로 다른 관심종목을 등록할 수 있다.
+account_id는 accounts 테이블을, stock_code는 stocks 테이블을 참조한다.
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| stock_code | VARCHAR(10) | x | PK, FK | 관심종목 코드. stocks.stock_code 참조 |
+| account_id | BIGINT | x | PK, FK | 관심종목을 등록한 계좌. accounts.account_id 참조 |
+
+(account_id, stock_code)를 복합 PK로 사용하여
+같은 계좌에 동일 종목이 중복 등록되지 않도록 한다.
+서로 다른 계좌에서는 같은 종목을 각각 관심종목으로 등록할 수 있다.
+
 ---
 ### 4. 투자 대결 도메인
 
