@@ -291,7 +291,7 @@ on:
 
 # CD 파일 구조 및 실제 Code
 ### 파일구조
-'''
+'''text
 cloud repo/
 ├── app/                    # 메인 EC2 (nginx, FE, BE, DB)
 │   ├── docker-compose.yml
