@@ -289,25 +289,6 @@ on:
 > 이 전략은 Frontend · Backend · AI 레포에 동일하게 적용한다. -> 모두 브랜치가 dev, main이 있으므로
 > 레포별로 달라지는 값은 워크플로 이름, ECR 리포지토리명, concurrency group 세 가지뿐이다.
 
-# CD 파일 구조 및 실제 Code
-### 파일구조
-```
-cloud repo/
-├── app/                    # 메인 EC2 (nginx, FE, BE, DB)
-│   ├── docker-compose.yml
-│   ├── .env.example
-│   └── nginx/conf.d/default.conf
-├── ai/                     # AI 전용 EC2
-│   ├── docker-compose.yml
-│   └── .env.example
-└── scripts/
-    └── deploy.sh           # 세 서비스 공용
-
-frontend repo/.github/workflows/cd.yml
-backend  repo/.github/workflows/cd.yml
-ai       repo/.github/workflows/cd.yml
-```
-
 ### FE CD
 
 | 순서 | 단계 | 하는 일 | 실패 시 |
@@ -360,3 +341,734 @@ DB는 데이터가 존재하기 때문에 단순한 롤백이 어렵습니다.
 
 - 배포 실패 알림: CD Workflow 실패를 빠르게 확인할 수 있도록 **GitHub Actions의 Workflow 실패 이메일 알림을 활용**한다.
 - 수동 배포 승인: 개발 인원이 적고 빠른 배포가 중요한 V1이므로, **CI/CD 검증을 통과하면 자동으로 배포**한다.
+
+##CD 파일 구조 및 실제 Code
+### 파일구조
+```
+cloud repo/
+├── app/                    # 메인 EC2 (nginx, FE, BE, DB)
+│   ├── docker-compose.yml
+│   ├── .env.example
+│   └── nginx/conf.d/default.conf
+├── ai/                     # AI 전용 EC2
+│   ├── docker-compose.yml
+│   └── .env.example
+└── scripts/
+    └── deploy.sh           # 세 서비스 공용
+
+frontend repo/.github/workflows/cd.yml
+backend  repo/.github/workflows/cd.yml
+ai       repo/.github/workflows/cd.yml
+```
+
+### 배포 코드 모음
+
+<details>
+<summary><b>app/docker-compose.yml</b> — 메인 EC2 (nginx · FE · BE · DB)</summary>
+
+```yaml
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nginx
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      frontend: { condition: service_healthy }
+      backend:  { condition: service_healthy }
+    networks: [app-net]
+    deploy:
+      resources:
+        limits: { memory: 128M, cpus: "0.25" }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  frontend:
+    image: ${ECR_REGISTRY}/spoonstock-frontend:${FE_TAG}
+    container_name: frontend
+    restart: unless-stopped
+    expose: ["3000"]
+    networks: [app-net]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { memory: 512M, cpus: "0.5" }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  backend:
+    image: ${ECR_REGISTRY}/spoonstock-backend:${BE_TAG}
+    container_name: backend
+    restart: unless-stopped
+    expose: ["8080"]
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [app-net]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 40s
+    deploy:
+      resources:
+        limits: { memory: 1500M, cpus: "1.0" }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  db:
+    image: postgres:16-alpine
+    container_name: db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [app-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    deploy:
+      resources:
+        limits: { memory: 1024M, cpus: "0.75" }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  db-data:
+
+networks:
+  app-net:
+    external: true
+```
+
+</details>
+
+<details>
+<summary><b>app/.env.example</b></summary>
+
+```bash
+AWS_REGION=ap-northeast-2
+ECR_REGISTRY=<account-id>.dkr.ecr.ap-northeast-2.amazonaws.com
+
+FE_TAG=initial
+BE_TAG=initial
+
+POSTGRES_DB=spoonstock
+POSTGRES_USER=spoonstock
+POSTGRES_PASSWORD=<change-me>
+```
+
+</details>
+
+<details>
+<summary><b>app/nginx/conf.d/default.conf</b></summary>
+
+```nginx
+server {
+    listen 80;
+    server_name _;
+
+    location /api/ {
+        proxy_pass http://backend:8080/;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        proxy_pass http://frontend:3000;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+</details>
+
+<details>
+<summary><b>ai/docker-compose.yml</b> — AI 전용 EC2</summary>
+
+```yaml
+services:
+  ai:
+    image: ${ECR_REGISTRY}/spoonstock-ai:${AI_TAG}
+    container_name: ai
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    env_file: [.env]
+    networks: [ai-net]
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+    deploy:
+      resources:
+        limits: { memory: 2048M, cpus: "1.0" }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  ai-net:
+    external: true
+```
+
+</details>
+
+<details>
+<summary><b>ai/.env.example</b></summary>
+
+```bash
+AWS_REGION=ap-northeast-2
+ECR_REGISTRY=<account-id>.dkr.ecr.ap-northeast-2.amazonaws.com
+
+AI_TAG=initial
+
+OPENAI_API_KEY=<change-me>
+```
+
+</details>
+
+<details>
+<summary><b>scripts/deploy.sh</b> — 8단계 배포 스크립트 (3개 서비스 공용)</summary>
+
+```bash
+#!/usr/bin/env bash
+# 사용법: ./scripts/deploy.sh <frontend|backend|ai> <image_tag>
+set -Eeuo pipefail
+
+SERVICE="${1:?service required}"
+NEW_TAG="${2:?tag required}"
+ROOT_DIR="/opt/cloud"
+MIN_DISK_MB=3000
+
+case "$SERVICE" in
+  frontend) SUB="app"; TAG_KEY="FE_TAG"; ECR_REPO="spoonstock-frontend"; HEALTH_URL="http://localhost/" ;;
+  backend)  SUB="app"; TAG_KEY="BE_TAG"; ECR_REPO="spoonstock-backend";  HEALTH_URL="http://localhost/api/actuator/health" ;;
+  ai)       SUB="ai";  TAG_KEY="AI_TAG"; ECR_REPO="spoonstock-ai";       HEALTH_URL="http://localhost:8000/health" ;;
+  *) echo "알 수 없는 서비스: $SERVICE"; exit 1 ;;
+esac
+
+COMPOSE_DIR="${ROOT_DIR}/${SUB}"
+ENV_FILE="${COMPOSE_DIR}/.env"
+LOG_FILE="${ROOT_DIR}/deploy-history.log"
+
+cd "$COMPOSE_DIR"
+set -a; source "$ENV_FILE"; set +a
+log(){ echo "[$(date '+%F %T')] $*"; }
+
+# ── 1. 배포 전 확인 ───────────────────────────────────────
+log "1) 배포 전 확인 — ${SERVICE}"
+docker info            >/dev/null 2>&1 || { log "  ✗ Docker 데몬 응답 없음"; exit 1; }
+docker compose version >/dev/null 2>&1 || { log "  ✗ docker compose 미설치"; exit 1; }
+
+AVAIL_MB=$(df -Pm /var/lib/docker | awk 'NR==2{print $4}')
+[ "$AVAIL_MB" -ge "$MIN_DISK_MB" ] || { log "  ✗ 디스크 부족 (${AVAIL_MB}MB < ${MIN_DISK_MB}MB)"; exit 1; }
+FREE_MB=$(free -m | awk '/^Mem:/{print $7}')
+log "  디스크 ${AVAIL_MB}MB · 가용 메모리 ${FREE_MB}MB"
+
+if docker compose ps --status running --services | grep -qx "$SERVICE"; then
+  log "  현재 ${SERVICE} 실행 중"
+else
+  log "  ⚠ ${SERVICE} 미실행 — 신규 기동으로 진행"
+fi
+
+# ── 2. 현재 Image 기록 ────────────────────────────────────
+PREV_TAG=$(grep -E "^${TAG_KEY}=" "$ENV_FILE" | cut -d= -f2)
+[ -n "$PREV_TAG" ] || { log "✗ ${TAG_KEY} 값을 찾을 수 없음"; exit 1; }
+log "2) 현재 태그 ${PREV_TAG} → 신규 태그 ${NEW_TAG}"
+
+# ── 3. Image Pull (실패 시 기존 서비스 유지) ──────────────
+IMAGE="${ECR_REGISTRY}/${ECR_REPO}:${NEW_TAG}"
+log "3) Image Pull — ${IMAGE}"
+aws ecr get-login-password --region "$AWS_REGION" \
+  | docker login --username AWS --password-stdin "$ECR_REGISTRY" >/dev/null
+docker pull "$IMAGE" || { log "  ✗ Pull 실패 — 기존 서비스 유지"; exit 1; }
+
+rollback() {
+  log "!! 롤백 → ${PREV_TAG}"
+  sed -i "s|^${TAG_KEY}=.*|${TAG_KEY}=${PREV_TAG}|" "$ENV_FILE"
+  docker compose up -d --no-deps "$SERVICE"
+  exit 1
+}
+
+# ── 4. 기존 컨테이너 정상 종료 ────────────────────────────
+log "4) 기존 ${SERVICE} 정상 종료 (SIGTERM, 최대 30초)"
+if ! docker compose stop -t 30 "$SERVICE"; then
+  log "  ✗ 종료 실패 — 기존 컨테이너 재기동"
+  docker compose start "$SERVICE" || true
+  exit 1
+fi
+
+# ── 5. 신규 배포 ──────────────────────────────────────────
+log "5) 신규 Image로 교체"
+sed -i "s|^${TAG_KEY}=.*|${TAG_KEY}=${NEW_TAG}|" "$ENV_FILE"
+docker compose up -d --no-deps "$SERVICE" || rollback
+
+# ── 6. Health Check ───────────────────────────────────────
+log "6) Health Check"
+CID=$(docker compose ps -q "$SERVICE")
+for i in $(seq 1 40); do
+  STATUS=$(docker inspect -f '{{.State.Health.Status}}' "$CID" 2>/dev/null || echo starting)
+  [ "$STATUS" = "healthy" ] && break
+  [ "$i" -eq 40 ] && { log "  ✗ 컨테이너 healthy 실패 (${STATUS})"; rollback; }
+  sleep 2
+done
+curl -fsS --retry 3 --retry-delay 2 "$HEALTH_URL" >/dev/null \
+  || { log "  ✗ HTTP 응답 실패"; rollback; }
+log "  ✓ 정상 응답"
+
+# ── 7. 서버 자원 확인 ─────────────────────────────────────
+log "7) 서버 자원 확인"
+STATS=$(docker stats --no-stream --format '{{.Name}}|{{.CPUPerc}}|{{.MemPerc}}' | grep "^${SERVICE}|")
+CPU=$(echo "$STATS" | cut -d'|' -f2 | tr -d '%')
+MEM=$(echo "$STATS" | cut -d'|' -f3 | tr -d '%')
+DISK=$(df -Pm /var/lib/docker | awk 'NR==2{print $4}')
+log "  CPU ${CPU}% · MEM ${MEM}% · 디스크 여유 ${DISK}MB"
+awk -v m="$MEM" 'BEGIN{exit (m+0 < 90) ? 0 : 1}' \
+  || { log "  ✗ 메모리 사용률 임계 초과 (${MEM}%)"; rollback; }
+
+# ── 8. 배포 완료 ──────────────────────────────────────────
+log "8) 배포 완료 — ${SERVICE} ${PREV_TAG} → ${NEW_TAG}"
+echo "$(date '+%F %T') ${SERVICE} ${PREV_TAG} -> ${NEW_TAG}" >> "$LOG_FILE"
+docker image prune -af --filter "until=168h" >/dev/null
+```
+
+</details>
+
+<details>
+<summary><b>CI 트리거 수정</b> — 세 레포 공통</summary>
+
+```yaml
+on:
+  push:
+    branches: [dev, main]     # main 추가 (긴급 push 시 CI → CD 순차 실행)
+    paths-ignore: ["**/*.md", "docs/**"]
+  pull_request:
+    branches: [dev]           # main 제거 (main 대상 PR에는 CD만 실행)
+    paths-ignore: ["**/*.md", "docs/**"]
+```
+
+</details>
+
+<details>
+<summary><b>frontend/.github/workflows/cd.yml</b></summary>
+
+```yaml
+name: Frontend CD
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths-ignore: ["**/*.md", "docs/**"]
+  workflow_run:
+    workflows: ["Frontend CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "배포할 이미지 태그 (커밋 SHA)"
+        required: true
+
+concurrency:
+  group: fe-cd
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REPOSITORY: spoonstock-frontend
+  SERVICE: frontend
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: read }
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+      tag:    ${{ steps.check.outputs.tag }}
+    steps:
+      - name: 배포 조건 판단
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          EVENT="${{ github.event_name }}"
+
+          if [ "$EVENT" = "pull_request" ]; then
+            echo "PR 이벤트 → 배포 진행"
+            echo "tag=${{ github.event.pull_request.head.sha }}" >> $GITHUB_OUTPUT
+            echo "deploy=true" >> $GITHUB_OUTPUT; exit 0
+          fi
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "수동 실행 → 배포 진행"
+            echo "tag=${{ inputs.tag }}" >> $GITHUB_OUTPUT
+            echo "deploy=true" >> $GITHUB_OUTPUT; exit 0
+          fi
+
+          if [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then
+            echo "CI 실패 → 배포 중단"
+            echo "deploy=false" >> $GITHUB_OUTPUT; exit 0
+          fi
+
+          SHA="${{ github.event.workflow_run.head_sha }}"
+          PR_COUNT=$(gh api "repos/${{ github.repository }}/commits/${SHA}/pulls" --jq 'length')
+          if [ "$PR_COUNT" -gt 0 ]; then
+            echo "PR 경유 커밋 → PR 시점에 배포 완료, 스킵"
+            echo "deploy=false" >> $GITHUB_OUTPUT
+          else
+            echo "main 직접 push → 배포 진행"
+            echo "tag=${SHA}" >> $GITHUB_OUTPUT
+            echo "deploy=true" >> $GITHUB_OUTPUT
+          fi
+
+  deploy:
+    needs: guard
+    if: needs.guard.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions: { id-token: write, contents: read }
+    steps:
+      - name: AWS 인증 (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: ECR 이미지 존재 확인
+        run: |
+          aws ecr describe-images \
+            --repository-name ${{ env.ECR_REPOSITORY }} \
+            --image-ids imageTag=${{ needs.guard.outputs.tag }} > /dev/null
+          echo "배포 대상 이미지 확인: ${{ needs.guard.outputs.tag }}"
+
+      - name: EC2 배포 실행
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          command_timeout: 10m
+          script: |
+            cd /opt/cloud
+            git pull --ff-only
+            ./scripts/deploy.sh ${{ env.SERVICE }} ${{ needs.guard.outputs.tag }}
+
+      - name: 배포 결과 요약
+        if: always()
+        run: |
+          {
+            echo "### 배포 결과"
+            echo "- 서비스: ${{ env.SERVICE }}"
+            echo "- 태그: \`${{ needs.guard.outputs.tag }}\`"
+            echo "- 결과: ${{ job.status }}"
+          } >> $GITHUB_STEP_SUMMARY
+```
+
+</details>
+
+<details>
+<summary><b>backend/.github/workflows/cd.yml</b></summary>
+
+```yaml
+name: Backend CD
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths-ignore: ["**/*.md", "docs/**"]
+  workflow_run:
+    workflows: ["Backend CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "배포할 이미지 태그 (커밋 SHA)"
+        required: true
+
+concurrency:
+  group: be-cd
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REPOSITORY: spoonstock-backend
+  SERVICE: backend
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: read }
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+      tag:    ${{ steps.check.outputs.tag }}
+    steps:
+      - name: 배포 조건 판단
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          EVENT="${{ github.event_name }}"
+
+          if [ "$EVENT" = "pull_request" ]; then
+            echo "PR 이벤트 → 배포 진행"
+            echo "tag=${{ github.event.pull_request.head.sha }}" >> $GITHUB_OUTPUT
+            echo "deploy=true" >> $GITHUB_OUTPUT; exit 0
+          fi
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "수동 실행 → 배포 진행"
+            echo "tag=${{ inputs.tag }}" >> $GITHUB_OUTPUT
+            echo "deploy=true" >> $GITHUB_OUTPUT; exit 0
+          fi
+
+          if [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then
+            echo "CI 실패 → 배포 중단"
+            echo "deploy=false" >> $GITHUB_OUTPUT; exit 0
+          fi
+
+          SHA="${{ github.event.workflow_run.head_sha }}"
+          PR_COUNT=$(gh api "repos/${{ github.repository }}/commits/${SHA}/pulls" --jq 'length')
+          if [ "$PR_COUNT" -gt 0 ]; then
+            echo "PR 경유 커밋 → PR 시점에 배포 완료, 스킵"
+            echo "deploy=false" >> $GITHUB_OUTPUT
+          else
+            echo "main 직접 push → 배포 진행"
+            echo "tag=${SHA}" >> $GITHUB_OUTPUT
+            echo "deploy=true" >> $GITHUB_OUTPUT
+          fi
+
+  deploy:
+    needs: guard
+    if: needs.guard.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions: { id-token: write, contents: read }
+    steps:
+      - name: AWS 인증 (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: ECR 이미지 존재 확인
+        run: |
+          aws ecr describe-images \
+            --repository-name ${{ env.ECR_REPOSITORY }} \
+            --image-ids imageTag=${{ needs.guard.outputs.tag }} > /dev/null
+          echo "배포 대상 이미지 확인: ${{ needs.guard.outputs.tag }}"
+
+      - name: EC2 배포 실행
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          command_timeout: 10m
+          script: |
+            cd /opt/cloud
+            git pull --ff-only
+            ./scripts/deploy.sh ${{ env.SERVICE }} ${{ needs.guard.outputs.tag }}
+
+      - name: 배포 결과 요약
+        if: always()
+        run: |
+          {
+            echo "### 배포 결과"
+            echo "- 서비스: ${{ env.SERVICE }}"
+            echo "- 태그: \`${{ needs.guard.outputs.tag }}\`"
+            echo "- 결과: ${{ job.status }}"
+          } >> $GITHUB_STEP_SUMMARY
+```
+
+</details>
+
+<details>
+<summary><b>ai/.github/workflows/cd.yml</b> — 별도 EC2</summary>
+
+```yaml
+name: AI CD
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths-ignore: ["**/*.md", "docs/**"]
+  workflow_run:
+    workflows: ["AI CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "배포할 이미지 태그 (커밋 SHA)"
+        required: true
+
+concurrency:
+  group: ai-cd
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REPOSITORY: spoonstock-ai
+  SERVICE: ai
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pull-requests: read }
+    outputs:
+      deploy: ${{ steps.check.outputs.deploy }}
+      tag:    ${{ steps.check.outputs.tag }}
+    steps:
+      - name: 배포 조건 판단
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          EVENT="${{ github.event_name }}"
+
+          if [ "$EVENT" = "pull_request" ]; then
+            echo "PR 이벤트 → 배포 진행"
+            echo "tag=${{ github.event.pull_request.head.sha }}" >> $GITHUB_OUTPUT
+            echo "deploy=true" >> $GITHUB_OUTPUT; exit 0
+          fi
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "수동 실행 → 배포 진행"
+            echo "tag=${{ inputs.tag }}" >> $GITHUB_OUTPUT
+            echo "deploy=true" >> $GITHUB_OUTPUT; exit 0
+          fi
+
+          if [ "${{ github.event.workflow_run.conclusion }}" != "success" ]; then
+            echo "CI 실패 → 배포 중단"
+            echo "deploy=false" >> $GITHUB_OUTPUT; exit 0
+          fi
+
+          SHA="${{ github.event.workflow_run.head_sha }}"
+          PR_COUNT=$(gh api "repos/${{ github.repository }}/commits/${SHA}/pulls" --jq 'length')
+          if [ "$PR_COUNT" -gt 0 ]; then
+            echo "PR 경유 커밋 → PR 시점에 배포 완료, 스킵"
+            echo "deploy=false" >> $GITHUB_OUTPUT
+          else
+            echo "main 직접 push → 배포 진행"
+            echo "tag=${SHA}" >> $GITHUB_OUTPUT
+            echo "deploy=true" >> $GITHUB_OUTPUT
+          fi
+
+  deploy:
+    needs: guard
+    if: needs.guard.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions: { id-token: write, contents: read }
+    steps:
+      - name: AWS 인증 (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: ECR 이미지 존재 확인
+        run: |
+          aws ecr describe-images \
+            --repository-name ${{ env.ECR_REPOSITORY }} \
+            --image-ids imageTag=${{ needs.guard.outputs.tag }} > /dev/null
+          echo "배포 대상 이미지 확인: ${{ needs.guard.outputs.tag }}"
+
+      - name: AI 서버 상태 확인
+        run: |
+          nc -z -w5 ${{ secrets.AI_EC2_HOST }} 22 \
+            || { echo "AI 서버에 접속할 수 없습니다. 인스턴스 중지 여부를 확인하세요."; exit 1; }
+
+      - name: EC2 배포 실행
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.AI_EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.AI_EC2_SSH_KEY }}
+          command_timeout: 10m
+          script: |
+            cd /opt/cloud
+            git pull --ff-only
+            ./scripts/deploy.sh ${{ env.SERVICE }} ${{ needs.guard.outputs.tag }}
+
+      - name: 배포 결과 요약
+        if: always()
+        run: |
+          {
+            echo "### 배포 결과"
+            echo "- 서비스: ${{ env.SERVICE }}"
+            echo "- 태그: \`${{ needs.guard.outputs.tag }}\`"
+            echo "- 결과: ${{ job.status }}"
+          } >> $GITHUB_STEP_SUMMARY
+```
+
+</details>
+
+<details>
+<summary><b>서버 초기 설정</b></summary>
+
+```bash
+# ── 메인 EC2 ──────────────────────────────────────────────
+sudo git clone <cloud-repo> /opt/cloud
+cd /opt/cloud && chmod +x scripts/deploy.sh
+cp app/.env.example app/.env && vi app/.env
+docker network create app-net
+
+# ── AI EC2 ───────────────────────────────────────────────
+sudo git clone <cloud-repo> /opt/cloud
+cd /opt/cloud && chmod +x scripts/deploy.sh
+cp ai/.env.example ai/.env && vi ai/.env
+docker network create ai-net
+```
+
+두 서버 모두 IAM Role에 `AmazonEC2ContainerRegistryReadOnly` 부착 필요.
+
+**GitHub Secrets**
+
+| 이름 | 사용처 |
+|---|---|
+| `AWS_ROLE_ARN` | 전체 (OIDC) |
+| `EC2_HOST` / `EC2_USER` / `EC2_SSH_KEY` | FE · BE |
+| `AI_EC2_HOST` / `AI_EC2_SSH_KEY` | AI |
+
+**Backend Dockerfile에 curl 추가 필요** (healthcheck용)
+
+```dockerfile
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+```
+
+</details>
