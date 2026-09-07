@@ -38,8 +38,9 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 | provider_user_id | VARCHAR(254)| x | --- | --- |
 | created_at | TIMESTAMP | x | --- | --- |
 
+
 ---
-### 2. 모의투자 도메인
+### 2. 계좌·매매 도메인
 
 #### account
 
@@ -117,3 +118,17 @@ order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생�
 
 --- 
 ### 3. 시장·종목 도메인
+#### stocks
+
+#### search_history 
+
+#### watchlist_items
+---
+### 4. 투자 대결 도메인
+
+#### competition
+
+#### 
+
+--- 
+### 5. AI 에이전트 도메인
