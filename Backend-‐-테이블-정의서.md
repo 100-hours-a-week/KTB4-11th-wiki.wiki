@@ -44,29 +44,24 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 #### account
 
 모의 투자를 진행할 계좌 테이블로, 한 사용자가 여러 투자 계좌를 가질 수 있어 users 테이블과 연결됨
+각 계좌는 사용자 또는 AI 중 하나의 주체가 전액 운용.
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
-| account_id | BIGINT| x | PK | --- |
-| user_id| BIGINT| x | FK | --- |
-| account_name | VARCHAR(20)| o | --- | --- |
-| initial_capital | DECIMAL(18, 0) | x | --- | --- |
-| created_at | TIMESTAMP | x | --- | --- |
-| is_active | BOOLEAN | x | --- | --- |
-| is_duel_account | BOOLEAN | o | --- | --- |
-| ai_allocation_percent| INT | x | --- | --- |
+| account_id | BIGINT | x | PK | 계좌 식별자 |
+| user_id | BIGINT | x | FK | 계좌 소유 사용자 식별자 |
+| account_name | VARCHAR(20) | o | — | 사용자가 지정한 계좌명 |
+| initial_capital | DECIMAL(9,0) | x | — | 계좌 개설 시 초기자금 |
+| is_active | BOOLEAN | x | — | 계좌 활성 여부 |
+| is_duel_account | BOOLEAN | x | — | 대결 전용 계좌 여부 |
+| created_at | TIMESTAMP | x | — | 계좌 개설일시 |
+| is_ai_managed | BOOLEAN | x | — | TRUE이면 AI 운용, FALSE이면 사용자 운용 |
+| cash_balance | DECIMAL(18,0) | x | — | 계좌의 현재 현금 잔액 |
 
-#### portfolio
-하나의 계좌에서 AI가 금액을 위임 받아 투자하고 사용자가 직접 투자도 가능해야 하므로 2개의 계좌처럼 동작하는 경우가 필요하므로 account 테이블과 연결됨
-
-| 컬럼 | 타입 | Null | Key | 설명 |
-| --- | --- | --- | --- | --- |
-| portfolio_id | BIGINT| x | PK | --- |
-| account_id | BIGINT| x | FK | --- |
-| net_contributed_capital | DECIMAL(18,0) | x | --- | --- |
-| management_type | VARCHAR(8) | x | --- | --- |
-| cash_balance| DECIMAL(18,0) | x | --- | --- |
-| is_active | BOOLEAN | x | --- | --- |
+금액은 부동소수점 오차를 방지하기 위해 DECIMAL을 사용한다.
+초기자금은 최대 1억 원을 담을 수 있는 DECIMAL(9,0)을 사용하고,
+현금 잔액은 투자 성과로 증가할 수 있으므로 더 넓은 범위를 사용한다.
+현금이 없는 경우에는 NULL이 아니라 0을 저장한다.
 
 #### orders
 사용자 또는 AI의 매수·매도 주문 정보를 저장하는 테이블.
