@@ -12,32 +12,31 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 ### 1. 사용자 도메인
 
 #### users
-계좌 생성, 투자 대결 등을 진행할 가장 기본적인 사용자 계정
+서비스 사용자의 기본 정보를 저장하는 테이블.
+사용자는 여러 모의투자 계좌를 생성할 수 있으며, 투자 대결에 참여할 수 있다.
+이메일과 프로필 이미지는 제공되지 않을 수 있으므로 NULL을 허용한다.
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
-| user_id | BIGINT| x | PK | --- |
-| nickname | VARCHAR(8)| x | --- | --- |
-| email | VARCHAR(254)| x | --- | --- |
-| status | VARCHAR(20)| x | --- | --- |
-| profile_image_url | TEXT | o | --- | --- |
-| created_at | TIMESTAMP | x | --- | --- |
-| updated_at | TIMESTAMP | o | --- | --- |
+| user_id | BIGINT | x | PK | 사용자 식별자 |
+| nickname | VARCHAR(8) | x | — | 서비스에서 사용하는 닉네임 |
+| email | VARCHAR(254) | o | — | 사용자 이메일 |
+| status | VARCHAR(20) | x | — | 서비스 이용 상태. 정상·정지 구분 |
+| profile_image_url | TEXT | o | — | 프로필 이미지 URL |
+| created_at | TIMESTAMP | x | — | 가입일시 |
+| updated_at | TIMESTAMP | o | — | 최종 수정일시. 수정 전에는 NULL |
 
-사용자 탈퇴 시 hard delete 되도록 설계하여 deleted_at은 존재하지 않음
-
-#### OAuth
+#### user_OAuth
 사용자가 자체 로그인 없이 OAuth인증을 통해 카카오 로그인이 가능하도록 기획
 추후 카카오 외 플랫폼을 이용한 로그인도 고려한다면 테이블을 따로 두는 것이 적절하지만 현재는 카카오 로그인만 존재하므로 users 테이블과 1대1 관계로 연결
 
 | 컬럼 | 타입 | Null | Key | 설명 |
 | --- | --- | --- | --- | --- |
-| OAuth_id | BIGINT| x | PK | --- |
-| user_id| BIGINT| x | FK | --- |
-| provider | VARCHAR(8)| x | --- | --- |
-| provider_user_id | VARCHAR(254)| x | --- | --- |
-| created_at | TIMESTAMP | x | --- | --- |
-
+| Key | BIGINT | x | PK | OAuth 연결 식별자. 현재 ERD 물리명 |
+| user_id | BIGINT | x | FK | 연결된 사용자 식별자 |
+| provider | VARCHAR(8) | x | — | 로그인 제공자 |
+| provider_user_id | VARCHAR(8) | x | — | 로그인 제공자가 발급한 사용자 식별자 |
+| created_at | TIMESTAMP | x | — | 연결 생성일시 |
 
 ---
 ### 2. 계좌·매매 도메인
