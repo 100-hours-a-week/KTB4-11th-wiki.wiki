@@ -180,9 +180,81 @@ stock_code는 stocks.stock_code를 참조한다.
 
 ### competition
 
+투자 대결의 기본 조건과 진행 상태를 저장하는 테이블이다.
+여러 AI가 전략별 성과를 비교하는 대결과 사용자·AI 간 대결을 구분한다.
+참가자마다 전용 계좌를 사용하며, 동일한 초기자금과 기간을 기준으로 성과를 비교한다.
+
+user_id는 users.user_id를 참조한다.
+winner_participant_id는 competition_participants.participant_id를 참조하여
+대결의 최종 승자를 나타낸다.
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| competition_id | BIGINT | x | PK | 대결 식별자 |
+| user_id | BIGINT | x | FK | 대결에 연결된 사용자 식별자 |
+| competition_type | VARCHAR(20) | x | — | AI 간 대결 또는 사용자·AI 대결 구분 |
+| competition_name | VARCHAR(20) | o | — | 대결명 |
+| initial_capital | DECIMAL(9,0) | x | — | 참가자별 동일하게 부여하는 초기자금 |
+| start_at | TIMESTAMP | x | — | 대결 시작일시 |
+| end_at | TIMESTAMP | x | — | 대결 종료일시 |
+| status | VARCHAR(20) | x | — | 대결 진행 상태. 진행중·종료됨 구분 |
+| winner_participant_id | BIGINT | x | FK | 최종 승자의 참가자 식별자 |
+
+초기자금은 원 단위 금액으로 관리하며 DECIMAL(9,0)을 사용한다.
+최대 1억 원 제한은 데이터 타입과 별도로 CHECK 제약조건 등으로 적용해야 한다.
+승자는 반드시 해당 대결에 속한 참가자여야 한다.
+
 ### competition_participants
 
+대결에 참가하는 사용자 또는 AI와 참가 계좌를 연결하는 테이블이다.
+competition_id는 competition.competition_id를,
+account_id는 accounts.account_id를 참조한다.
+
+대결 전체의 승자 정보는 competition에 저장하고,
+참가자별 최종자산·수익률·순위는 이 테이블에 저장한다.
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| participant_id | BIGINT | x | PK | 참가자 식별자 |
+| competition_id | BIGINT | x | FK | 참가한 대결 식별자 |
+| account_id | BIGINT | x | FK | 참가자가 사용하는 대결 전용 계좌 |
+| management_type | VARCHAR(8) | x | — | 참가자의 매매주체. ai, user 구분 |
+| final_asset_value | DECIMAL(18,0) | x | — | 대결 종료 기준 현금과 보유종목 평가금액의 합계 |
+| final_return_percent | DECIMAL(12,2) | x | — | 초기자금 대비 최종수익률(%) |
+| final_rank | INT | x | — | 대결 종료 후 확정된 참가자 순위 |
+
+최종자산은 투자 성과로 초기자금을 초과할 수 있으므로 DECIMAL(18,0)을 사용한다.
+최종수익률은 소수점 아래 2자리까지 저장하며, 12.34는 12.34%를 의미한다.
+손실이 발생한 경우 수익률을 음수로 저장한다.
+
+management_type은 참가 계좌의 is_ai_managed와 일치하도록 관리한다.
+
 ### competition_daily_performances
+
+대결 참가자별 하루 단위 평가자산과 누적수익률을 저장하는 테이블이다.
+participant_id는 competition_participants.participant_id를 참조한다.
+대결 기간 동안 참가자들의 성과를 비교하는 그래프에 활용한다.
+
+| 컬럼 | 타입 | Null | Key | 설명 |
+| --- | --- | --- | --- | --- |
+| record_date | DATE | x | PK | 성과 평가 기준날짜 |
+| participant_id | BIGINT | x | PK, FK | 성과를 기록한 참가자 식별자 |
+| asset_value | DECIMAL(18,0) | x | — | 기준 시점의 현금과 보유종목 평가금액의 합계 |
+| cumulative_return_percent | DECIMAL(12,2) | x | — | 대결 초기자금 대비 누적수익률(%) |
+
+(participant_id, record_date)를 복합 PK로 사용하여
+동일 참가자의 같은 날짜 기록이 중복되지 않도록 한다.
+
+기준날짜는 시간 정보가 필요하지 않으므로 DATE를 사용한다.
+평가자산은 원 단위로, 누적수익률은 소수점 아래 2자리까지 저장한다.
+누적수익률은 전일 대비 수익률이 아니라 대결 시작금액 대비 수익률이다.
+
+대결 중 추가 입출금이 없다는 전제에서 계산식은 다음과 같다.
+
+누적수익률(%) = (평가자산 - 초기자금) / 초기자금 × 100
+
+모든 참가자는 동일한 기준 시점과 가격 기준으로 평가한다.
+평가가 완료된 날짜에 기록을 생성하며, 미수집 값을 임의로 0으로 저장하지 않는다.
 
 --- 
 ## 5. AI 에이전트 도메인
