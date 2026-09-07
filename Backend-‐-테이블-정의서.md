@@ -3,15 +3,11 @@
 
 [ERD Cloud주소](https://www.erdcloud.com/d/EykAQZYYSxMsni3ve)
 
-## DB
-PostgreSQL 사용 예상
-JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제)으로 정합성 등 acid 강점이 있어 증권 데이터 무결성이 중요한 모의투자 프로그램 주제에 적합하다고 판단하였습니다.
+>> DB PostgreSQL 사용 예상, JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원본삭제)으로 정합성 등 acid 강점이 있어 증권 데이터 무결성이 중요한 모의투자 프로그램 주제에 적합하다고 판단하였습니다.
 
-## ERD 작성
+## 1. 사용자 도메인
 
-### 1. 사용자 도메인
-
-#### users
+### users
 서비스 사용자의 기본 정보를 저장하는 테이블.
 사용자는 여러 모의투자 계좌를 생성할 수 있으며, 투자 대결에 참여할 수 있다.
 이메일과 프로필 이미지는 제공되지 않을 수 있으므로 NULL을 허용한다.
@@ -26,7 +22,7 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 | created_at | TIMESTAMP | x | — | 가입일시 |
 | updated_at | TIMESTAMP | o | — | 최종 수정일시. 수정 전에는 NULL |
 
-#### user_OAuth
+### user_OAuth
 사용자가 자체 로그인 없이 OAuth인증을 통해 카카오 로그인이 가능하도록 기획
 추후 카카오 외 플랫폼을 이용한 로그인도 고려한다면 테이블을 따로 두는 것이 적절하지만 현재는 카카오 로그인만 존재하므로 users 테이블과 1대1 관계로 연결
 
@@ -39,9 +35,9 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 | created_at | TIMESTAMP | x | — | 연결 생성일시 |
 
 ---
-### 2. 계좌·매매 도메인
+## 2. 계좌·매매 도메인
 
-#### account
+### account
 
 모의 투자를 진행할 계좌 테이블로, 한 사용자가 여러 투자 계좌를 가질 수 있어 users 테이블과 연결됨
 각 계좌는 사용자 또는 AI 중 하나의 주체가 전액 운용.
@@ -63,7 +59,7 @@ JSON 처리를 지원하고 mvcc방식(원본은 두고 새 ROW 생성하고 원
 현금 잔액은 투자 성과로 증가할 수 있으므로 더 넓은 범위를 사용한다.
 현금이 없는 경우에는 NULL이 아니라 0을 저장한다.
 
-#### orders
+### orders
 사용자 또는 AI의 매수·매도 주문 정보를 저장하는 테이블.
 account_id, stock_code를 통해 어느 계좌가 어느 종목을 주문하였는지 구분하도록 FK를 가짐.
 부분체결을 제공하지 않으므로 주문 한 건에는 체결 정보가 없거나 한 건만 연결.
@@ -85,7 +81,7 @@ account_id, stock_code를 통해 어느 계좌가 어느 종목을 주문하였�
 reserved_cash는 매도 주문의 경우 0으로 저장한다.
 
 
-#### exections
+### exections
 주문의 실제 체결 결과를 저장하는 테이블이므로 orders 테이블과 연결되어 order_id를 FK로 가짐.
 order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생한 경우에만 생성.
 
@@ -99,7 +95,7 @@ order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생�
 | realized_return_percent | DECIMAL(12,1) | o | --- | 매도 시 실현손익률. 퍼센트 단위로 저장하며 매수는 NULL |
 | created_at | TIMESTAMPTZ | o | --- | 체결일시 |
 
-#### holding
+### holding
 계좌별 종목 보유 현황을 저장하며 (account_id, stock_code)를 복합 PK로 사용해 같은 계좌의 동일 종목 보유 정보를 한 행으로 관리.
 
 | 컬럼 | 타입 | Null | Key | 설명 | 
@@ -111,9 +107,9 @@ order_id는 주문 테이블을 참조하는 FK이며, 실제 체결이 발생�
 
 
 --- 
-### 3. 시장·종목 도메인
+## 3. 시장·종목 도메인
 
-#### stocks
+### stocks
 
 모의투자 대상 종목의 기본 정보를 저장하는 테이블이다.
 한국투자증권 API 등을 통해 종목명, 업종, 소속시장 및 거래 관련 정보를 수집한다.
@@ -138,7 +134,7 @@ stock_code를 PK로 사용하며, 주문·보유종목·관심종목 테이블�
 거래 가능 여부가 NULL인 종목을 거래 가능한 종목으로 취급하지 않는다.
 is_tradable이 NULL인 경우 거래 가능한 상태로 간주하지 않는다.
 
-#### search_history
+### search_history
 
 사용자별 검색어 이력을 저장하는 테이블이다.
 user_id는 users.user_id를 참조하며, 한 사용자에게 여러 검색 이력이 연결된다.
@@ -161,7 +157,7 @@ user_id는 users.user_id를 참조하며, 한 사용자에게 여러 검색 이�
 동일 검색어의 중복 저장 여부와 검색 이력 보관 기간은 별도로 확정한다.
 빈 문자열이나 공백만 있는 검색어를 막는 검증은 NOT NULL과 별도로 필요하다.
 
-#### watchlist_items
+### watchlist_items
 
 계좌별 관심종목을 저장하는 연결 테이블이다.
 한 계좌에 여러 관심종목을 등록할 수 있고,
@@ -180,13 +176,13 @@ stock_code는 stocks.stock_code를 참조한다.
 두 컬럼의 타입은 각각 참조 대상 PK와 동일하게 맞춘다.
 
 ---
-### 4. 투자 대결 도메인
+## 4. 투자 대결 도메인
 
-#### competition
+### competition
 
-#### competition_participants
+### competition_participants
 
-#### competition_daily_performances
+### competition_daily_performances
 
 --- 
-### 5. AI 에이전트 도메인
+## 5. AI 에이전트 도메인
