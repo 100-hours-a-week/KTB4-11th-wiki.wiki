@@ -76,6 +76,8 @@ v1에는 결제·정산처럼 중간에 끊기면 정합성이 깨지는 파이�
 
 **결론** — 1GB당, 월 $0.10(약 150원)의 저장 비용으로 전송 비용의 변동성을 제거할 수 있어 ECR을 선택했다. 추가로 Lifecycle Policy에 "최근 10개 이미지만 보존"을 설정해 저장 비용도 상한을 둘 예정이다.
 
+
+
 # 최종 CD 전략 및 코드
 
 ## 배포 구조 및 Docker Compose 구성
@@ -112,6 +114,100 @@ cloud repository 를 생성하여 App 서버에서 사용될 하나의 docker-co
    ├─ nginx
    └─ postgres
 ```
+
+## 이미지 태그 교체 흐름
+
+### 전체 시퀀스
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant CI as Frontend CI
+    participant ECR as AWS ECR
+    participant CD as Frontend CD<br/>(GitHub Actions)
+    participant EC2 as EC2 /opt/cloud<br/>(cloud repo)
+    participant ENV as .env
+    participant DC as Docker Compose
+
+    CI->>ECR: 이미지 push<br/>spoonstock-frontend a1b2c3d
+    Note over CI: CI는 여기까지
+
+    CD->>ECR: 태그 존재 확인<br/>describe-images
+    CD->>EC2: SSH 접속 후 deploy.sh 실행<br/>인자로 신규 태그 전달
+    EC2->>EC2: git pull<br/>compose 정의 최신화
+    EC2->>ENV: 현재 FE_TAG 읽기<br/>이전 태그 보관
+    EC2->>ECR: docker pull 신규 이미지
+    EC2->>ENV: FE_TAG 값 교체<br/>sed로 신규 태그 기록
+    EC2->>DC: docker compose up -d --no-deps frontend
+    DC->>ENV: FE_TAG 값 읽기
+    DC->>DC: image 필드 치환 후<br/>컨테이너 재생성
+    DC-->>EC2: Health Check 통과
+    EC2-->>CD: 배포 완료
+```
+
+### 치환 구조
+
+`docker-compose.yml`은 태그를 직접 갖지 않고 변수만 참조한다.
+실제 값은 EC2의 `.env`에 있으며, `deploy.sh`가 이 파일만 고쳐 쓴다.
+
+```mermaid
+flowchart LR
+    subgraph REPO["cloud repo (git 관리)"]
+        C["docker-compose.yml<br/>image: ECR_REGISTRY/spoonstock-frontend:FE_TAG"]
+    end
+
+    subgraph SERVER["EC2 (git 비관리)"]
+        E[".env<br/>FE_TAG=a1b2c3d"]
+    end
+
+    S["deploy.sh"] -->|sed로 값 교체| E
+    E -->|변수 주입| C
+    C -->|치환 완료| R["실행 이미지<br/>...:a1b2c3d"]
+```
+
+### 배포 전후
+
+```diff
+  # docker-compose.yml — 변경 없음 (git으로 관리)
+  frontend:
+    image: ${ECR_REGISTRY}/spoonstock-frontend:${FE_TAG}
+```
+
+```diff
+  # /opt/cloud/.env — deploy.sh가 이 줄만 교체 (git 비관리)
+- FE_TAG=a1b2c3d
++ FE_TAG=e4f5g6h
+```
+
+```bash
+# 치환 결과 확인
+$ docker compose config | grep image
+    image: 123456789.dkr.ecr.ap-northeast-2.amazonaws.com/spoonstock-frontend:e4f5g6h
+```
+
+### 롤백 시 (역방향)
+
+```mermaid
+flowchart LR
+    A["Health Check 실패"] --> B["rollback 함수 호출"]
+    B --> C[".env FE_TAG를<br/>이전 태그로 복원"]
+    C --> D["docker compose up -d --no-deps frontend"]
+    D --> E["이전 이미지로 컨테이너 재생성"]
+```
+
+이전 이미지는 EC2에 이미 내려받아 있으므로 재-pull 없이 즉시 복구된다.
+(`docker image prune`을 7일 보존으로 설정한 이유이기도 하다.)
+
+### 설계 의도
+
+**compose 파일과 배포 태그를 분리했다.**
+태그를 compose에 직접 쓰면 배포할 때마다 cloud repo에 커밋이 쌓이고,
+FE·BE 배포가 같은 파일을 동시에 수정해 충돌할 수 있다.
+변수로 분리하면 **compose는 구조만, `.env`는 현재 운영 버전만** 담당한다.
+
+**서비스별로 독립적으로 교체된다.**
+`deploy.sh frontend <tag>`는 `FE_TAG`만 수정하고 `--no-deps` 옵션으로
+frontend 컨테이너만 재생성한다. nginx · DB · backend는 영향을 받지 않는다.
 
 
 ## CI / CD 트리거 전략
