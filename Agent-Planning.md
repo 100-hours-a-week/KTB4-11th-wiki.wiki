@@ -1,384 +1,306 @@
-## 동작에 사용되는 데이터
+# 에이전트 동작 설계
 
-### 시장 분석 에이전트
+[[AI 위키|AI-Wiki]]
 
-에이전트는 데이터를 직접 보유하지 않고 함수를 호출해 조회한다.
-지표 계산은 전부 코드가 수행하며, LLM은 조회 결과의 해석만 담당한다.
+> 이 문서는 **에이전트 설계**만 다룬다. 데이터 수집 파이프라인·지표 풀과 계산 주체·정합성(Point-in-Time) 규칙·인프라·추론 성능은 이 문서의 범위가 아니며 별도 문서에서 관리한다.
 
-**1단계 — 가격·거래량 조회**
+투자 판단은 [[에이전트 시스템|Planning-Agent-System]]이 정의한 대로 **공통 종목 분석·후보군 생성**과 **사용자별 포트폴리오 구성·주문** 두 단계로 나뉜다. 같은 시장 분석을 사용자마다 반복하지 않기 위한 분리다. 이 문서는 그중 **에이전트가 어떻게 동작하는가**를 다룬다.
 
-| 도구 | 파라미터 | 반환 |
-|---|---|---|
-| `get_ohlcv` | symbol, timeframe, count | 시가·고가·저가·종가·거래량·거래대금 |
+## 두 단계 개요
 
-조회 범위
-
-| 시간축 | 봉 수 | 커버 기간 |
-|---|---|---|
-| 15분봉 | 260 | 약 10거래일 |
-| 1시간봉 | 200 | 약 29거래일 |
-| 일봉 | 120 | 약 6개월 |
-
-**2단계 — 지표 선택**
-
-전체 지표 풀에서 에이전트가 최대 8개를 선택한다.
-선택 이유를 함께 출력하며, 모멘텀·추세·변동성·거래량·수급 5개 축을 각각 최소 1개씩 포함해야 한다.
-
-| 축 | 지표 풀 | 계산 주체 |
-|---|---|---|
-| 모멘텀 | RSI, Stochastic, CCI, Williams %R, ROC, MFI | TA-Lib |
-| 추세 | MACD, ADX, DMI, SMA/EMA(5·20·60·120), Aroon | TA-Lib |
-| 변동성 | Bollinger Bands, ATR, Keltner, 표준편차 | TA-Lib |
-| 거래량 | OBV, VWMA, VR, A/D Line, Chaikin | TA-Lib |
-| 일목균형표 | 전환선, 기준선, 구름 위치·두께, 후행스팬 | 자체 구현 |
-| 수급 | 외국인·기관 순매수 비율, 5일 누적, 공매도 비중, 신용잔고율 | 증권사 API |
-| 패턴 | TA-Lib CDL 61종 집계 (강세/약세 개수) | TA-Lib |
-
-**3단계 — 선택된 지표 조회**
-
-| 도구 | 파라미터 | 반환 |
-|---|---|---|
-| `get_indicator_report` | symbol, indicator, timeframe | 지표 시계열 + 최근 값 |
-| `get_ichimoku` | symbol, timeframe | 5개 선의 상대 위치 (현재가 대비 비율) |
-| `get_investor_flow` | symbol, days | 투자자별 순매수, 프로그램 매매 |
-| `get_short_credit` | symbol, days | 공매도 비중, 신용잔고, 대차잔고 |
-
-**데이터 정합성 규칙**
-
-| 항목 | 규칙 | 근거 |
-|---|---|---|
-| 수급 데이터 | 장 마감 후 확정치만 사용 | 장중 잠정치로 당일 판단 시 look-ahead |
-| 후행스팬 | `shift(26)` 사용, `shift(-26)` 금지 | 음수 shift는 미래 참조 |
-| 지표 값 | 현재가 대비 비율로 정규화 | 종목 간 가격 스케일 통일 |
-| 수급 값 | 거래량 대비 비율로 정규화 | 절대 주식 수는 시총에 비례 |
-
-### 뉴스 분석 에이전트
-
-### 재무재표 분석 에이전트
-
-기업의 재무 상태와 밸류에이션을 평가한다.
-재무제표는 이미 정형 데이터이므로 지표 계산은 코드가 수행하며,
-LLM은 섹터 내 상대 위치와 항목 간 관계를 해석한다.
-
-**1단계 — 원천 데이터 조회**
-
-| 도구 | 파라미터 | 반환 |
-|---|---|---|
-| `get_financial_statements` | symbol, period | 재무상태표, 손익계산서 (분기/연간) |
-| `get_financial_ratios` | symbol | 수익성·안정성·성장성·활동성 비율 |
-| `get_consensus` | symbol | 추정 실적, 목표주가, 투자의견 |
-| `get_sector_peers` | symbol | 동종 업계 종목 목록 및 지표 |
-
-**2단계 — 파생 지표 계산 (코드)**
-
-| 구분 | 지표 | 산식 |
-|---|---|---|
-| 밸류에이션 | PER | 시가총액 / 지배주주순이익(TTM) |
-| | PBR | 시가총액 / 자본총계 |
-| | PSR | 시가총액 / 매출액(TTM) |
-| | EV/EBITDA | (시총 + 순차입금) / EBITDA |
-| 수익성 | ROE | 순이익 / 자본총계 |
-| | ROA | 순이익 / 자산총계 |
-| | 영업이익률 | 영업이익 / 매출액 |
-| 안정성 | 부채비율 | 부채총계 / 자본총계 |
-| | 유동비율 | 유동자산 / 유동부채 |
-| | 이자보상배율 | 영업이익 / 이자비용 |
-| 성장성 | 매출 성장률 | YoY, 3년 CAGR |
-| | 영업이익 성장률 | YoY, 3년 CAGR |
-| | EPS 성장률 | YoY, 3년 CAGR |
-| 이벤트 | 실적 서프라이즈 | (실제 영업이익 − 컨센서스) / \|컨센서스\| |
-| | 발표 후 경과일 | 현재일 − 실적발표일 |
-
-**3단계 — 섹터 내 순위 정규화**
-
-절대값은 업종 간 비교가 불가능하므로 섹터 내 백분위 순위로 변환한다.
-은행 PBR 0.4와 바이오 PBR 8은 절대값 비교가 무의미하다.
-
-```python
-df["per_rank"] = df.groupby("sector")["per"].rank(pct=True)
-df["roe_rank"] = df.groupby("sector")["roe"].rank(pct=True)
-```
-
-**데이터 정합성 규칙 (Point-in-Time)**
-
-| 항목 | 규칙 | 근거 |
-|---|---|---|
-| 재무제표 사용 시점 | 공시 접수일(`rcept_dt`) 이후에만 참조 | 분기보고서는 분기 종료 후 45일 이내 제출. 미제출 기간에 참조 시 look-ahead |
-| 정정 공시 | 발표 시점의 값을 사용, 정정 이력은 별도 보존 | 최종 확정치를 과거 시점에 적용하면 미래 정보 유입 |
-| TTM 계산 | 발표된 분기만 누적 | 미발표 분기 추정 금지 |
-| 컨센서스 | 실적 발표 직전 시점의 값 고정 | 발표 후 갱신된 컨센서스로 서프라이즈 계산 시 순환 참조 |
-| 결측 처리 | 섹터 중앙값 대입 금지, `null` 유지 | 결측 자체가 정보 (신규 상장, 관리종목 등) |
-
-**갱신 주기**
-
-재무제표는 분기 단위로 갱신되므로 사이클마다 재조회하지 않는다.
-
-| 데이터 | 갱신 시점 |
-|---|---|
-| 재무제표·비율 | 분기 공시 접수 시 |
-| 컨센서스 | 주 1회 |
-| 밸류에이션 (PER/PBR 등) | 일 1회 (주가 변동 반영) |
-| 섹터 순위 | 일 1회 |
-
-## 동작 결과
-
-### 시장 분석 에이전트
-
-```json
-{
-  "agent": "market_analyst",
-  "symbol": "005930",
-  "as_of": "2026-09-02T14:00:00+09:00",
-
-  "selected_indicators": ["rsi", "macd", "adx", "boll", "atr",
-                          "ichimoku", "foreign_flow", "obv"],
-  "selection_rationale": "Expanding ATR indicates a volatility regime, so Bollinger Bands and ATR were included. Foreign net buying was added to check for price-flow divergence.",
-
-  "by_category": {
-    "momentum":   { "reading": "RSI 61, upper end of neutral zone",              "signal":  0.3 },
-    "trend":      { "reading": "MACD golden cross sustained, ADX 22",            "signal":  0.4 },
-    "volatility": { "reading": "ATR +62% vs 20-day average",                     "signal": -0.2 },
-    "volume":     { "reading": "OBV rising, price above VWMA",                   "signal":  0.5 },
-    "ichimoku":   { "reading": "3.2% above cloud top, cloud thickness 0.8%",     "signal":  0.4 },
-    "flow":       { "reading": "Foreign net buying 8.3% over 5 days, institutional net selling", "signal": 0.6 }
-  },
-
-  "timeframe_alignment": {
-    "1day":  "bullish",
-    "1hour": "bullish",
-    "15min": "neutral",
-    "note":  "Higher timeframes aligned, short-term pullback in progress"
-  },
-
-  "conflicts": [
-    "ADX 22 indicates weak trend strength — conflicts with bullish MACD signal",
-    "Cloud thickness of 0.8% is thin, limiting reliability of support"
-  ],
-
-  "regime": "consolidation_with_upward_bias",
-  "confidence": 0.55,
-  "summary": "Short-term pullback within a daily uptrend. Foreign flow provides support, but weakening trend strength and a thin cloud limit breakout confidence."
-}
-```
-
-**필드 설계 근거**
-
-| 필드 | 용도 | 소비 주체 |
-|---|---|---|
-| `signal` | -1~+1 스케일 정규화 값 | 가중 합산 노드 |
-| `timeframe_alignment` | 멀티 타임프레임 정합성 | 트레이더 |
-| `conflicts` | 신호 간 모순 명시 | Bull/Bear 리서처 |
-| `confidence` | 분석 신뢰도 | 리스크 관리 팀 |
-| `selection_rationale` | 지표 선택 이유 | 사용자 화면 |
-| `summary_ko` | 한국어 요약 | 사용자 화면 |
-
-**제약 사항**
-
-- 에이전트는 매수·매도를 권고하지 않는다. 관찰과 시사점만 산출하며, 투자 판단은 후속 단계에서 이루어진다. 분석가가 결론을 내리면 Bull/Bear 토론이 무의미해진다.
-- 지표 값을 LLM이 직접 계산하지 않는다. 반드시 도구 호출로 얻는다.
-- 신호가 상충할 경우 `conflicts`에 반드시 기록한다.
-
-**저장 정책**
-
-산출된 JSON은 종목·시각 단위로 DB에 저장한다.
-종목 분석 결과는 사용자와 무관하므로 전체 사용자가 공유한다.
-
-```
-캐시 키: {symbol}:{timeframe}:{candle_timestamp}:{prompt_version}
-```
-
-동일 봉·동일 프롬프트 버전에 대해서는 재분석하지 않는다.
-
-### 뉴스 분석 에이전트
-
-### 공시 분석 에이전트
-
-### 재무재표 분석 에이전트
-
-```json
-{
-  "agent": "fundamentals_analyst",
-  "symbol": "005930",
-  "as_of": "2026-09-02T14:00:00+09:00",
-  "fiscal_period": "2026Q2",
-  "disclosure_date": "2026-08-14",
-  "sector": "Semiconductors",
-  "peer_count": 34,
-
-  "by_category": {
-    "valuation": {
-      "reading": "PER 18.4 (sector pct 68), PBR 1.6 (pct 55), EV/EBITDA 7.2 (pct 41)",
-      "signal": -0.2
-    },
-    "profitability": {
-      "reading": "ROE 14.2% (pct 78), operating margin 21.3% (pct 82)",
-      "signal": 0.5
-    },
-    "stability": {
-      "reading": "Debt-to-equity 38%, current ratio 2.1, interest coverage 14.7x",
-      "signal": 0.6
-    },
-    "growth": {
-      "reading": "Revenue +12.4% YoY, operating income +31.2% YoY, 3Y EPS CAGR 8.1%",
-      "signal": 0.7
-    },
-    "earnings_event": {
-      "reading": "Q2 operating income beat consensus by 14.2%, 19 days since announcement",
-      "signal": 0.6
-    }
-  },
-
-  "sector_relative": {
-    "valuation_percentile": 0.68,
-    "quality_percentile": 0.80,
-    "growth_percentile": 0.74,
-    "note": "Above-median valuation offset by top-quintile quality and growth"
-  },
-
-  "consensus": {
-    "analyst_count": 27,
-    "target_price": 89000,
-    "upside_pct": 16.6,
-    "revision_trend_3m": "upward"
-  },
-
-  "conflicts": [
-    "Valuation is in the expensive tercile while quality and growth are top-quintile — momentum and value factors point in opposite directions",
-    "Operating income growth (+31.2%) far exceeds revenue growth (+12.4%), indicating margin expansion that may not be sustainable"
-  ],
-
-  "data_quality": {
-    "statements_available": true,
-    "consensus_available": true,
-    "missing_fields": [],
-    "staleness_days": 19
-  },
-
-  "confidence": 0.72,
-  "summary": "Strong profitability and accelerating earnings growth with a healthy balance sheet. Valuation is above the sector median, so the case depends on the post-earnings drift continuing rather than on a valuation discount.",
-  "summary_ko": "수익성이 견조하고 이익 성장이 가속 중이며 재무구조도 안정적이다. 다만 밸류에이션이 섹터 중앙값을 상회해, 저평가 매력보다는 실적 발표 후 표류(PEAD) 지속 여부가 관건이다."
-}
-```
-
-**필드 설계 근거**
-
-| 필드 | 용도 | 소비 주체 |
-|---|---|---|
-| `signal` | -1~+1 스케일 정규화 값 | 가중 합산 노드 |
-| `sector_relative` | 섹터 내 백분위 | 리서처 팀 (동종 대비 논거) |
-| `earnings_event` | PEAD 구간 판정 | 트레이더 (이벤트 가점) |
-| `consensus.revision_trend_3m` | 추정치 상향/하향 방향 | Bull/Bear 리서처 |
-| `conflicts` | 팩터 간 상충 명시 | Bull/Bear 리서처 |
-| `data_quality` | 결측·경과일 | 리스크 관리 팀 (신뢰도 하향 판단) |
-| `staleness_days` | 최근 공시 후 경과일 | 90일 초과 시 `confidence` 자동 감쇄 |
-
-**제약 사항**
-
-- 에이전트는 매수·매도를 권고하지 않는다. 재무 상태 평가와 시사점만 산출한다.
-- 재무 비율을 LLM이 직접 계산하지 않는다. 반드시 도구 호출로 얻는다.
-- 절대값 단독 판단을 금지한다. 반드시 섹터 내 상대 위치와 함께 해석한다.
-- 미발표 분기를 추정하지 않는다. 결측은 `data_quality.missing_fields`에 기록한다.
-- 밸류에이션과 성장성이 상충하는 경우 `conflicts`에 반드시 기록한다.
-
-**저장 정책**
-
-```
-캐시 키: {symbol}:fundamentals:{fiscal_period}:{price_date}:{prompt_version}
-```
-
-재무제표 기반 항목은 분기 단위, 밸류에이션은 일 단위로 갱신되므로
-`fiscal_period`와 `price_date`를 캐시 키에 분리해 포함한다.
-분기 공시가 없으면 재분석 없이 밸류에이션만 재계산한다.
-
-## 구조도
+| 단계 | 실행 주기 | 공유 범위 | 에이전트 관여 |
+| --- | --- | --- | --- |
+| 공통 종목 분석·후보군 생성 | 주 1회, 장 개시일 전날 하루 | 전 사용자 공유 | 10개 노드 전체 파이프라인 |
+| 사용자별 포트폴리오 구성·주문 | 공통 분석 직후 | 사용자별 | 매도 건에 한해 Risk Team + Manager |
 
 ```mermaid
 flowchart LR
-    subgraph SRC[" "]
+    P1["공통 종목 분석 · 후보군 생성<br/>주 1회 · 전 사용자 공유<br/>10개 에이전트 노드"]
+    CAND[("주간 공통 후보군<br/>관점별 점수 · 종합 점수 · 순위<br/>10~20 종목")]
+    W["사용자 가중치<br/>관점별 0~1"]
+    RANK["후보군 리랭킹"]
+    BUY["종목별 상한 금액 산정 · 매수"]
+    SELL["후보군 이탈 보유종목 매도<br/>Risk Team + Manager 만 수행"]
+
+    P1 ==> CAND
+    CAND ==> RANK
+    W ==> RANK
+    RANK ==> BUY
+    RANK ==> SELL
+
+    classDef phase fill:#FFF8E1,stroke:#FFA000,stroke-width:2px,color:#E65100
+    classDef store fill:#FCE4EC,stroke:#C2185B,stroke-width:3px,color:#880E4F
+    classDef user fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+
+    class P1 phase
+    class CAND store
+    class W,RANK,BUY,SELL user
+```
+
+**공통 분석 단계의 전제** — 투자금·보유 가능 수량·사용자별 제약이 없다고 가정하고, 모든 종목을 원하는 만큼 매수할 수 있다고 본다. 실제 포트폴리오를 만들지 않고 종목 후보군·관점별 점수·종합 점수·순위만 산출하며, 분석 시점부터 향후 3개월(1분기)의 가치를 예측한다.
+
+## 공통 분석 파이프라인
+
+고정 5팀을 순서대로 통과하며, 팀 안에는 총 10개 노드가 있다.
+
+| 순서 | 팀 | 노드 | 팀 내부 프로토콜 |
+| --- | --- | --- | --- |
+| 1 | Analyst Team | 시장 분석가 · 뉴스 분석가(공시 포함) · 재무 분석가 | 없음 (병렬 분석 후 취합) |
+| 2 | Researcher Team | Bullish 리서처 · Bearish 리서처 | 3단계 토론 |
+| 3 | Trader | Trader | 없음 |
+| 4 | Risk Management Team | Aggressive · Conservative · Neutral | 2단계 심의 |
+| 5 | Manager | Manager | 없음 |
+
+```mermaid
+flowchart LR
+    subgraph ANALYST["Analyst Team"]
         direction TB
-        S1["📈 <b>Market</b><br/>OHLCV · 지표 · 일목"]
-        S2["💰 <b>Flow</b><br/>외국인 · 기관 · 공매도"]
-        S3["📰 <b>News</b><br/>뉴스 · 감성"]
-        S4["📊 <b>Fundamentals</b><br/>재무제표 · 컨센서스"]
+        A1["📈 시장 분석가"]
+        A2["📰 뉴스 분석가<br/>(뉴스 + 공시)"]
+        A3["📊 재무 분석가"]
     end
 
     subgraph RESEARCH["Researcher Team"]
         direction TB
-        BULL["📈 <b>Bullish</b>"]
-        DISC(["Discussion"])
-        BEAR["📉 <b>Bearish</b>"]
-        BULL --- DISC --- BEAR
+        R1["🐂 Bullish 리서처"]
+        R2["🐻 Bearish 리서처"]
+        R1 <-->|"3단계 토론"| R2
     end
 
-    TRADER["👤 <b>Trader</b><br/>결정 신호 · 근거 리포트"]
+    T["👤 Trader"]
 
     subgraph RISK["Risk Management Team"]
         direction TB
         K1["🔴 Aggressive"]
-        K2["⚪ Neutral"]
         K3["🔵 Conservative"]
+        K2["⚪ Neutral"]
+        K1 --> K2
+        K3 --> K2
     end
 
-    MGR["🎯 <b>Manager</b><br/>최종 확정"]
-    EXEC["💵 <b>Execution</b><br/>가상 주문"]
+    M["🎯 Manager"]
 
-    SRC ==> RESEARCH
-    BULL ==>|"Buy Evidence"| TRADER
-    BEAR ==>|"Sell Evidence"| TRADER
-    TRADER ==>|"Transaction Proposal"| RISK
-    RISK ==> MGR
-    MGR ==>|"Decision"| EXEC
+    ANALYST ==> RESEARCH ==> T ==> RISK ==> M
 
-    classDef src fill:#FFF8E1,stroke:#FFA000,stroke-width:2px,color:#E65100
+    classDef analyst fill:#FFF8E1,stroke:#FFA000,stroke-width:2px,color:#E65100
     classDef bull fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
     classDef bear fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
-    classDef disc fill:#FFF,stroke:#BDBDBD,stroke-width:1px,color:#616161
     classDef trader fill:#F3E5F5,stroke:#8E24AA,stroke-width:2px,color:#4A148C
     classDef risk fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
     classDef mgr fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A237E
-    classDef exec fill:#1E88E5,stroke:#1565C0,stroke-width:2px,color:#FFF
 
-    class S1,S2,S3,S4 src
-    class BULL bull
-    class BEAR bear
-    class DISC disc
-    class TRADER trader
+    class A1,A2,A3 analyst
+    class R1 bull
+    class R2 bear
+    class T trader
     class K1,K2,K3 risk
-    class MGR mgr
-    class EXEC exec
+    class M mgr
 
-    style SRC fill:none,stroke:none
-    style RESEARCH fill:#FFF3E0,stroke:#FB8C00,stroke-width:2px,color:#E65100
-    style RISK fill:#FFF,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    style ANALYST fill:#FFFDF5,stroke:#FB8C00,stroke-width:2px
+    style RESEARCH fill:#FFF3E0,stroke:#FB8C00,stroke-width:2px
+    style RISK fill:#F5FAFF,stroke:#1E88E5,stroke-width:2px
 ```
 
-### 데이터 수집
+## 공통 설계 원칙
 
-```mermaid
-flowchart LR
-    KIS(["증권사 API"])
-    DART(["DART"])
-    NEWS(["뉴스 API"])
+- **에이전트는 데이터를 직접 보유하지 않는다.** 필요한 데이터를 데이터베이스에서 조회해 사용한다. 각 노드가 조회할 구체 필드·테이블은 백엔드 ERD가 확정된 후 결정하며, 이 문서에서는 "무엇이 필요한지"만 명시한다. ([[테이블 정의서|Backend ‐ 테이블 정의서]]의 `5. AI 에이전트 도메인`이 아직 비어 있다.)
+- **산출물은 텍스트로 직렬화 가능한 리포트다.** 각 노드의 산출물은 LangGraph 상태에 실려 다음 노드의 입력이 되고, observability를 위해 데이터베이스에도 저장된다.
+- **분석가는 매수·매도를 권고하지 않는다.** 관찰과 시사점만 산출한다. 분석 단계에서 결론이 나오면 이후 토론·심의가 무의미해진다.
+- **공통 분석은 사용자 제약을 모른다.** 투자금·보유 수량·종목당 최대 비중 같은 사용자별 조건은 공통 분석에 입력되지 않는다. 이 조건은 사용자별 단계에서 적용한다.
+- **데이터 소스는 세 가지로 한정한다.** 차트·수급은 KIS, 뉴스는 Naver 검색 API, 공시·재무는 DART OpenAPI를 사용한다.
+- **팀 구성 규칙.** 다섯 팀에는 각각 최소 1개 에이전트를 배치하고, Trader와 Manager에는 각각 1개 에이전트만 둔다.
 
-    OHLCV["OHLCV · 지표 계산"]
-    FLOW["수급 집계"]
-    FIN["재무 · PIT 필터"]
-    TEXT["뉴스 · 공시 정제"]
+---
 
-    DB[("Database")]
+## 1. Analyst Team
 
-    KIS --> OHLCV --> DB
-    KIS --> FLOW --> DB
-    KIS --> FIN
-    DART --> FIN --> DB
-    NEWS --> TEXT
-    DART --> TEXT --> DB
+시장 상황과 종목 분석 결과를 보고서로 작성한다. 세 분석가는 서로 독립적으로 동작하며, 산출물은 Researcher Team에서 취합된다.
 
-    classDef source fill:#E8EAF6,stroke:#3F51B5,stroke-width:2px,color:#1A237E
-    classDef code fill:#E0F2F1,stroke:#00897B,stroke-width:2px,color:#004D40
-    classDef store fill:#FCE4EC,stroke:#C2185B,stroke-width:3px,color:#880E4F
+### 1-1. 시장 분석가 (Market Analyst)
 
-    class KIS,DART,NEWS source
-    class OHLCV,FLOW,FIN,TEXT code
-    class DB store
-```
+- **역할**: 가격·거래량 흐름과 기술적 지표, 투자자 수급을 해석해 현재 시장 국면과 시사점을 서술한다. 지표 값 자체는 코드가 계산하며, 분석가는 조회된 결과를 해석한다.
+- **필요 데이터** (DB 조회, 구체 필드는 ERD 확정 후):
+  - 다중 타임프레임 가격·거래량 시계열
+  - 코드가 선택·계산해 둔 기술적 지표의 시계열과 최근 값
+  - 투자자별 수급 집계 (외국인·기관 순매수, 프로그램 매매 등)
+  - 대상 종목 식별자와 분석 기준 시각
+- **산출물**: 국면 판정, 지표 축별 읽기와 상충 지점, 타임프레임 간 정합성, 신뢰도, 한국어 요약을 담은 텍스트 리포트.
+
+### 1-2. 뉴스 분석가 (News Analyst) — 공시 포함
+
+- **역할**: 종목 관련 뉴스(Naver 검색 API)와 공시(DART)를 하나의 텍스트 이벤트 흐름으로 보고, 사실·감성·중요도를 구분해 해석한다. 공시는 별도 에이전트를 두지 않고 이 노드에서 함께 처리한다.
+- **필요 데이터** (DB 조회, 구체 필드는 ERD 확정 후):
+  - 정제된 뉴스 기사 목록 (제목·본문 요약·발행 시각·출처)
+  - 정제된 공시 목록 (공시 유형·접수 시각·요약)
+  - 기사·공시와 대상 종목의 연결 정보
+  - 분석 기준 시각과 조회 대상 기간
+- **산출물**: 이벤트별 사실 요약, 감성·중요도 판정, 상충하는 논조 표시, 종합 신뢰도, 한국어 요약을 담은 텍스트 리포트.
+
+### 1-3. 재무 분석가 (Fundamentals Analyst)
+
+- **역할**: 기업의 재무 상태와 밸류에이션을 평가한다. 비율 계산은 코드가 수행하며, 분석가는 섹터 내 상대 위치와 항목 간 관계를 해석한다.
+- **필요 데이터** (DB 조회, 구체 필드는 ERD 확정 후):
+  - 코드가 계산해 둔 재무 비율·밸류에이션 지표와 섹터 내 백분위
+  - 실적 컨센서스와 최근 추정치 변화 방향
+  - 최근 실적 이벤트 정보 (서프라이즈 크기, 발표 후 경과일)
+  - 대상 종목 식별자, 회계 기간, 분석 기준 시각
+- **산출물**: 밸류에이션·수익성·안정성·성장성·이벤트 축별 평가, 섹터 상대 위치, 팩터 간 상충, 데이터 품질(결측·경과일), 신뢰도, 한국어 요약을 담은 텍스트 리포트.
+
+---
+
+## 2. Researcher Team
+
+Analyst Team의 결과를 검토하고 토론해 투자 관점을 정리한다. Bullish와 Bearish 두 리서처가 대립 관점을 맡는다.
+
+### 2-1. Bullish 리서처
+
+- **역할**: 분석 결과에서 매수를 지지하는 논거를 구성하고, Bearish의 반박에 대응한다.
+- **필요 데이터** (DB 조회 / 상태 전달, 구체 필드는 ERD 확정 후):
+  - 세 분석가의 산출 리포트
+  - 같은 토론 회차의 상대(Bearish) 발언
+  - 대상 종목 식별자와 기준 시각
+- **산출물**: 매수 논거, 상대 논거에 대한 반박, 최종 결론(자기 논거와 상대 반박을 함께 반영)을 담은 텍스트 리포트.
+
+### 2-2. Bearish 리서처
+
+- **역할**: 분석 결과에서 매도·관망을 지지하는 논거를 구성하고, Bullish의 반박에 대응한다.
+- **필요 데이터**: Bullish와 동일하되 상대 발언은 Bullish의 것을 참조한다.
+- **산출물**: 매도·관망 논거, 반박, 최종 결론을 담은 텍스트 리포트.
+
+### 토론 프로토콜 (3단계)
+
+1. **의견 제출** — Bullish와 Bearish가 각자 논거를 제출한다.
+2. **상호 반박** — 서로 상대의 의견에 반박한다.
+3. **최종 결론** — 각자 자신의 의견과 상대의 반박을 함께 보고 최종 결론을 작성한다.
+
+세 단계를 거치면 누가 먼저 발언했는지와 무관하게 두 관점을 동등하게 다룰 수 있다.
+
+---
+
+## 3. Trader
+
+- **역할**: Researcher Team의 논의와 종목 데이터를 바탕으로 해당 종목의 투자 매력도 판단과 근거 리포트를 작성한다. 공통 분석 단계이므로 수량·비중은 산출하지 않는다.
+- **필요 데이터** (DB 조회 / 상태 전달, 구체 필드는 ERD 확정 후):
+  - 두 리서처의 최종 결론
+  - 세 분석가의 산출 리포트
+  - 대상 종목 식별자와 기준 시각
+- **산출물**: 종목 판단, 판단 근거, 참고한 팀·정보 출처를 담은 텍스트 리포트.
+
+---
+
+## 4. Risk Management Team
+
+Trader의 판단을 위험 요인 관점에서 검토하고 의견을 종합한다.
+
+### 4-1. Aggressive 리스크 에이전트
+
+- **역할**: 기대 수익과 기회 비용을 강조하는 관점에서 Trader 판단을 심의한다.
+- **필요 데이터** (DB 조회 / 상태 전달, 구체 필드는 ERD 확정 후):
+  - Trader의 판단과 근거 리포트
+  - 세 분석가 리포트 중 신뢰도·데이터 품질 정보
+- **산출물**: 공격적 관점의 심의 의견을 담은 텍스트 리포트.
+
+### 4-2. Conservative 리스크 에이전트
+
+- **역할**: 손실 가능성과 하방 위험을 강조하는 관점에서 Trader 판단을 심의한다.
+- **필요 데이터**: Aggressive와 동일.
+- **산출물**: 보수적 관점의 심의 의견을 담은 텍스트 리포트.
+
+### 4-3. Neutral 리스크 에이전트
+
+- **역할**: Aggressive와 Conservative의 의견을 종합해 위험 검토 최종 의견을 작성한다.
+- **필요 데이터** (상태 전달, 구체 필드는 ERD 확정 후):
+  - Aggressive·Conservative의 심의 의견
+  - Trader의 판단과 근거 리포트
+- **산출물**: 두 관점의 종합, 남은 위험 요인, 위험 검토 결론을 담은 텍스트 리포트.
+
+### 심의 프로토콜 (2단계)
+
+1. **의견 제출** — Aggressive와 Conservative가 각자 심의 의견을 제출한다.
+2. **종합** — Neutral이 두 의견을 종합해 최종 의견을 작성한다.
+
+---
+
+## 5. Manager
+
+- **역할**: 팀들의 의견을 종합해 해당 종목의 최종 판단을 한 줄로 요약하고, 그 근거를 정리한다. 사용자 화면은 이 한 줄 판단을 먼저 보여주고 아래에 근거를 펼친다.
+- **필요 데이터** (상태 전달 / DB 조회, 구체 필드는 ERD 확정 후):
+  - Risk Management Team(Neutral)의 위험 검토 결론
+  - Trader의 판단과 근거 리포트
+  - Researcher Team의 토론 요약
+  - Analyst Team의 시장 상황 리포트
+- **산출물**: 한 줄 최종 판단과, 시장 상황 → 종목 데이터 분석 → 위험 검토 → 최종 판단 순의 근거 정리를 담은 텍스트 리포트. 이 산출물은 [[AI 판단 설명|Planning-Decision-Explanation]]의 표시 구조와 대응하며, 사용자 공개 시점은 릴리즈별로 다르다.
+
+---
+
+## 후보군 산출
+
+공통 분석 파이프라인이 종목마다 한 번씩 돌고 나면, 그 결과를 모아 주간 공통 후보군을 만든다.
+
+- **관점별 점수** — 각 팀·에이전트 관점에서 본 종목 점수. 사용자가 나중에 가중치를 주는 대상이 이 점수다.
+- **종합 점수와 confidence** — 관점별 점수를 합산한 값과 분석 신뢰도.
+- **후보군 선정** — 종합 점수와 confidence를 결합한 값에 elbow cut을 적용한다. 후보 수는 최소 10개, 최대 20개이며 실행마다 달라질 수 있다.
+- 실행마다 산출한 후보군과 점수·순위는 DB에 저장한다.
+
+---
+
+## 사용자별 단계에서의 에이전트 관여
+
+사용자별 포트폴리오 구성·주문은 대부분 코드가 수행한다. 사용자 가중치로 후보군을 리랭킹하고, 계좌 잔액 안에서 종목별 상한 금액을 정해 매수 가능한 종목을 매수한다. 에이전트가 관여하는 지점은 하나다.
+
+**후보군 이탈 종목의 매도** — 주간 공통 후보군에서 빠진 기존 보유 종목은 포트폴리오에서 제외된 것으로 보고 매도한다. 이 매도의 매도 가격 산정과 주문 실행은 **Analyst와 Trader를 제외하고 Risk Management Team과 Manager만 수행한다.** 즉 이 경로에서는 10개 노드 전체가 아니라 Risk 3개 노드와 Manager만 동작한다.
+
+- **필요 데이터** (DB 조회, 구체 필드는 ERD 확정 후): 대상 보유 종목과 보유 수량, 직전 후보군에서의 점수·순위, 사용자 투자 조건(종목당 최대 비중, 감당 가능한 손실), 주문가 상·하한 기준
+- **산출물**: 매도 가격 산정 근거와 매도 판단을 담은 텍스트 리포트
+
+---
+
+## 실행 주기
+
+- 공통 분석은 **주 1회, 장 개시일 전날 하루에 실행**한다. 그 결과로 리밸런싱을 판단하고, 다음 장 개시부터 새 포트폴리오 주문을 시작한다.
+- 주문 재시도와 주문가 범위 축소, 시장가 전환 규칙은 [[에이전트 시스템|Planning-Agent-System]]의 「리밸런싱·주문 일정」을 따른다. 주문 실행 자체는 이 문서의 범위가 아니다.
+
+---
+
+## 산출물과 상태 전달
+
+- 모든 노드의 산출물은 **텍스트로 직렬화 가능한 리포트**이며, 두 곳에 쓰인다.
+  - **LangGraph 상태**: 다음 노드가 입력으로 읽는다.
+  - **데이터베이스**: observability(판단 과정 추적·재현·사용자 설명)를 위해 저장한다.
+- 리포트의 구체 스키마(필드명·타입)는 이 문서에서 고정하지 않는다. 백엔드 ERD가 확정된 뒤, 위에 명시한 "필요 데이터"와 "산출물" 항목을 기준으로 결정한다.
+
+---
+
+## 사용자 커스터마이징 (개요)
+
+> 이 절은 고정 파이프라인과 분리된 개요다. 세부 흐름과 그래프 재구성 방식은 이 문서의 범위가 아니다.
+
+기본 파이프라인은 팀 구성과 프롬프트가 고정이다. 사용자 커스터마이징 수단은 두 가지이며, 서로를 대체하지 않는다.
+
+**1) 자연어 커스터마이징** — 사전 정의 전략(안정형·균형형·공격형 등)을 제공하지 않고, 사용자가 자연어로 에이전트를 추가하거나 기존 에이전트의 프롬프트를 수정한다.
+
+- 프롬프트는 최대 200자.
+- 다섯 팀에는 각각 최소 1개 에이전트를 배치한다.
+- Trader와 Manager에는 각각 1개 에이전트만 배치한다.
+
+**2) 관점별 가중치** — 후보군에 제시된 각 관점별 점수에 사용자가 가중치를 준다. HTML `input range`로 입력하며 범위는 0~1이다. 이 가중치는 공통 분석 결과를 **사용자별로 리랭킹**하는 데 쓰이며, 에이전트 구성 자체를 바꾸지 않는다.
+
+**실험 설정 저장 항목** — 에이전트 구성, 사용자 입력 프롬프트, 모델, 시드, 대상 기간, 종목 범위, 실행 트리거 시간. 동일 설정을 재실행할 때는 이 항목을 동일하게 유지한다.
+
+---
+
+## 미결 항목
+
+에이전트 설계 관점에서 아직 확정되지 않은 것들이다. 구현 산정식은 [[에이전트 시스템|Planning-Agent-System]]의 「미결 구현 기준」에서 관리한다.
+
+- **관점별 점수의 종류** — 어떤 관점을 몇 개로 나눠 점수화할지. 사용자 가중치의 대상이 이 목록이므로, 확정 전에는 가중치 UI도 확정할 수 없다.
+- **각 노드 산출 리포트의 구체 필드** — 백엔드 ERD의 AI 에이전트 도메인 확정 후 결정.
+- **종합 점수와 confidence의 결합식, elbow cut 산정 방식.**
+
+---
+
+## 관련 문서
+
+- [[에이전트 시스템|Planning-Agent-System]] — 팀 구조, 공통 분석·사용자별 구현, 리밸런싱·주문 일정, 설계 근거
+- [[AI 판단 설명|Planning-Decision-Explanation]] — 사용자에게 보여줄 판단 근거의 구조와 릴리즈별 공개 시점
+- [[테이블 정의서|Backend ‐ 테이블 정의서]] — 에이전트 산출물 저장 스키마 (AI 에이전트 도메인 미작성)
