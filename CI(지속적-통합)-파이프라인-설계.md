@@ -98,7 +98,8 @@ ESLint가 JS로 AST를 순회하고 플러그인을 개별 로딩하는 반면, 
 
 한계 — Next.js 전용 룰(`next/image` 사용 권고 등)과 타입 정보가 필요한 룰은 커버하지 못한다. 전자는 최적화 권고라 급하지 않고, 후자는 `tsc --noEmit`이 담당한다.
 
-> TypeScript 공식 Performance 문서의 예시에서는 24,906라인을 대상으로 Type Check 1.07초, 전체 처리 1.75초가 측정됐다. 따라서 별도의 무거운 타입 분석 도구를 추가하지 않고 tsc로 타입 검사를 맡긴다. ([TypeScript 공식 Performance 문서](https://github.com/microsoft/TypeScript/wiki/Performance?utm_source=chatgpt.com))
+> TypeScript 공식 Performance 문서의 예시에서는 24,906라인을 대상으로 Type Check 1.07초, 전체 처리 1.75초가 측정됐다.  
+따라서 별도의 무거운 타입 분석 도구를 추가하지 않고 tsc로 타입 검사를 맡긴다. ([TypeScript 공식 Performance 문서](https://github.com/microsoft/TypeScript/wiki/Performance?utm_source=chatgpt.com))
 
 ### SpotBugs
 
@@ -108,7 +109,7 @@ ESLint가 JS로 AST를 순회하고 플러그인을 개별 로딩하는 반면, 
 
 V1에서는 탐지 카테고리를 4개로 좁혀 노이즈를 줄였다.
 
-> SpotBugs 공식 문서는 최근 컴퓨터와 충분한 메모리를 사용하더라도 큰 프로그램 분석에는 보통 수분이 걸릴 수 있으며, 매우 큰 프로그램은 환경에 따라 수십 분까지 걸릴 수 있다고 설명한다. [SpotBugs 공식 문서 - Running the Analysis](https://spotbugs.readthedocs.io/en/stable/gui.html?utm_source=chatgpt.com#running-the-analysis)
+> SpotBugs 공식 문서는 최근 컴퓨터와 충분한 메모리를 사용하더라도 큰 프로그램 분석에는 보통 수분이 걸릴 수 있으며, 매우 큰 프로그램은 환경에 따라 수십 분까지 걸릴 수 있다고 설명한다. ([SpotBugs 공식 문서 - Running the Analysis](https://spotbugs.readthedocs.io/en/stable/gui.html?utm_source=chatgpt.com#running-the-analysis))  
 따라서 빠르게 배포 가능 여부를 검증한다는 V1 CI 목적에 맞춰 모든 문제를 검사 대상으로 삼지 않고, 실제 장애와 연결될 가능성이 높은 CORRECTNESS, MT_CORRECTNESS, SECURITY, STYLE과 일부 리소스 누수 패턴만 결과에 포함하였다.
 
 ### Ruff
@@ -124,7 +125,7 @@ Ruff는 그 자리를 메우는 도구다 — 자바로 치면 컴파일러가 �
 
 ---
 
-### Frontend CI
+## Frontend CI
 
 - 사용 기술 스택: **Next.js / TypeScript**
 - 개발 인원: 1명
@@ -418,7 +419,9 @@ main에 직접 push된 경우에만 CI를 진행한다
 
 </details>
 
-### Backend CI
+</br>
+
+## Backend CI
 
 - 사용 기술 스택: **Spring Boot / Java**
 - 개발 인원: 1명
@@ -659,7 +662,7 @@ jobs:
 
 </br> 
 
-### AI CI
+## AI CI
 
 - 사용 기술 스택: **LangGraph** **/ Python**
 - 개발 인원: 2명
