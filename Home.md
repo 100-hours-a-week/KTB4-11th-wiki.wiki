@@ -1,23 +1,31 @@
-# StockSpoon 🥄
-
-### 프로젝트 기간: 2026.08.24 ~
-### [서비스 바로가기](your-link)
-
-<br>
-
-##  목차
-> - [프로젝트 소개](#프로젝트-소개)
-> - [주요 기능](#주요-기능)
-> - [팀원 소개](#팀원-소개)
-> - [기술 스택](#기술-스택)
-> - [개발 일정](#개발-일정)
-> - [아키텍처 구조](#아키텍처-구조)
-> - [API 명세서](#api-명세서)
-> - [하위 위키 보기](#하위-위키-보기)
-
-<br>
-
+<div align="center">
+<h1>StockSpoon 🥄</h1>
+<table>
+<tr><td align="center">
 <img width="304" height="789" alt="home" src="https://github.com/user-attachments/assets/c1198c85-b5d2-4cb5-a1f9-707c7ac250df" />
+<img width="304" height="664" alt="orders" src="https://github.com/user-attachments/assets/622f97ed-5eda-44db-b37c-6d501ce62708" />
+<img width="304" height="664" alt="agents" src="https://github.com/user-attachments/assets/16f810d6-71f4-4aec-a4c3-da77fa7a789a" />
+</td>
+<tr>
+<td align="center">
+<a href="#프로젝트-소개">프로젝트 소개</a>
+·
+<a href="#주요-기능">주요 기능</a>
+·
+<a href="#팀원-소개">팀원 소개</a>
+·
+<a href="#기술-스택">기술 스택</a>
+·
+<a href="#개발-일정">개발 일정</a>
+·
+<a href="#아키텍처-구조">아키텍처 구조</a>
+·
+<a href="#api-명세서">API 명세서</a>
+·
+<a href="#하위-위키-보기">하위 위키 보기</a>
+</td>
+</table>
+</div>
 
 ## 프로젝트 소개
 - **이름**: StockSpoon
@@ -58,18 +66,21 @@
 | MM/DD ~ MM/DD | 개발 |
 | MM/DD ~ MM/DD | 테스팅 및 배포 |
 
-<br>
-
 ## 아키텍처 구조
-> (이미지 혹은 도식 첨부)
-
-<br>
+<img width="1565" height="1036" alt="645522090-94f9c2a3-b238-4a90-9743-cf81a3d40108" src="https://github.com/user-attachments/assets/d95697b6-ee72-4cbe-88d1-7c3b46b2755b" />
 
 ## API 명세서
-- [Google Sheet](#)
+- [Google Sheet](https://docs.google.com/spreadsheets/d/1x2RqgSykrsg1HIUVcOl_iW0Jb47wEJDRtrIyESRVHeE/edit?gid=0#gid=0)
 
-<br>
+## ERD
+- [ERDCloud](https://www.erdcloud.com/d/EykAQZYYSxMsni3ve)
 
 ## 하위 위키 보기
-- [Frontend Wiki 바로가기](#)
-- [Backend Wiki 바로가기](#)
+- [FE Wiki](#)
+- [BE Wiki](#)
+- [AI Wiki](#)
+- [Cloud Wiki](#)
+
+---
+
+> 프로젝트 기간: 2026.08.24 ~
