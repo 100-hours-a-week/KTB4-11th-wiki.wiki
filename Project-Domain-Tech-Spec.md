@@ -1,4 +1,4 @@
-# Project Domain Tech Spec
+# StockSpoon 도메인 테크 스펙
 
 ## 도메인 구성 기준
 
