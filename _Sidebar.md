@@ -44,6 +44,7 @@
 
 ### ⚙️ [[Backend|Backend-Wiki]]
 - [[테이블 정의서|Backend ‐ 테이블 정의서]]
+- [[API 설계 문서|Backend ‐ API 설계]]
 
 ### ☁️ [[Cloud|Cloud-Wiki]]
 - [[EC2 + Docker Compose 기반 초기 배포 설계]]
