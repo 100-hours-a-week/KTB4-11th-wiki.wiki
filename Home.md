@@ -64,7 +64,7 @@
 
 ## ERD
 - [ERDCloud](https://www.erdcloud.com/d/EykAQZYYSxMsni3ve)
-<img width="2152" height="956" alt="image" src="https://github.com/user-attachments/assets/9489fbdf-38d3-4129-83c7-957ddd4cc673" />
+<img width="2152" alt="image" src="https://github.com/user-attachments/assets/9489fbdf-38d3-4129-83c7-957ddd4cc673" />
 
 ---
 
