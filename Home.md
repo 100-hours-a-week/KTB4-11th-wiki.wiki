@@ -2,9 +2,9 @@
 <h1>StockSpoon 🥄</h1>
 <table>
 <tr><td align="center">
-<img width="304" height="789" alt="home" src="https://github.com/user-attachments/assets/c1198c85-b5d2-4cb5-a1f9-707c7ac250df" />
-<img width="304" height="664" alt="orders" src="https://github.com/user-attachments/assets/622f97ed-5eda-44db-b37c-6d501ce62708" />
-<img width="304" height="664" alt="agents" src="https://github.com/user-attachments/assets/16f810d6-71f4-4aec-a4c3-da77fa7a789a" />
+<img width="300" alt="home" src="https://github.com/user-attachments/assets/c1198c85-b5d2-4cb5-a1f9-707c7ac250df" />
+<img width="300" alt="orders" src="https://github.com/user-attachments/assets/622f97ed-5eda-44db-b37c-6d501ce62708" />
+<img width="300" alt="agents" src="https://github.com/user-attachments/assets/16f810d6-71f4-4aec-a4c3-da77fa7a789a" />
 </td>
 <tr>
 <td align="center">
