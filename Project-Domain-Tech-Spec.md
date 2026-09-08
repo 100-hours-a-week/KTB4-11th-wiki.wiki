@@ -44,7 +44,7 @@ StockSpoon의 기능을 단순히 화면 단위로 나누기보다, **서로 연
 ---
 
 ## Domain Tech Specs
-- [인증·온보딩](링크)
+- [인증·온보딩](https://github.com/100-hours-a-week/KTB4-11th-wiki/wiki/%EC%82%AC%EC%9A%A9%EC%9E%90%C2%B7%EC%9D%B8%EC%A6%9D-%EB%8F%84%EB%A9%94%EC%9D%B8-%ED%85%8C%ED%81%AC-%EC%8A%A4%ED%8E%99)
 - [종목 탐색·상세](링크)
 - [모의계좌·포트폴리오](링크)
 - [주문·체결](링크)
