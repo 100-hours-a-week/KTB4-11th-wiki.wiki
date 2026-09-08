@@ -76,10 +76,10 @@
 - [ERDCloud](https://www.erdcloud.com/d/EykAQZYYSxMsni3ve)
 
 ## 하위 위키 보기
-- [FE Wiki](#)
-- [BE Wiki](#)
-- [AI Wiki](#)
-- [Cloud Wiki](#)
+- [FE Wiki](#Frontend-Wiki)
+- [BE Wiki](#Backend-Wiki)
+- [AI Wiki](#AI-Wiki)
+- [Cloud Wiki](#Cloud-Wiki)
 
 ---
 
