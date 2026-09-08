@@ -75,12 +75,6 @@
 ## ERD
 - [ERDCloud](https://www.erdcloud.com/d/EykAQZYYSxMsni3ve)
 
-## 하위 위키 보기
-- [FE Wiki](#Frontend-Wiki)
-- [BE Wiki](#Backend-Wiki)
-- [AI Wiki](#AI-Wiki)
-- [Cloud Wiki](#Cloud-Wiki)
-
 ---
 
 > 프로젝트 기간: 2026.08.24 ~
