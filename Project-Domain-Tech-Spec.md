@@ -75,6 +75,8 @@ Open Questions (Optional)
 
 Glossary (Optional)
 └─ 도메인에서 사용하는 주요 용어 정의
+```
+---
 
 ## Domain Tech Specs
 - 인증·온보딩
