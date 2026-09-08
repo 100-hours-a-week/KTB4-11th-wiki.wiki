@@ -78,6 +78,8 @@ StockSpoon의 주요 기능을 사용자가 서비스를 시작한 시점부터 
 
 > 필요한 데이터: 현재가·호가, 주문 가격과 수량, 주문 가능 금액, 보유 수량, 주문 접수 결과
 
+<br>
+
 ### 주문 내역 조회 및 취소
 
 <img width="591" height="670" alt="5  주문 내역 조회 및 취소" src="https://github.com/user-attachments/assets/13f63288-0fef-4fbb-8928-c1cef24df549" />
