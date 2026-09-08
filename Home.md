@@ -17,42 +17,37 @@
 
 <br>
 
+<img width="304" height="789" alt="home" src="https://github.com/user-attachments/assets/c1198c85-b5d2-4cb5-a1f9-707c7ac250df" />
+
 ## 프로젝트 소개
 - **이름**: StockSpoon
 - **목표**: 투자 입문자가 실제 자금 손실 없이 실시간 시장 데이터를 기반으로 투자를 연습하고, AI 에이전트의 분석·매매·피드백 과정을 통해 투자 전략을 학습하고 검증할 수 있는 모의투자 서비스를 제공합니다.
 
-<br>
-
 ## 주요 기능
-- _[예시] 기능 1 (예: 모임 개설 / 참여 / 삭제)_
-- 실시간 모의투자: 실제 주식 시세를 기반으로 종목을 조회하고 모의 매수·매도를 진행합니다.
-- AI 시장 분석: 시장 데이터와 종목 정보를 분석하여 투자 판단에 필요한 정보를 제공합니다.
-- AI 에이전트 모의매매: AI가 시장 상황을 분석하고 투자 전략을 수립하여 모의 매매를 수행합니다.
-- 투자 성과 분석 및 피드백: 사용자의 매매 기록과 AI의 투자 결과를 분석하여 투자 행동과 전략에 대한 피드백을 제공합니다.
-
-<br>
+1. **실시간 모의투자**: 실제 주식 시세를 기반으로 종목을 조회하고 모의 매수·매도를 진행합니다.
+2. **AI 시장 분석**: 시장 데이터와 종목 정보를 분석하여 투자 판단에 필요한 정보를 제공합니다.
+3. **AI 에이전트 모의매매**: AI가 시장 상황을 분석하고 투자 전략을 수립하여 모의 매매를 수행합니다.
+4. **투자 성과 분석 및 피드백**: 사용자의 매매 기록과 AI의 투자 결과를 분석하여 투자 행동과 전략에 대한 피드백을 제공합니다.
 
 ## 팀원 소개
 
-| 이름 | 역할 | 주요 업무 |
-|------------------|------|------------|
-| ezra.yu | 인공지능 | 팀장 |
-| eric.kim | 인공지능 | - |
-| lily.oarj | 프론트엔드 | - |
-| river.so | 백엔드 | - |
-| stella.kim | 클라우드 | - |
-| pattie.jung | 클라우드 | - |
-<br>
+| 이름 | 역할 |
+|------------------|------|
+| lily.park | 프론트엔드 |
+| river.so | 백엔드 |
+| stella.kim | 클라우드 |
+| pattie.jung | 클라우드 |
+| eric.kim | 인공지능 |
+| ezra.yu | 인공지능 |
 
 ## 기술 스택
 
 | 분류 | 기술 |
 |------|------|
-| Frontend | Ex) React, TypeScript |
-| Backend | Ex) Spring Boot |
-| DevOps | Ex) GitHub Actions, Docker, Nginx, AWS |
-
-<br>
+| Frontend | TypeScript, React, Next.js |
+| Backend | Java, Spring Boot |
+| DevOps | GitHub Actions, Docker, Nginx, AWS |
+| AI | Python, LangGraph |
 
 ## 개발 일정
 
