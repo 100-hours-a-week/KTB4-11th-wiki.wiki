@@ -38,8 +38,6 @@
 
 ## 팀원 소개
 
-**척척개미단 🐜**
-
 | 이름 | 역할 |
 |------------------|------|
 | lily.park | 프론트엔드 |
@@ -66,6 +64,7 @@
 
 ## ERD
 - [ERDCloud](https://www.erdcloud.com/d/EykAQZYYSxMsni3ve)
+<img width="2152" height="956" alt="image" src="https://github.com/user-attachments/assets/9489fbdf-38d3-4129-83c7-957ddd4cc673" />
 
 ---
 
