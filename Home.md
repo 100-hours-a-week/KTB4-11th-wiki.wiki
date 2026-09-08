@@ -56,15 +56,6 @@
 | DevOps | GitHub Actions, Docker, Nginx, AWS |
 | AI | Python, LangGraph |
 
-## 개발 일정
-
-| 기간 | 주요 작업 |
-|------|-----------|
-| MM/DD ~ MM/DD | 기획 |
-| MM/DD ~ MM/DD | 디자인 |
-| MM/DD ~ MM/DD | 개발 |
-| MM/DD ~ MM/DD | 테스팅 및 배포 |
-
 ## 아키텍처 구조
 <img width="1565" alt="645522090-94f9c2a3-b238-4a90-9743-cf81a3d40108" src="https://github.com/user-attachments/assets/d95697b6-ee72-4cbe-88d1-7c3b46b2755b" />
 
