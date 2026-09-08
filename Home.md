@@ -67,7 +67,7 @@
 | MM/DD ~ MM/DD | 테스팅 및 배포 |
 
 ## 아키텍처 구조
-<img width="1565" height="1036" alt="645522090-94f9c2a3-b238-4a90-9743-cf81a3d40108" src="https://github.com/user-attachments/assets/d95697b6-ee72-4cbe-88d1-7c3b46b2755b" />
+<img width="1565" alt="645522090-94f9c2a3-b238-4a90-9743-cf81a3d40108" src="https://github.com/user-attachments/assets/d95697b6-ee72-4cbe-88d1-7c3b46b2755b" />
 
 ## API 명세서
 - [Google Sheet](https://docs.google.com/spreadsheets/d/1x2RqgSykrsg1HIUVcOl_iW0Jb47wEJDRtrIyESRVHeE/edit?gid=0#gid=0)
