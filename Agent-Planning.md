@@ -28,10 +28,6 @@ flowchart LR
     RANK ==> BUY
     RANK ==> SELL
 
-    classDef phase fill:#FFF8E1,stroke:#FFA000,stroke-width:2px,color:#E65100
-    classDef store fill:#FCE4EC,stroke:#C2185B,stroke-width:3px,color:#880E4F
-    classDef user fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
-
     class P1 phase
     class CAND store
     class W,RANK,BUY,SELL user
@@ -55,39 +51,32 @@ flowchart LR
 flowchart LR
     subgraph ANALYST["Analyst Team"]
         direction TB
-        A1["📈 시장 분석가"]
-        A2["📰 뉴스 분석가<br/>(뉴스 + 공시)"]
-        A3["📊 재무 분석가"]
+        A1["시장 분석가"]
+        A2["뉴스 분석가<br/>(뉴스 + 공시)"]
+        A3["재무 분석가"]
     end
 
     subgraph RESEARCH["Researcher Team"]
         direction TB
-        R1["🐂 Bullish 리서처"]
-        R2["🐻 Bearish 리서처"]
+        R1["Bullish 리서처"]
+        R2["Bearish 리서처"]
         R1 <-->|"3단계 토론"| R2
     end
 
-    T["👤 Trader"]
+    T["Trader"]
 
     subgraph RISK["Risk Management Team"]
         direction TB
-        K1["🔴 Aggressive"]
-        K3["🔵 Conservative"]
-        K2["⚪ Neutral"]
+        K1["Aggressive"]
+        K3["Conservative"]
+        K2["Neutral"]
         K1 --> K2
         K3 --> K2
     end
 
-    M["🎯 Manager"]
+    M["Manager"]
 
     ANALYST ==> RESEARCH ==> T ==> RISK ==> M
-
-    classDef analyst fill:#FFF8E1,stroke:#FFA000,stroke-width:2px,color:#E65100
-    classDef bull fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
-    classDef bear fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
-    classDef trader fill:#F3E5F5,stroke:#8E24AA,stroke-width:2px,color:#4A148C
-    classDef risk fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
-    classDef mgr fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A237E
 
     class A1,A2,A3 analyst
     class R1 bull
@@ -95,10 +84,6 @@ flowchart LR
     class T trader
     class K1,K2,K3 risk
     class M mgr
-
-    style ANALYST fill:#FFFDF5,stroke:#FB8C00,stroke-width:2px
-    style RESEARCH fill:#FFF3E0,stroke:#FB8C00,stroke-width:2px
-    style RISK fill:#F5FAFF,stroke:#1E88E5,stroke-width:2px
 ```
 
 ## 공통 설계 원칙
