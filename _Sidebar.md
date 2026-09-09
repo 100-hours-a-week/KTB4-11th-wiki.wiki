@@ -55,4 +55,5 @@
 
 ### 🤖 [[AI|AI-Wiki]]
 - [[에이전트 동작 설계|Agent-Planning]]
+- [[API 설계|AI-API-Planning]]
 - [[서비스 아키텍쳐 모듈화]]
