@@ -73,23 +73,17 @@
 
 # 2. HTTP Method 할당
 
-<html>
-<body>
-<!--StartFragment--><html><head></head><body>
-API 기능 | Method
--- | --
-카카오 로그인 |  
-내 정보 조회 |  
-로그아웃 |  
-회원 탈퇴 |  
-계좌 목록 조회 |  
-프로필 수정 |  
-주문 내역 조회 |  
+## 사용자·마이페이지
 
-</body></html><!--EndFragment-->
-</body>
-</html>
-
+| API | HTTP Method |
+|---|---|
+| 카카오 로그인 | POST |
+| 내 정보 조회 | GET |
+| 로그아웃 | POST |
+| 회원 탈퇴 | DELETE |
+| 계좌 목록 조회 | GET |
+| 프로필 수정 | PUT |
+| 주문 내역 조회 | GET |
 
 ## 3. Request 
 
