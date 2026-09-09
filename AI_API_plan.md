@@ -1,6 +1,6 @@
-| Method | Path | Description | Link |
+| Method | Path | Title | Link |
 | --- | --- | --- | --- |
-| **PUT** | `/users/{id}` | 유저의 선호도 등 정보 수정 | [Link](#put-users-id) |
+| GET | `/decisions/{id}` | 판단 근거 가져오기 | [Link](#get-decisions-id) |
 
 .
 
@@ -58,98 +58,4 @@
 
 .
 
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-.
-
-### Hello <a id="put-users-id"></a>
+#### `GET /decisions/{id}`
