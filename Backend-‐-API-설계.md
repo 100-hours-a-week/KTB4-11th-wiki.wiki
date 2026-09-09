@@ -127,16 +127,22 @@
 | API | HTTP Method | URI |
 |---|---|---|
 | 종목 검색 | GET | /api/v1/stocks/{keyword} |
+| 키워드 기록 조회 | GET | /api/v1/users/{user_id}/search-history |
+| 키워드 기록 저장 | POST | /api/v1/stocks/search-history |
+| 키워드 기록 삭제 | DELETE | /api/v1/stocks/search-history/{search_id} |
 
-URI 적절한지 검토 필요
+종목검색 URI 적절한지 검토 필요
 
-## 종목 상세페이지
+## 종목 상세 페이지
 
 | API | HTTP Method | URI |
 |---|---|---|
+| 종목 현재가 조회 | GET | /api/v1/stocks/{stock_code}|
 | 차트 데이터 조회 | GET | /api/v1/stocks/{stock_code}/candles |
 | 호가 조회 | GET | /api/v1/stocks/{stock_code}/orderbook|
 | 내 주식 조회 | GET |/api/v1/accounts/{account_id}/holdings/{stock_code} |
+
+- API 재검토 필요
 
 ## 매매
 
@@ -170,3 +176,4 @@ URI 적절한지 검토 필요
 
 - 재검토 필요
 
+## AI 매매 내역?
