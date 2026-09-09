@@ -6,6 +6,24 @@
 
 초기 팀은 TradingAgents의 투자 조직형 흐름을 참고해 다음 다섯 단위로 구성한다.[1]
 
+```mermaid
+flowchart LR
+    P1["공통 종목 분석 / 후보군 생성<br/>주 1회 / 전 사용자 공유<br/>10개 에이전트 노드"]
+    CAND[("주간 공통 후보군<br/>관점별 점수 / 종합 점수 / 순위<br/>10~20 종목")]
+    W["사용자 가중치<br/>관점별 0~1"]
+    RANK["후보군 리랭킹"]
+    BUY["종목별 상한 금액 산정 / 매수"]
+    SELL["후보군 이탈 보유종목 매도<br/>Risk Team + Manager 만 수행"]
+    P1 ==> CAND
+    CAND ==> RANK
+    W ==> RANK
+    RANK ==> BUY
+    RANK ==> SELL
+    class P1 phase
+    class CAND store
+    class W,RANK,BUY,SELL user
+```
+
 | 단위 | 역할 |
 | --- | --- |
 | Analyst Team | 시장 상황과 분석 결과 보고서 작성 |
