@@ -60,4 +60,4 @@
 
 .
 
-#### `GET /decisions/{id}` <a id="get-decisions-id" href="#ai-api-설계">처음으로</a>
+#### `GET /decisions/{id}` <a id="get-decisions-id" href="#">처음으로</a>
