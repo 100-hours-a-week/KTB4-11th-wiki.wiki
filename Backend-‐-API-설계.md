@@ -160,16 +160,13 @@ URI 적절한지 검토 필요
 
 ## AI 간 대결
 
-| API | HTTP Method |
-|---|---|
-| 리서치 팀 에이전트 생성 | POST |
-| 리서치 팀 에이전트 수정 | PUT |
-| 리서치 팀 에이전트 삭제 | DELETE |
-| 트레이딩 에이전트 수 설정 | POST |
-| 리스크 관리 팀 에이전트 생성 | POST |
-| 리스크 관리 팀 에이전트 수정 | PUT |
-| 리스크 관리 팀 에이전트 삭제 | DELETE |
-| 매니저 에이전트 수정 | PUT |
-| 최종 에이전트 팀 구조 조회 | GET |
+| API | HTTP Method | URI |
+|---|---|---|
+| 트레이딩 에이전트 팀 생성 | POST | /api/v1/users/{user_id}/competitions/{competition_id}/teams |
+| 에이전트 생성 | POST | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id}/agent |
+| 에이전트 수정 | PUT | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id}/agent/{agent_id} |
+| 에이전트 삭제 | DELETE | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id}/agent/{agent_id} |
+| 최종 에이전트 팀 구조 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id} |
 
+- 재검토 필요
 
