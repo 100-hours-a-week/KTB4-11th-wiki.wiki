@@ -79,12 +79,13 @@
 |---|---|---|
 | 카카오 로그인 | POST | /api/v1/auth/login |
 | 로그아웃 | POST | /api/v1/auth/logout |
-| 내 정보 조회 | GET | /api/v1/users/me |
-| 회원 탈퇴 | DELETE | /api/v1/users/me |
-| 프로필 수정 | PUT | /api/v1/users/me/profile_image |
+| 내 정보 조회 | GET | /api/v1/users/{user_id}|
+| 회원 탈퇴 | DELETE | /api/v1/users/{user_id} |
+| 프로필 수정 | PUT | /api/v1/users/{user_id}/profile_image |
 | 계좌 목록 조회 | GET | /api/v1/users/accounts |
 | 주문 내역 조회 | GET | /api/v1/accounts/{account_id}/orders |
 
+- 주문 내역 조회에 user_id가 없어도 되는 이유는 account_id를 통해 사용자를 알 수 있으므로
 
 ## 계좌
 
@@ -141,19 +142,21 @@ URI 적절한지 검토 필요
 
 | API | HTTP Method | URI |
 |---|---|---|
-| 주문 생성 | POST |
-| 주문 취소 | POST |
+| 주문 생성 | POST | /api/v1/accounts/{account_id}/orders |
+| 주문 취소 | POST | /api/v1/accounts/{account_id}/orders/{order_id} |
+
+- 주문 취소에 cancle 붙이는 것이 맞는지? 한번 더 검토해보기
 
 ## 대결 공통
 
-| API | HTTP Method |
-|---|---|
-| 대결 목록 조회 | GET |
-| 대결 생성 | POST |
-| 기간별 수익률 비교 조회 | GET |
-| 대결 상세 조회 | GET |
-| 대결 결과 조회 | GET |
-| AI 리포트 조회 | GET |
+| API | HTTP Method | URI |
+|---|---|---|
+| 대결 목록 조회 | GET | /api/v1/users/{user_id}/competitions |
+| 나 vs ai 대결 생성 | POST | /api/v1/users/{user_id}/competitions/user-vs-ai |
+| ai 간 대결 생성 | POST | /api/v1/users/{user_id}/competitions/ai-vs-ai |
+| 대결 상세 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id} |
+| 대결 결과 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/result |
+| AI 리포트 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/report |
 
 ## AI 간 대결
 
