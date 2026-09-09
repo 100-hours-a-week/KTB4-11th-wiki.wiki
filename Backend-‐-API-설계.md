@@ -77,24 +77,25 @@
 
 | API | HTTP Method | URI |
 |---|---|---|
-| 카카오 로그인 | POST | /api/v1/auth/kakao_login |
-| 내 정보 조회 | GET | /api/v1/users/me |
+| 카카오 로그인 | POST | /api/v1/auth/login |
 | 로그아웃 | POST | /api/v1/auth/logout |
+| 내 정보 조회 | GET | /api/v1/users/me |
 | 회원 탈퇴 | DELETE | /api/v1/users/me |
-| 계좌 목록 조회 | GET | /api/v1/users/accounts |
 | 프로필 수정 | PUT | /api/v1/users/me/profile_image |
-| 주문 내역 조회 | GET | /api/v1/accounts/{accountId}/orders |
+| 계좌 목록 조회 | GET | /api/v1/users/accounts |
+| 주문 내역 조회 | GET | /api/v1/accounts/{account_id}/orders |
+
 
 ## 계좌
 
-| API | HTTP Method |
-|---|---|
-| 계좌 생성(온보딩) | POST |
-| 계좌 목록 조회 | GET |
-| 계좌 요약 조회 | GET |
-| 보유 종목 목록 조회 | GET |
-| 계좌명 수정 | PUT |
-| 계좌 삭제 | DELETE | 
+| API | HTTP Method | URI |
+|---|---|---|
+| 계좌 생성(온보딩) | POST | /api/v1/users/{user_id}/accounts |
+| 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
+| 계좌 요약 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id} |
+| 보유 종목 목록 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id}/holdings |
+| 계좌명 수정 | PUT | /api/v1/users/{user_id}/accounts/{account_id} |
+| 계좌 삭제 | DELETE | /api/v1/users/{user_id}/accounts/{account_id} |
 
 - 계좌 삭제 규칙 생각 필요
 
