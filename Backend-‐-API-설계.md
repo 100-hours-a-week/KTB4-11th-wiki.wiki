@@ -101,42 +101,46 @@
 
 ## 공통
 
-| API | HTTP Method |
-|---|---|
-| 코스피 지수 조회 | GET |
+| API | HTTP Method | URI |
+|---|---|---|
+| 코스피 지수 조회 | GET | /api/v1/indices/KOSPI |
 
 ## 관심 탭
 
-| API | HTTP Method |
-|---|---|
-| 관심 종목 목록 조회 | GET |
-| 관심 종목 추가 | POST |
-| 관심 종목 삭제 | DELETE |
+| API | HTTP Method | URI |
+|---|---|---|
+| 관심 종목 목록 조회 | GET | /api/v1/accounts/{account_id}/watchlist |
+| 관심 종목 추가 | POST | /api/v1/accounts/{account_id}/watchlist |
+| 관심 종목 삭제 | DELETE | /api/v1/accounts/{account_id}/watchlist/{stock_code} |
 
 ## 발견 탭
 
-| API | HTTP Method |
-|---|---|
-| 실시간 차트 조회 | GET |
+| API | HTTP Method | URI |
+|---|---|---|
+| 실시간 차트 조회 | GET | /api/v1/stocks/ranking |
+
+* 검토 필요
 
 ## 검색
 
-| API | HTTP Method |
-|---|---|
-| 종목 검색 | GET |
+| API | HTTP Method | URI |
+|---|---|---|
+| 종목 검색 | GET | /api/v1/stocks/{keyword} |
+
+URI 적절한지 검토 필요
 
 ## 종목 상세페이지
 
-| API | HTTP Method |
-|---|---|
-| 차트 데이터 조회 | GET |
-| 호가 조회 | GET |
-| 내 주식 조회 | GET |
+| API | HTTP Method | URI |
+|---|---|---|
+| 차트 데이터 조회 | GET | /api/v1/stocks/{stock_code}/candles |
+| 호가 조회 | GET | /api/v1/stocks/{stock_code}/orderbook|
+| 내 주식 조회 | GET |/api/v1/accounts/{account_id}/holdings/{stock_code} |
 
 ## 매매
 
-| API | HTTP Method |
-|---|---|
+| API | HTTP Method | URI |
+|---|---|---|
 | 주문 생성 | POST |
 | 주문 취소 | POST |
 
