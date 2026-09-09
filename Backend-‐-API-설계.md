@@ -1,7 +1,6 @@
-# API
-
-## 1단계. API 별로 분리
+# 1단계. API 별로 분리
 > 화면 설계서를 참고하며 분리
+
 ## 사용자&마이페이지
 
 - 카카오 로그인
@@ -69,8 +68,28 @@
 - 리스크 관리 팀 에이전트 삭제
 - 매니저 에이전트 수정
 - 최종 에이전트 팀 구조 조회
+
 ---
-## 2. HTTP Method 할당
+
+# 2. HTTP Method 할당
+
+<html>
+<body>
+<!--StartFragment--><html><head></head><body>
+API 기능 | Method
+-- | --
+카카오 로그인 |  
+내 정보 조회 |  
+로그아웃 |  
+회원 탈퇴 |  
+계좌 목록 조회 |  
+프로필 수정 |  
+주문 내역 조회 |  
+
+</body></html><!--EndFragment-->
+</body>
+</html>
+
 
 ## 3. Request 
 
