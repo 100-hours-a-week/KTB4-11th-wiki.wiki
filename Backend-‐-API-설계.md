@@ -71,19 +71,19 @@
 
 ---
 
-# 2. HTTP Method 할당
+# 2. HTTP Method 및 URI 할당
 
 ## 사용자·마이페이지
 
-| API | HTTP Method |
-|---|---|
-| 카카오 로그인 | POST |
-| 내 정보 조회 | GET |
-| 로그아웃 | POST |
-| 회원 탈퇴 | DELETE |
-| 계좌 목록 조회 | GET |
-| 프로필 수정 | PUT |
-| 주문 내역 조회 | GET |
+| API | HTTP Method | URI |
+|---|---|---|
+| 카카오 로그인 | POST | /api/v1/auth/kakao_login |
+| 내 정보 조회 | GET | /api/v1/users/me |
+| 로그아웃 | POST | /api/v1/auth/logout |
+| 회원 탈퇴 | DELETE | /api/v1/users/me |
+| 계좌 목록 조회 | GET | /api/v1/users/accounts |
+| 프로필 수정 | PUT | /api/v1/users/me/profile_image |
+| 주문 내역 조회 | GET | /api/v1/accounts/{accountId}/orders |
 
 ## 계좌
 
