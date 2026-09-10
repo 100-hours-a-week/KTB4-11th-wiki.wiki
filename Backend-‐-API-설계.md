@@ -33,12 +33,13 @@
 | API | HTTP Method | URI |
 |---|---|---|
 | 계좌 생성 | POST | /api/v1/users/{user_id}/accounts |
-| 사용자 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
-| 사용자 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
-| 계좌 요약 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id} |
-| 보유 종목 목록 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id}/holdings |
-| 계좌명 수정 | PUT | /api/v1/users/{user_id}/accounts/{account_id} |
+| 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
+| 계좌 정보 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id} |
+| 계좌 이름 수정 | PUT | /api/v1/users/{user_id}/accounts/{account_id} |
 | 계좌 삭제 | DELETE | /api/v1/users/{user_id}/accounts/{account_id} |
+| 보유 종목 목록 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id}/holdings |
+
+
 
 - 계좌 삭제 규칙 생각 필요
 
