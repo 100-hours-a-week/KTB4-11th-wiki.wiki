@@ -157,9 +157,9 @@ GET
       "stock_name": "SK하이닉스",
       "quantity": 1,
       "total_cost_basis": 1000000,
-      "average_purchase_price": 100000,
-      "current_price": 200000,
-      "total_value": 1000000,
+      "average_purchase_price": 1000000,
+      "current_price": 2000000,
+      "total_value": 2000000,
       "unrealized_pnl": 1000000,
       "return_percent": 100.0
     },
@@ -172,9 +172,44 @@ GET
 
 | API | HTTP Method | URI |
 |---|---|---|
-| 관심 종목 목록 조회 | GET | /api/v1/accounts/{account_id}/watchlist |
+| 관심 목록 조회 | GET | /api/v1/accounts/{account_id}/watchlist |
 | 관심 종목 추가 | POST | /api/v1/accounts/{account_id}/watchlist |
 | 관심 종목 삭제 | DELETE | /api/v1/accounts/{account_id}/watchlist/{stock_code} |
+
+### 요청body & 응답message
+
+#### 관심 목록 조회
+```
+GET
+```
+- 200
+```
+{
+  "message": "success",
+  "account_id": 1,
+  "watchlists": [
+    {
+      "stock_code": "005930",
+      "stock_name": "삼성전자",
+      "sector": "반도체",
+      "current_price": 200000,
+      "price_change_percent": 10.0
+    },
+    {
+      "stock_code": "000660",
+      "stock_name": "SK하이닉스",
+      "sector": "반도체",
+      "current_price": 2000000,
+      "price_change_percent": 10.0
+    }
+  ]
+}
+```
+
+
+#### 관심 종목 추가
+
+#### 관심 종목 삭제
 
 ## 종목 랭킹
 
