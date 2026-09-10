@@ -238,7 +238,18 @@ DELETE
 
 | API | HTTP Method | URI |
 |---|---|---|
-| 실시간 차트 랭킹 조회 | GET | /api/v1/stocks/ranking |
+| 실시간 차트 랭킹 조회 | GET | /api/v1/stocks/ranking/{ranking_type} |
+
+### 요청body & 응답message
+```
+GET
+```
+- 200
+```
+{
+
+}
+```
 
 * 랭킹 카테고리 적용은 어떻게 하는지 검토 필요
 
