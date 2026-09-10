@@ -278,7 +278,7 @@ GET
 
 | API | HTTP Method | URI |
 |---|---|---|
-| 종목 검색 | GET | /api/v1/stocks/{keyword} |
+| 종목 검색 | GET | /api/v1/stocks/keyword?keyword={keyword} |
 | 키워드 기록 조회 | GET | /api/v1/users/{user_id}/search-history |
 | 키워드 기록 저장 | POST | /api/v1/stocks/search-history |
 | 키워드 기록 삭제 | DELETE | /api/v1/stocks/search-history/{search_id} |
@@ -286,11 +286,15 @@ GET
 * 종목검색 URI 적절한지 검토 필요
 
 ### 요청body & 응답message
+
+#### 종목 검색
 ```
 GET
 ```
 - 201
+```
 
+```
 
 ## 종목 상세 페이지
 
