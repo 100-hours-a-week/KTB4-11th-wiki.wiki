@@ -364,10 +364,11 @@ DELETE
 | 호가 조회 | GET | /api/v1/stocks/{stock_code}/orderbook|
 | 내 주식 조회 | GET |/api/v1/accounts/{account_id}/holdings/{stock_code} |
 
-- API 재검토 필요
+* API 재검토 필요
 
-
-
+### 요청body & 응답message
+.............................................
+....................작성필요
 
 ## 매매
 
@@ -376,7 +377,51 @@ DELETE
 | 주문 생성 | POST | /api/v1/accounts/{account_id}/orders |
 | 주문 취소 | POST | /api/v1/accounts/{account_id}/orders/{order_id} |
 
-- 주문 취소에 cancle 붙이는 것이 맞는지? 한번 더 검토해보기
+### 요청body & 응답message
+
+#### 주문 생성
+```
+{
+  "account_id": 2
+  "stock_code": "005930",
+  "order_side": "buy",
+  "order_type": "limit",
+  "limit_price": 200000,
+  "quantity": 1,
+}
+```
+- 201
+```
+{
+  "message": "success",
+  "order_id": 1,
+  "account_id": 2,
+  "stock_code": "005930",
+  "order_side": "buy",
+  "order_type": "limit",
+  "limit_price": 200000,
+  "quantity": 1,
+  "order_status": "pending",
+  "created_at": "2026-09-10T10:30:00+09:00"
+}
+
+```
+
+#### 주문 취소
+```
+
+```
+- 200
+```
+{
+  "message": "success",
+  "order_id": 1,
+  "account_id": 2,
+  "order_status": "cancelled"
+}
+
+```
+
 
 ## 탭 공통
 
