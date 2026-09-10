@@ -436,8 +436,7 @@ GET
 #### 주문 취소
 ```
 {
-  "order_id": 1,
-  "account_id": 2
+  "order_id": 1
 }
 ```
 - 200
@@ -445,7 +444,6 @@ GET
 {
   "message": "success",
   "order_id": 1,
-  "account_id": 2,
   "order_status": "cancelled"
   "canceled_at": "2026-09-10T10:30:00+09:00"
 }
