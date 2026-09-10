@@ -4,7 +4,7 @@
 ## 작성 계획
 ~~1. api 도출~~   
 ~~2. HTTP Method 지정~~   
-~~3. URI 할당~~
+~~3. URI 할당~~   
 4. Request & Response
 
 ## 진행 중인 작업
