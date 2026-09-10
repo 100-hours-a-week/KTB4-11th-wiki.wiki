@@ -47,7 +47,7 @@
 |---|---|---|
 | 코스피 지수 조회 | GET | /api/v1/indices/KOSPI |
 
-## 관심 탭
+## 관심종목
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -55,13 +55,13 @@
 | 관심 종목 추가 | POST | /api/v1/accounts/{account_id}/watchlist |
 | 관심 종목 삭제 | DELETE | /api/v1/accounts/{account_id}/watchlist/{stock_code} |
 
-## 발견 탭
+## 종목 랭킹
 
 | API | HTTP Method | URI |
 |---|---|---|
-| 실시간 차트 조회 | GET | /api/v1/stocks/ranking |
+| 실시간 차트 랭킹 조회 | GET | /api/v1/stocks/ranking |
 
-* 검토 필요
+* 랭킹 카테고리 적용은 어떻게 하는지 검토 필요
 
 ## 검색
 
