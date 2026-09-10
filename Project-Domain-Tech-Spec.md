@@ -39,6 +39,6 @@ StockSpoon의 도메인은 **실제 화면 구성과 컴포넌트, 상태, API �
 
 - [사용자·인증](https://github.com/100-hours-a-week/KTB4-11th-wiki/wiki/%EC%82%AC%EC%9A%A9%EC%9E%90%C2%B7%EC%9D%B8%EC%A6%9D-%EB%8F%84%EB%A9%94%EC%9D%B8-%ED%85%8C%ED%81%AC-%EC%8A%A4%ED%8E%99)
 - [모의계좌·자산](링크)
-- [종목 탐색·상세](링크)
+- [종목 탐색·상세](https://github.com/100-hours-a-week/KTB4-11th-wiki/wiki/%EC%A2%85%EB%AA%A9-%ED%83%90%EC%83%89%C2%B7%EC%83%81%EC%84%B8-%EB%8F%84%EB%A9%94%EC%9D%B8-%ED%85%8C%ED%81%AC-%EC%8A%A4%ED%8E%99)
 - [주문·체결](링크)
 - [AI 대결·에이전트](링크)
