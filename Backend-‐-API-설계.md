@@ -261,6 +261,9 @@ GET
       "current_price": 200000,
       "price_change_percent": 10.0,
       "volume": 15000000
+    },
+    {
+     ...
     }
   ]
 }
@@ -268,7 +271,10 @@ GET
 * has_more는 더보기 버튼 활성화 되었는지를 의미
 * `GET /api/v1/stocks/ranking/volume?limit=10` 처럼 limit 사용
 
+---
 ## 검색
+
+### 요청body & 응답message
 
 | API | HTTP Method | URI |
 |---|---|---|
