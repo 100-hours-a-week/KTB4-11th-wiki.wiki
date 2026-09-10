@@ -241,17 +241,32 @@ DELETE
 | 실시간 차트 랭킹 조회 | GET | /api/v1/stocks/ranking/{ranking_type} |
 
 ### 요청body & 응답message
+
+#### 실시간 차트 랭킹 조회
 ```
 GET
 ```
 - 200
 ```
 {
-
+  "ranking_type": "volume",
+  "limit": 10,
+  "has_more": true,
+  "stocks": [
+    {
+      "rank": 1,
+      "stock_code": "005930",
+      "stock_name": "삼성전자",
+      "industry_name": "반도체",
+      "current_price": 200000,
+      "price_change_percent": 10.0,
+      "volume": 15000000
+    }
+  ]
 }
 ```
-
-* 랭킹 카테고리 적용은 어떻게 하는지 검토 필요
+* has_more는 더보기 버튼 활성화 되었는지를 의미
+* `GET /api/v1/stocks/ranking/volume?limit=10` 처럼 limit 사용
 
 ## 검색
 
@@ -262,7 +277,14 @@ GET
 | 키워드 기록 저장 | POST | /api/v1/stocks/search-history |
 | 키워드 기록 삭제 | DELETE | /api/v1/stocks/search-history/{search_id} |
 
-종목검색 URI 적절한지 검토 필요
+* 종목검색 URI 적절한지 검토 필요
+
+### 요청body & 응답message
+```
+GET
+```
+- 201
+
 
 ## 종목 상세 페이지
 
@@ -274,6 +296,9 @@ GET
 | 내 주식 조회 | GET |/api/v1/accounts/{account_id}/holdings/{stock_code} |
 
 - API 재검토 필요
+
+
+
 
 ## 매매
 
