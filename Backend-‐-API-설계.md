@@ -37,13 +37,15 @@
 | 계좌 삭제 | DELETE | /api/v1/users/{user_id}/accounts/{account_id} |
 | 보유 종목 목록 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id}/holdings |
 
+- 계좌 삭제 규칙 생각 필요
+
 ### 요청body & 응답message
 
 #### 계좌생성
 ```
 {
-  "initial_capital" : "10000000"
-  "account_name" : "test_account"
+  "initial_capital" : 10000000,
+  "account_name" : "기본계좌"
 }
 ```
 - 201
@@ -57,8 +59,9 @@
 
 #### 계좌 목록 조회
 ```
-
+GET
 ```
+
 - 200
 ```
 {
@@ -67,12 +70,13 @@
       "account_id": 1,
       "account_name": "기본계좌",
       "is_duel_account": false,
-      "cash_balance": 112480000
+      "cash_balance": 500000
     },
     {
       "account_id": 2,
-      "account_name": "etf투자계좌",
-      "is_duel_account": false
+      "account_name": "투자계좌",
+      "is_duel_account": false,
+      "cash_balance": 300000
     }
   ]
 }
@@ -80,10 +84,23 @@
 
 #### 계좌 정보 조회
 ```
-
+GET
 ```
-
-- 계좌 삭제 규칙 생각 필요
+- 200
+```
+{
+  "account_id": 1,
+  "account_name": "기본 계좌",
+  "is_duel_account": false,
+  "initial_capital": 1000000,
+  "cash_balance": 5000000
+  "is_active": true,
+  "holdings_market_value": 6000000,
+  "total_assets": 10940000,
+  "cumulative_return_percent": 10.0,
+  "executed_trade_count": 4,
+}
+```
 
 ## 관심종목
 
