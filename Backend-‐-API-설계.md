@@ -206,8 +206,21 @@ GET
 }
 ```
 
-
 #### 관심 종목 추가
+```
+{
+  "account_id": 1,
+  "stock_code": 000660
+}
+```
+- 201
+```
+{
+  "message": "success",
+  "account_id": 1,
+  "stock_code": 000660
+}
+```
 
 #### 관심 종목 삭제
 
