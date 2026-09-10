@@ -18,8 +18,8 @@
 | 내 정보 조회 | GET | /api/v1/users/{user_id}|
 | 회원 탈퇴 | DELETE | /api/v1/users/{user_id} |
 | 프로필 수정 | PUT | /api/v1/users/{user_id}|
-| 계좌 목록 조회 | GET | /api/v1/users/accounts |
-| 주문 내역 조회 | GET | /api/v1/accounts/{account_id}/orders |
+| 사용자 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
+| 사용자 주문 내역 조회 | GET | /api/v1/accounts/{account_id}/orders |
 
 - 주문 내역 조회에 user_id가 없어도 되는 이유는 account_id를 통해 사용자를 알 수 있으므로
 
