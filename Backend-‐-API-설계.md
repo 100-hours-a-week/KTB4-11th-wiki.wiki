@@ -22,8 +22,6 @@
 | 내 정보 조회 | GET | /api/v1/users/{user_id}|
 | 내 정보 수정 | PUT | /api/v1/users/{user_id}|
 | 회원 탈퇴 | DELETE | /api/v1/users/{user_id} |
-| 사용자 주문 내역 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id}/orders |
-
 
 
 ## 계좌
@@ -377,7 +375,7 @@ DELETE
 |---|---|---|
 | 주문 조회 | GET | /api/v1/accounts/{account_id}/orders |
 | 주문 생성 | POST | /api/v1/accounts/{account_id}/orders |
-| 주문 취소 | POST | /api/v1/accounts/{account_id}/orders/{order_id} |
+| 주문 취소 | PATCH | /api/v1/accounts/{account_id}/orders/{order_id} |
 
 ### 요청body & 응답message
 
@@ -387,8 +385,24 @@ GET
 ```
 - 200
 ```
-
-
+{
+  "account_id": 123,
+  "orders": [
+    {
+      "order_id": 1002,
+      "stock_code": "035420",
+      "stock_name": "NAVER",
+      "order_side": "buy",
+      "order_type": "limit",
+      "order_status": "pending",
+      "quantity": 3,
+      "limit_price": 220000,
+      "created_at": "2026-09-10T09:41:00+09:00",
+      "execution": null,
+      "can_cancel": true
+    },
+  ]
+}
 ```
 
 #### 주문 생성
@@ -433,6 +447,7 @@ GET
   "order_id": 1,
   "account_id": 2,
   "order_status": "cancelled"
+  "canceled_at": "2026-09-10T10:30:00+09:00"
 }
 
 ```
