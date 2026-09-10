@@ -274,8 +274,6 @@ GET
 ---
 ## 검색
 
-### 요청body & 응답message
-
 | API | HTTP Method | URI |
 |---|---|---|
 | 종목 검색 | GET | /api/v1/stocks/keyword?keyword={keyword} |
@@ -291,9 +289,70 @@ GET
 ```
 GET
 ```
-- 201
+- 200
+```
+{
+  "keyword": "삼성전자",
+  "total_count": 1,
+  "stocks": [
+    {
+      "stock_code": "005930",
+      "stock_name": "삼성전자",
+      "market": "KOSPI",
+      "industry_name": "반도체",
+      "current_price": 74000,
+      "price_change_percent": 1.5
+    }
+  ]
+}
 ```
 
+#### 키워드 기록 조회
+```
+GET
+```
+- 200
+```
+{
+  "search_history": [
+    {
+      "search_id": 1,
+      "keyword": "삼성전자",
+      "created_at": "2026-09-10T11:00:00+09:00"
+    },
+    {
+      "search_id": 2,
+      "keyword": "카카오테크",
+      "created_at": "2026-09-10T10:30:00+09:00"
+    }
+  ]
+}
+```
+
+#### 키워드 기록 저장
+```
+{
+  "user_id": 1,
+  "keyword": "삼성전자"
+}
+```
+- 201
+```
+{
+  "user_id": 1,
+  "search_id": 1
+  "keyword": "삼성전자"
+  "created_at": "2026-09-10T10:30:00+09:00"
+}
+```
+
+#### 키워드 기록 삭제
+```
+DELETE
+```
+- 200
+```
+  "message": "delete_success",
 ```
 
 ## 종목 상세 페이지
