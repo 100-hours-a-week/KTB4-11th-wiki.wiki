@@ -8,7 +8,7 @@ StockSpoon은 실제 시장 데이터를 바탕으로 한 모의투자와, 투�
 - [[에이전트 시스템|Planning-Agent-System]] — 팀 구조, 역할, 실행 주기, 설계 근거
 - [[AI 판단 설명|Planning-Decision-Explanation]] — 사용자에게 보여줄 판단 근거의 구조
 - [[뉴스 분석 구조 제안 — FinSMART|Planning-News-Analysis-Proposal]] — 실현된 시장 결과 기반 뉴스 분석 강화학습 제안
-- [[시장 분석·예측 모델 평가|Planning-Market-Analysis-Libraries]] — TimesFM 3.0·Chronos-2·Kronos 평가 및 채택 기준
+- [[시장 분석 라이브러리|Planning-Market-Analysis-Libraries]] — GS Quant·QuantLib 기반 시장 분석 구현 기준
 - [[제품 경험 원칙|Planning-Product-Experience]] — 토스 공개 시스템을 참고하는 공통 UX·문구·오류 처리 기준
 - [[사용자 페르소나|User Persona]] — Stella.kim과 Eric.kim
 - [[사용자 흐름|User Flow]]
