@@ -85,12 +85,6 @@
 
 - 계좌 삭제 규칙 생각 필요
 
-## 공통
-
-| API | HTTP Method | URI |
-|---|---|---|
-| 코스피 지수 조회 | GET | /api/v1/indices/KOSPI |
-
 ## 관심종목
 
 | API | HTTP Method | URI |
@@ -137,6 +131,12 @@
 | 주문 취소 | POST | /api/v1/accounts/{account_id}/orders/{order_id} |
 
 - 주문 취소에 cancle 붙이는 것이 맞는지? 한번 더 검토해보기
+
+## 탭 공통
+
+| API | HTTP Method | URI |
+|---|---|---|
+| 코스피 지수 조회 | GET | /api/v1/indices/KOSPI |
 
 ## 대결 공통
 
