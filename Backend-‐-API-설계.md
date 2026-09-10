@@ -6,7 +6,7 @@
 ## 진행 순서
 ~~1. api 도출~~   
 ~~2. HTTP Method 지정~~   
-3. URI 할당 ← 진행중(90%)
+3. URI 할당 ← 진행중(90%)   
 4. Request & Response
 
 ## 사용자·마이페이지
