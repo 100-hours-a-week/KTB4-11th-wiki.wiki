@@ -355,6 +355,7 @@ DELETE
   "message": "delete_success",
 ```
 
+---
 ## 종목 상세 페이지
 
 | API | HTTP Method | URI |
@@ -362,7 +363,7 @@ DELETE
 | 종목 현재가 조회 | GET | /api/v1/stocks/{stock_code}|
 | 차트 데이터 조회 | GET | /api/v1/stocks/{stock_code}/candles |
 | 호가 조회 | GET | /api/v1/stocks/{stock_code}/orderbook|
-| 내 주식 조회 | GET |/api/v1/accounts/{account_id}/holdings/{stock_code} |
+| 내 주식 조회 | GET | /api/v1/stocks/{stock_code}/holding/{stock_code} |
 
 * API 재검토 필요
 
@@ -374,10 +375,21 @@ DELETE
 
 | API | HTTP Method | URI |
 |---|---|---|
+| 주문 조회 | GET | /api/v1/accounts/{account_id}/orders |
 | 주문 생성 | POST | /api/v1/accounts/{account_id}/orders |
 | 주문 취소 | POST | /api/v1/accounts/{account_id}/orders/{order_id} |
 
 ### 요청body & 응답message
+
+#### 주문 조회
+```
+GET
+```
+- 200
+```
+
+
+```
 
 #### 주문 생성
 ```
@@ -431,6 +443,18 @@ DELETE
 | API | HTTP Method | URI |
 |---|---|---|
 | 코스피 지수 조회 | GET | /api/v1/indices/KOSPI |
+
+### 요청body & 응답message
+#### 코스피 지수 조회
+```
+GET
+```
+- 200
+```
+{
+  "kosp"
+}
+```
 
 ## 대결 공통
 
