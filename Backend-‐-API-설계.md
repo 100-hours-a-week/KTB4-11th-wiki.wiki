@@ -465,7 +465,15 @@ GET
 - 200
 ```
 {
-  "kosp"
+  "message": "success",
+  "data": {
+    "code": "KOSPI",
+    "name": "코스피",
+    "value": 2750.35,
+    "change": 15.20,
+    "changeRate": 0.56,
+    "asOf": "2026-09-10T14:30:00+09:00"
+  }
 }
 ```
 
