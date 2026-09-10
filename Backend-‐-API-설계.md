@@ -1,13 +1,18 @@
 # API 설계 문서(작성중)
-
-
 초안이라 검토하고 진행하면서 달라지는 부분 많을 수 있어요 ㅠㅠ 빨리 완성해보겠습니다
 
-## 진행 순서
+## 작성 계획
 ~~1. api 도출~~   
 ~~2. HTTP Method 지정~~   
 3. URI 할당 ← 진행중(90%)   
 4. Request & Response
+
+## 진행 중인 작업
+- URI 검토
+  - 화면이 아닌 기능별로 분류해 나누도록
+  - 지금은 뒤죽박죽이라 동일한 uri가 중복되어 들어가는 부분도 있음...
+  - 일단 기능별로 api 정리하고 그 다음 여유 되면 화면별로 어떤 API들을 호출해 사용할지 정리
+
 
 ## 사용자·마이페이지
 
@@ -18,7 +23,6 @@
 | 내 정보 조회 | GET | /api/v1/users/{user_id}|
 | 내 정보 수정 | PUT | /api/v1/users/{user_id}|
 | 회원 탈퇴 | DELETE | /api/v1/users/{user_id} |
-| 사용자 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
 | 사용자 주문 내역 조회 | GET | /api/v1/accounts/{account_id}/orders |
 
 - 주문 내역 조회에 user_id가 없어도 되는 이유는 account_id를 통해 사용자를 알 수 있으므로
@@ -28,7 +32,8 @@
 | API | HTTP Method | URI |
 |---|---|---|
 | 계좌 생성 | POST | /api/v1/users/{user_id}/accounts |
-| 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
+| 사용자 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
+| 사용자 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
 | 계좌 요약 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id} |
 | 보유 종목 목록 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id}/holdings |
 | 계좌명 수정 | PUT | /api/v1/users/{user_id}/accounts/{account_id} |
