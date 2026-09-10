@@ -37,18 +37,33 @@
 | 계좌 삭제 | DELETE | /api/v1/users/{user_id}/accounts/{account_id} |
 | 보유 종목 목록 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id}/holdings |
 
-### 요청, 응답
+### 요청body & 응답message
+| API | HTTP Method | URI |
+|---|---|---|
 | 계좌 생성 | POST | /api/v1/users/{user_id}/accounts |
 ```
 {
-    
+  "initial_capital" : "10000000"
+  "account_name" : "test_account"
+}
+```
+```
+{
+  "account_id": 123,
+  "account_name": "test_account",
+  "initial_capital": 10000000,
 }
 ```
 
+| API | HTTP Method | URI |
+|---|---|---|
 | 계좌 목록 조회 | GET | /api/v1/users/{user_id}/accounts |
 ```
 
 ```
+
+| API | HTTP Method | URI |
+|---|---|---|
 | 계좌 정보 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id} |
 ```
 
