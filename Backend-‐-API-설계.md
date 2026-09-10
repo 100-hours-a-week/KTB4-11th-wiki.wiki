@@ -101,7 +101,7 @@ GET
   "holdings_market_value": 6000000,
   "total_assets": 11000000,
   "cumulative_return_percent": 10.0,
-  "executed_trade_count": 4,
+  "executed_trade_count": 4
 }
 ```
 
@@ -123,9 +123,49 @@ GET
 header 인증하면 요청에서 id를 따로 안해도 되는듯 자세한 건 header 공부 필요
 
 #### 계좌 삭제
+```
+DELETE
+```
+- 200
+```
+  "message": "delete_success"
+```
 
 #### 보유 종목 조회
-
+```
+GET
+```
+- 200
+```
+{
+  "message": "success",
+  "account_id": 2,
+  "holdings": [
+    {
+      "stock_code": "005930",
+      "stock_name": "삼성전자",
+      "quantity": 10,
+      "total_cost_basis": 1000000,
+      "average_purchase_price": 100000,
+      "current_price": 200000,
+      "total_value": 1000000,
+      "unrealized_pnl": 1000000,
+      "return_percent": 100.0
+    },
+    {
+      "stock_code": "000660",
+      "stock_name": "SK하이닉스",
+      "quantity": 1,
+      "total_cost_basis": 1000000,
+      "average_purchase_price": 100000,
+      "current_price": 200000,
+      "total_value": 1000000,
+      "unrealized_pnl": 1000000,
+      "return_percent": 100.0
+    },
+  ]
+}
+```
 
 ---
 ## 관심종목
