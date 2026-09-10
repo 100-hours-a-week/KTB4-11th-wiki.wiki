@@ -16,10 +16,9 @@ flowchart LR
   D --> E[("주간 후보군 DB")]
   E --> F["사용자 가중치 0~1"]
   F --> G["사용자별 리랭킹"]
-  G --> H["매수 가능 금액·종목별 상한 검증"]
-  H --> I["모의 주문"]
-  E --> J["후보군 이탈 보유 종목"]
-  J --> K["Risk Management + Manager\n매도 가격·주문"]
+  G --> H["Risk Management team\n후보군에 대한 보고서 작성"]
+  H --> I["Manager\n매수·매도 가격·주문"]
+  I --> J["모의 주문"]
 ```
 
 ## 단계별 책임
