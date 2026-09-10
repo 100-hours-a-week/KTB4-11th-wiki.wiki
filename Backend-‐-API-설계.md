@@ -223,7 +223,17 @@ GET
 ```
 
 #### 관심 종목 삭제
+```
+DELETE
+```
+- 200
+```
+{
+  "message": "delete_success",
+}
+```
 
+--- 
 ## 종목 랭킹
 
 | API | HTTP Method | URI |
