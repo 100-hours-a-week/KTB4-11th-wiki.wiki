@@ -491,6 +491,23 @@ GET
 | 대결 결과 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/result |
 | AI 리포트 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/report |
 
+### 요청body & 응답message
+
+#### 대결 목록 조회
+```
+GET
+```
+- 200
+```
+{
+  "competition_id"
+
+}
+```
+
+
+
+---
 ## AI 간 대결
 
 | API | HTTP Method | URI |
@@ -501,6 +518,7 @@ GET
 | 에이전트 삭제 | DELETE | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id}/agent/{agent_id} |
 | 최종 에이전트 팀 구조 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id} |
 
-- 재검토 필요
+* 재검토 필요
 
+---
 ## AI 매매 내역?
