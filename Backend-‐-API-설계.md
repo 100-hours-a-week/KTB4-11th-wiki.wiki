@@ -500,7 +500,22 @@ GET
 - 200
 ```
 {
-  "competition_id"
+  "진행중대결수":...,
+  "competitions": [
+    {
+      "competition_id": 1,
+      "state": "진행중",
+      "competition_name": "반도체 집중",
+      "competition_type": "나vsAI", 
+      "start_at": "8/10",
+      "end_at": "9/10",
+      "남은기간": "D-12",
+      "cumulative_return_percent": 6.4,
+    },
+   {
+     ...
+   }
+  ]
 
 }
 ```
