@@ -480,13 +480,12 @@ GET
 }
 ```
 
-## 대결 공통
+## 대결
 
 | API | HTTP Method | URI |
 |---|---|---|
 | 대결 목록 조회 | GET | /api/v1/users/{user_id}/competitions |
-| 나 vs ai 대결 생성 | POST | /api/v1/users/{user_id}/competitions/user-vs-ai |
-| ai 간 대결 생성 | POST | /api/v1/users/{user_id}/competitions/ai-vs-ai |
+| 대결 생성 | POST | /api/v1/users/{user_id}/competitions/user-vs-ai |
 | 대결 상세 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id} |
 | 대결 결과 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/result |
 | AI 리포트 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/report |
@@ -519,9 +518,22 @@ GET
 
 }
 ```
-#### 나 vs ai 대결 생성
-
-#### ai 간 대결 생성
+#### 대결 생성
+```
+{
+  "competition_name": "반도체 집중",
+  "start_date": "2026-09-14",
+  "end_date": "2026-10-14",
+  "initial_capital": 10000000
+  "ai_participant_count": 1
+}
+```
+- 201
+```
+{
+  "competition_id":1
+}
+```
 
 #### 대결 상세 조회
 
