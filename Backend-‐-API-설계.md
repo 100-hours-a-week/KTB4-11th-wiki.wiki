@@ -531,7 +531,7 @@ GET
 | API | HTTP Method | URI |
 |---|---|---|
 | 대결 목록 조회 | GET | /api/v1/users/{user_id}/competitions |
-| 대결 생성 | POST | /api/v1/users/{user_id}/competitions/user-vs-ai |
+| 대결 생성 | POST | /api/v1/users/{user_id}/competitions |
 | 대결 상세 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id} |
 | 대결 결과 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/result |
 | AI 리포트 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/report |
@@ -545,16 +545,15 @@ GET
 ```
 {
   "message":"success",
-  "user_id":2
   "ongoing_competition_count": 2,
   "competitions": [
     {
       "competition_id": 1,
       "state": "진행중",
       "competition_name": "반도체 집중",
-      "competition_type": "나vsAI", 
-      "start_at": "8/10",
-      "end_at": "9/10",
+      "competition_type": "user_vs_AI", 
+      "start_date": "2026-09-14",
+      "end_date": "2026-10-14",
       "cumulative_return_percent": 6.4,
     },
    {
@@ -568,9 +567,10 @@ GET
 ```
 {
   "competition_name": "반도체 집중",
+  "competition_type": "user_vs_ai",
   "start_date": "2026-09-14",
   "end_date": "2026-10-14",
-  "initial_capital": 10000000
+  "initial_capital": 10000000,
   "ai_participant_count": 1
 }
 ```
