@@ -549,7 +549,7 @@ GET
   "competitions": [
     {
       "competition_id": 1,
-      "state": "진행중",
+      "state": "in_progress",
       "competition_name": "반도체 집중",
       "competition_type": "user_vs_AI", 
       "start_date": "2026-09-14",
