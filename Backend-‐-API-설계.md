@@ -588,8 +588,55 @@ GET
 ```
 - 200
 ```
-
+{
+  "competition_id": 1,
+  "competition_name": "반도체 집중",
+  "competition_type": "user_vs_ai",
+  "state": "in_progress",
+  "start_date": "2026-09-01",
+  "end_date": "2026-09-30",
+  "participants": [
+    {
+      "participant_id": 1,
+      "is_ai_managed": false,
+      "account_id": 1,
+      "cumulative_return_percent": 6.4
+    },
+    {
+      "participant_id": 2,
+      "is_ai_managed": true,
+      "cumulative_return_percent": null 
+    }
+  ],
+  "daily_performances": [
+    {
+      "date": "2026-09-10",
+      "returns": [
+        {
+          "participant_id": 1,
+          "cumulative_return_percent": 4.1
+        }
+      ]
+    },
+    {
+      "date": "2026-09-11",
+      "returns": [
+        {
+          "participant_id": 1,
+          "cumulative_return_percent": 5.2
+        }
+      ]
+    }
+  ],
+  "as_of": "2026-09-12T10:00:00+09:00"
+}
 ```
+participants: AI가 2명·3명이어도 배열로 처리.
+daily_performances: 일별 그래프 데이터. 
+performance: 현재 성과.
+recent_trades: 체결된 최근 매매 목록. participant_id로 AI를 구분하고, order_id로 판단 근거 조회 대상을 식별하는 방식이야.
+has_reason: 근거 조회 가능 여부.
+
 #### 대결 결과 조회
 
 #### AI 리포트 조회
