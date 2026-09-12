@@ -639,11 +639,62 @@ GET
   "as_of": "2026-09-12T10:00:00+09:00"
 }
 ```
-participants: AI가 2명·3명이어도 배열로 처리.
+participants: AI가 2명·3명이어도 배열로 처리.   
 daily_performances: 일별 그래프 데이터. 
 
 #### 대결 결과 조회
-
+```
+GET
+```
+- 200
+```
+{
+  "competition_id": 1,
+  "competition_name": "8월 반도체 집중",
+  "competition_type": "user_vs_ai",
+  "state": "completed",
+  "start_date": "2026-08-14",
+  "end_date": "2026-09-07",
+  "winner_participant_ids": [1],
+  "participants": [
+    {
+      "participant_id": 1,
+      "is_ai_managed": false,
+      "display_name": "나",
+      "final_return_percent": 8.2
+    },
+    {
+      "participant_id": 2,
+      "is_ai_managed": true,
+      "display_name": "AI",
+      "final_return_percent": 5.6
+    }
+  ],
+  "daily_performances": [
+    {
+      "date": "2026-09-07",
+      "returns": [
+        {
+          "participant_id": 1,
+          "cumulative_return_percent": 8.2
+        },
+        {
+          "participant_id": 2,
+          "cumulative_return_percent": 5.6
+        }
+      ]
+    }
+  ],
+  "summary": "삼성전자의 상승이 승패에 가장 크게 기여했습니다. AI보다 회전율이 낮았습니다.",
+  "reports": [
+    {
+      "participant_id": 2,
+      "state": "ready"
+    }
+  ]
+}
+```
+* 검토필요
 #### AI 리포트 조회
 
 ---
