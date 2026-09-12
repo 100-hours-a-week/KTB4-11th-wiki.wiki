@@ -500,7 +500,8 @@ GET
 - 200
 ```
 {
-  "진행중대결수":...,
+  "user_id":2
+  "ongoing_competition_count": 2,
   "competitions": [
     {
       "competition_id": 1,
@@ -509,7 +510,6 @@ GET
       "competition_type": "나vsAI", 
       "start_at": "8/10",
       "end_at": "9/10",
-      "남은기간": "D-12",
       "cumulative_return_percent": 6.4,
     },
    {
@@ -519,8 +519,15 @@ GET
 
 }
 ```
+#### 나 vs ai 대결 생성
 
+#### ai 간 대결 생성
 
+#### 대결 상세 조회
+
+#### 대결 결과 조회
+
+#### AI 리포트 조회
 
 ---
 ## AI 간 대결
