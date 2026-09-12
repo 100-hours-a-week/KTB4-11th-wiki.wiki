@@ -49,7 +49,7 @@ DELETE
 - 200
 ```
 {
-  "message":"DELETE_success"
+  "message": "delete_success",
 }
 ```
 
@@ -276,6 +276,7 @@ GET
 - 200
 ```
 {
+  "message":,"success",
   "ranking_type": "volume",
   "limit": 10,
   "has_more": true,
@@ -318,6 +319,7 @@ GET
 - 200
 ```
 {
+  "message":"success",
   "keyword": "삼성전자",
   "total_count": 1,
   "stocks": [
@@ -340,6 +342,7 @@ GET
 - 200
 ```
 {
+  "message":"success",
   "search_history": [
     {
       "search_id": 1,
@@ -365,6 +368,7 @@ GET
 - 201
 ```
 {
+  "message":"success",
   "user_id": 1,
   "search_id": 1
   "keyword": "삼성전자"
@@ -414,6 +418,7 @@ GET
 - 200
 ```
 {
+  "message":"success",
   "account_id": 123,
   "orders": [
     {
@@ -523,6 +528,7 @@ GET
 - 200
 ```
 {
+  "message":"success",
   "user_id":2
   "ongoing_competition_count": 2,
   "competitions": [
@@ -555,6 +561,7 @@ GET
 - 201
 ```
 {
+  "message":"success",
   "competition_id":1
 }
 ```
@@ -566,7 +573,7 @@ GET
 #### AI 리포트 조회
 
 ---
-## AI 간 대결
+## AI 에이전트 setting
 
 | API | HTTP Method | URI |
 |---|---|---|
