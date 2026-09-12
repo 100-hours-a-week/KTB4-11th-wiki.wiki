@@ -696,9 +696,73 @@ GET
 ```
 * 검토필요
 #### AI 리포트 조회
-
+```
+GET
+```
+- 200
+```
+{
+  "competition_id": 1,
+  "competition_name": "8월 반도체 집중",
+  "competition_type": "user_vs_ai",
+  "start_date": "2026-08-14",
+  "end_date": "2026-09-07",
+  "participant_id": 2,
+  "display_name": "AI",
+  "state": "ready",
+  "market_analyses": [
+    {
+      "analysis_id": 101,
+      "date": "2026-08-25",
+      "title": "카카오 데이터센터 화재",
+      "summary": "데이터센터 화재에 따른 서비스 장애 영향을 분석했습니다.",
+      "reason_state": "ready"
+    },
+    {
+      "analysis_id": 102,
+      "date": "2026-08-22",
+      "title": "RSI 변동성 주목",
+      "summary": "과매수 상태 진입에 따른 가격 변동 가능성을 분석했습니다.",
+      "reason_state": "ready"
+    }
+  ],
+  "judgment_summaries": [
+    {
+      "title": "인플레이션",
+      "content": "물가 상승 흐름과 금리 전망이 투자 대상 종목에 미치는 영향을 분석했습니다."
+    },
+    {
+      "title": "투자 트렌드",
+      "content": "AI 관련 기업의 투자 확대와 반도체 수요 변화를 중심으로 투자 기회를 검토했습니다."
+    }
+  ],
+  "trades": [
+    {
+      "order_id": 1001,
+      "stock_code": "035720",
+      "stock_name": "카카오",
+      "order_side": "sell",
+      "execution_quantity": 120,
+      "execution_price": 40500,
+      "executed_at": "2026-08-25T10:12:00+09:00",
+      "reason_state": "generating"
+    },
+    {
+      "order_id": 1002,
+      "stock_code": "035720",
+      "stock_name": "카카오",
+      "order_side": "buy",
+      "execution_quantity": 30,
+      "execution_price": 41500,
+      "executed_at": "2026-08-24T09:41:00+09:00",
+      "reason_state": "ready"
+    }
+  ]
+}
+```
 ---
-## AI 에이전트 setting
+# AI
+## AI 에이전트
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -708,7 +772,4 @@ GET
 | 에이전트 삭제 | DELETE | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id}/agent/{agent_id} |
 | 최종 에이전트 팀 구조 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id} |
 
-* 재검토 필요
-
----
-## AI 매매 내역?
+## AI 매매 내역
