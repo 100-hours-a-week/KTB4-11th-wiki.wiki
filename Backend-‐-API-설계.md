@@ -25,6 +25,34 @@
 ### 요청body & 응답message
 (작성필요)..................................................................
 
+
+#### 내 정보 조회
+
+#### 내 정보 수정
+```
+{
+  "nickname": "스톡스푼",
+  "profile_image": null,
+}
+```
+- 200
+```
+{
+  "message":"success"
+}
+```
+
+#### 회원 탈퇴
+```
+DELETE
+```
+- 200
+```
+{
+  "message":"DELETE_success"
+}
+```
+
 ---
 ## 계좌
 
@@ -40,7 +68,6 @@
 - 계좌 삭제 규칙 생각 필요
 
 ### 요청body & 응답message
-
 #### 계좌생성
 ```
 {
@@ -52,8 +79,8 @@
 ```
 {
   "message": "success",
-  "account_id": 123,
-  "account_name": "test_account",
+  "account_id": 1,
+  "account_name": "기본계좌",
   "initial_capital": 10000000,
 }
 ```
@@ -128,7 +155,9 @@ DELETE
 ```
 - 200
 ```
+{
   "message": "delete_success"
+}
 ```
 
 #### 보유 종목 조회
@@ -177,7 +206,6 @@ GET
 | 관심 종목 삭제 | DELETE | /api/v1/accounts/{account_id}/watchlist/{stock_code} |
 
 ### 요청body & 응답message
-
 #### 관심 목록 조회
 ```
 GET
@@ -241,7 +269,6 @@ DELETE
 | 실시간 차트 랭킹 조회 | GET | /api/v1/stocks/ranking/{ranking_type} |
 
 ### 요청body & 응답message
-
 #### 실시간 차트 랭킹 조회
 ```
 GET
@@ -284,7 +311,6 @@ GET
 * 종목검색 URI 적절한지 검토 필요
 
 ### 요청body & 응답message
-
 #### 종목 검색
 ```
 GET
@@ -381,7 +407,6 @@ DELETE
 | 주문 취소 | PATCH | /api/v1/accounts/{account_id}/orders/{order_id} |
 
 ### 요청body & 응답message
-
 #### 주문 조회
 ```
 GET
@@ -491,7 +516,6 @@ GET
 | AI 리포트 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/report |
 
 ### 요청body & 응답message
-
 #### 대결 목록 조회
 ```
 GET
