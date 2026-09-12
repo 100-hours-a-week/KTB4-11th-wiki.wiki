@@ -615,6 +615,10 @@ GET
         {
           "participant_id": 1,
           "cumulative_return_percent": 4.1
+        },
+        {
+          "participant_id": 2,
+          "cumulative_return_percent": null
         }
       ]
     },
@@ -624,6 +628,10 @@ GET
         {
           "participant_id": 1,
           "cumulative_return_percent": 5.2
+        },
+        {
+          "participant_id": 2,
+          "cumulative_return_percent": null
         }
       ]
     }
@@ -633,9 +641,6 @@ GET
 ```
 participants: AI가 2명·3명이어도 배열로 처리.
 daily_performances: 일별 그래프 데이터. 
-performance: 현재 성과.
-recent_trades: 체결된 최근 매매 목록. participant_id로 AI를 구분하고, order_id로 판단 근거 조회 대상을 식별하는 방식이야.
-has_reason: 근거 조회 가능 여부.
 
 #### 대결 결과 조회
 
