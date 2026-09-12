@@ -151,8 +151,8 @@ GET
 #### 계좌 이름 수정
 ```
 {
-  "account_id": 2
-  "account_name": "투자계좌",
+  "account_id": 2,
+  "account_name": "투자계좌"
 }
 ```
 - 200
@@ -292,7 +292,7 @@ GET
 - 200
 ```
 {
-  "message":,"success",
+  "message": "success",
   "ranking_type": "volume",
   "limit": 10,
   "has_more": true,
@@ -398,7 +398,9 @@ DELETE
 ```
 - 200
 ```
-  "message": "delete_success",
+{
+  "message": "delete_success"
+}
 ```
 
 ---
@@ -485,7 +487,8 @@ GET
 #### 주문 취소
 ```
 {
-  "order_id": 1
+  "order_id": 1,
+  "order_status": "cancelled"
 }
 ```
 - 200
@@ -534,7 +537,7 @@ GET
 | 대결 생성 | POST | /api/v1/users/{user_id}/competitions |
 | 대결 상세 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id} |
 | 대결 결과 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/result |
-| AI 리포트 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/report |
+| AI 리포트 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/report?participant_id={participant_id} |
 
 ### 요청body & 응답message
 #### 대결 목록 조회
@@ -551,7 +554,7 @@ GET
       "competition_id": 1,
       "state": "in_progress",
       "competition_name": "반도체 집중",
-      "competition_type": "user_vs_AI", 
+      "competition_type": "user_vs_ai", 
       "start_date": "2026-09-14",
       "end_date": "2026-10-14",
       "cumulative_return_percent": 6.4,
@@ -773,3 +776,6 @@ GET
 | 최종 에이전트 팀 구조 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id} |
 
 ## AI 매매 내역
+| API | HTTP Method | URI |
+|---|---|---|
+| AI 매매 근거 상세 조회 | GET | ... |
