@@ -16,17 +16,32 @@
 
 | API | HTTP Method | URI |
 |---|---|---|
-| 카카오 로그인 | POST | /api/v1/auth/login |
+| OAuth 로그인 | POST | /api/v1/auth/login |
 | 로그아웃 | POST | /api/v1/auth/logout |
 | 내 정보 조회 | GET | /api/v1/users/{user_id}|
 | 내 정보 수정 | PUT | /api/v1/users/{user_id}|
 | 회원 탈퇴 | DELETE | /api/v1/users/{user_id} |
 
 ### 요청body & 응답message
-(작성필요)..................................................................
-
+#### OAuth 로그인
+(작성필요)
+####로그아웃
+(작성필요)
 
 #### 내 정보 조회
+```
+GET
+```
+- 200
+```
+{
+  "user_id":1,
+  "nickname":"스톡스푼",
+  "email":"test@gmail.com",
+  "profile_image":null,
+}
+```
+* email 필요한지?
 
 #### 내 정보 수정
 ```
