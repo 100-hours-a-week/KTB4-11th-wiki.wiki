@@ -138,7 +138,7 @@ GET
   "account_id": 1,
   "account_name": "기본 계좌",
   "is_duel_account": false,
-  "initial_capital": 1000000,
+  "initial_capital": 10000000,
   "cash_balance": 5000000
   "is_active": true,
   "holdings_market_value": 6000000,
@@ -155,7 +155,7 @@ GET
   "account_name": "투자계좌",
 }
 ```
-- 201
+- 200
 ```
 {
   "message": "success",
@@ -193,7 +193,7 @@ GET
       "total_cost_basis": 1000000,
       "average_purchase_price": 100000,
       "current_price": 200000,
-      "total_value": 1000000,
+      "total_value": 2000000,
       "unrealized_pnl": 1000000,
       "return_percent": 100.0
     },
@@ -254,7 +254,7 @@ GET
 ```
 {
   "account_id": 1,
-  "stock_code": 000660
+  "stock_code": "000660"
 }
 ```
 - 201
@@ -262,7 +262,7 @@ GET
 {
   "message": "success",
   "account_id": 1,
-  "stock_code": 000660
+  "stock_code": "000660"
 }
 ```
 
