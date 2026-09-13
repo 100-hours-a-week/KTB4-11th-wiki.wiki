@@ -82,7 +82,7 @@ GET
 > 사용자를 찾을 수 없을 경우.
 ```
 {
-  "message": "error",
+  "message": "사용자를 찾을 수 없습니다.",
   "code": "USER_NOT_FOUND"
 }
 ```
