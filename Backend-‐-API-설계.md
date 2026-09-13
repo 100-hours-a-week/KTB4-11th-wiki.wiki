@@ -320,7 +320,7 @@ GET
       "volume": 15000000
     },
     {
-     ...
+     ...생략
     }
   ]
 }
@@ -580,9 +580,15 @@ GET
       "end_date": "2026-10-14",
       "cumulative_return_percent": 6.4,
     },
-   {
-     ...
-   }
+    {
+      "competition_id": 2,
+      "state": "in_progress",
+      "competition_name": "배당주 장기 투자",
+      "competition_type": "user_vs_ai",
+      "start_date": "2026-09-14",
+      "end_date": "2026-12-14",
+      "cumulative_return_percent": -1.2
+    }
   ]
 
 }
