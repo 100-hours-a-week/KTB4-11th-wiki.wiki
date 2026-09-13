@@ -21,7 +21,7 @@
 | 내 정보 조회 | GET | /api/v1/users/{user_id}|
 | 내 정보 수정 | PUT | /api/v1/users/{user_id}|
 | 회원 탈퇴 | DELETE | /api/v1/users/{user_id} |
----
+
 ### 요청body & 응답message
 
 #### `OAuth 로그인`
