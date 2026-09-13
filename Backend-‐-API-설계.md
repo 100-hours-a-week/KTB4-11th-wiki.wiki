@@ -23,7 +23,7 @@
 | 회원 탈퇴 | DELETE | /api/v1/users/{user_id} |
 ---
 ### 요청body & 응답message
----
+
 #### OAuth 로그인
 (작성필요)
 ---    
