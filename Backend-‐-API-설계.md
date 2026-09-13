@@ -25,7 +25,25 @@
 ### 요청body & 응답message
 
 #### `OAuth 로그인`
-(작성필요)
+- 요청
+```
+{
+  "provider": "kakao",
+  "authorization_code": "카카오에서_발급받은_인가_코드",
+  "state": "로그인_시작_시_발급한_검증값"
+}
+```
+- 200
+```
+{
+  "message": "success",
+  "user_id": 1,
+  "access_token": "스톡스푼_액세스_토큰",
+  "token_type": "Bearer",
+  "expires_in": 1800,
+  "onboarding_required": true
+}
+```
 
 ---    
 #### `로그아웃`
