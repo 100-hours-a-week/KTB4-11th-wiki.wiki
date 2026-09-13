@@ -45,7 +45,7 @@
   "onboarding_required": true
 }
 ```
-* 임시
+> ai
 
 ---    
 #### `로그아웃`
