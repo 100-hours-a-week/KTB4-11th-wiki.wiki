@@ -1,18 +1,18 @@
-# API 설계 문서(작성중)
+**API 설계 문서(작성중)**
 초안이라 검토하고 진행하면서 달라지는 부분 많을 수 있어요 ㅠㅠ 빨리 완성해보겠습니다
 
-## 작성 계획
+**작성 계획**
 ~~1. api 도출~~   
 ~~2. HTTP Method 지정~~   
 ~~3. URI 할당~~   
 4. Request & Response
 
-## 진행 중인 작업
+**진행 중인 작업**
 - URI 검토 보류
 - 요청, 응답 형식 지정하고 그 뒤에 수행 예정
 
 ---
-## 사용자·마이페이지
+# 사용자·마이페이지
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -76,7 +76,7 @@ DELETE
 ```
 
 ---
-## 계좌
+# 계좌
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -225,7 +225,7 @@ GET
 ```
 
 ---
-## 관심종목
+# 관심종목
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -293,7 +293,7 @@ DELETE
 ```
 
 --- 
-## 종목 랭킹
+# 종목 랭킹
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -332,7 +332,7 @@ GET
 * `GET /api/v1/stocks/ranking/volume?limit=10` 처럼 limit 사용
 
 ---
-## 검색
+# 검색
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -424,7 +424,7 @@ DELETE
 ```
 
 ---
-## 종목 상세 페이지
+# 종목 상세 페이지
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -439,7 +439,7 @@ DELETE
 ....................작성필요
 
 ---
-## 매매
+# 매매
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -525,7 +525,7 @@ GET
 ```
 
 
-## 탭 공통
+# 탭 공통
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -552,7 +552,7 @@ GET
 }
 ```
 
-## 대결
+# 대결
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -800,7 +800,8 @@ GET
 ```
 ---
 # AI
-## AI 에이전트
+---
+# AI 에이전트
 
 | API | HTTP Method | URI |
 |---|---|---|
@@ -810,7 +811,7 @@ GET
 | 에이전트 삭제 | DELETE | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id}/agent/{agent_id} |
 | 최종 에이전트 팀 구조 조회 | GET | /api/v1/users/{user_id}/competitions/{competition_id}/teams/{team_id} |
 
-## AI 매매 내역
+# AI 매매 내역
 | API | HTTP Method | URI |
 |---|---|---|
 | AI 매매 근거 상세 조회 | GET | ... |
