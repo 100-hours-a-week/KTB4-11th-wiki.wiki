@@ -45,7 +45,7 @@
   "onboarding_required": true
 }
 ```
-  * 검토 필요
+  - 검토 필요
 
 ---    
 #### `로그아웃`
