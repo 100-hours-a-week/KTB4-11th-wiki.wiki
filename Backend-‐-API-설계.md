@@ -674,8 +674,8 @@ GET
   "as_of": "2026-09-12T10:00:00+09:00"
 }
 ```
-participants: AI가 2명·3명이어도 배열로 처리.   
-daily_performances: 일별 그래프 데이터. 
+- participants: AI가 2명·3명이어도 배열로 처리.   
+- daily_performances: 일별 그래프 데이터. 
 
 #### 대결 결과 조회
 - 요청
