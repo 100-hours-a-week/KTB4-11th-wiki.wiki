@@ -45,7 +45,7 @@
   "onboarding_required": true
 }
 ```
-  - 검토 필요
+**검토 필요**
 
 ---    
 #### `로그아웃`
@@ -59,7 +59,7 @@
   "message": "success"
 }
 ```
-  - 검토 필요
+**검토 필요**
 
 ---
 #### `내 정보 조회`
@@ -76,7 +76,7 @@ GET
   "profile_image":null,
 }
 ```
-  * email 필요한지 마이페이지 화면에서 보여주긴 하는데 그 외엔 사용되지 않음
+**email 필요한지 마이페이지 화면에서 보여주긴 하는데 그 외엔 사용되지 않음**
 
 ---
 #### `내 정보 수정`
@@ -119,7 +119,7 @@ DELETE
 | 계좌 삭제 | DELETE | /api/v1/users/{user_id}/accounts/{account_id} |
 | 보유 종목 조회 | GET | /api/v1/users/{user_id}/accounts/{account_id}/holdings |
 
-  * 계좌 삭제 규칙 확정 필요, soft, hard 또는 상태 관리
+**계좌 삭제 규칙 확정 필요, soft, hard 또는 상태 관리**
 
 ### 요청body & 응답message
 #### `계좌생성`
@@ -208,7 +208,7 @@ GET
   "account_name": "투자계좌"
 }
 ```
-  - header 인증하면 요청에서 id를 따로 안해도 되는듯 자세한 건 header 공부 필요
+**header 인증하면 요청에서 id를 따로 안해도 되는듯 자세한 건 header 공부 필요**
 
 #### `계좌 삭제`
 - 요청
@@ -364,8 +364,8 @@ GET
   ]
 }
 ```
-* has_more는 더보기 버튼 활성화 되었는지를 의미
-* `GET /api/v1/stocks/ranking/volume?limit=10` 처럼 limit 사용
+**has_more는 더보기 버튼 활성화 되었는지를 의미**   
+**`GET /api/v1/stocks/ranking/volume?limit=10` 처럼 limit 사용**
 
 ---
 # 검색
@@ -529,7 +529,7 @@ GET
   "fetched_at": "2026-09-11T14:30:00+09:00"
 }
 ```
-* URI, 응답 검토 필요
+**URI, 응답 검토 필요**
 
 ---
 #### `호가 조회`
@@ -570,7 +570,7 @@ GET
   "fetched_at": "2026-09-11T14:30:01+09:00"
 }
 ```
-* 응답 검토 필요
+**응답 검토 필요**
 
 ---
 #### `내 주식 조회`
@@ -596,7 +596,7 @@ GET
   "fetched_at": "2026-09-11T14:30:00+09:00"
 }
 ```
-* 응답 검토 필요
+**응답 검토 필요**
 
 ---
 # 매매
@@ -834,8 +834,8 @@ GET
   "as_of": "2026-09-12T10:00:00+09:00"
 }
 ```
-- participants: AI가 2명·3명이어도 배열로 처리.   
-- daily_performances: 일별 그래프 데이터. 
+**participants: AI가 2명·3명이어도 배열로 처리.**   
+**daily_performances: 일별 그래프 데이터. ***   
 
 #### 대결 결과 조회
 - 요청
