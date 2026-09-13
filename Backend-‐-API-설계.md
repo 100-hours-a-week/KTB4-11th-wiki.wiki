@@ -83,9 +83,9 @@ GET
 ```
 {
   "message": "error",
-  "code": "USER_NOT_FOUND",
+  "code": "USER_NOT_FOUND"
 }
-
+```
 
 ---
 #### `내 정보 수정`
