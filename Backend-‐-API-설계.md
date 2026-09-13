@@ -43,7 +43,7 @@ GET
   "profile_image":null,
 }
 ```
-* email 필요한지?
+* email 필요한지 마이페이지 화면에서 보여주긴 하는데 그 외엔 사용되지 않음
 
 #### 내 정보 수정
 - 요청
@@ -333,12 +333,12 @@ GET
 
 | API | HTTP Method | URI |
 |---|---|---|
-| 종목 검색 | GET | /api/v1/stocks/keyword?keyword={keyword} |
+| 종목 검색 | GET | /api/v1/stocks?keyword={keyword} |
 | 키워드 기록 조회 | GET | /api/v1/users/{user_id}/search-history |
 | 키워드 기록 저장 | POST | /api/v1/stocks/search-history |
 | 키워드 기록 삭제 | DELETE | /api/v1/stocks/search-history/{search_id} |
 
-* 종목검색 URI 적절한지 검토 필요
+* 종목검색 URI 이해
 
 ### 요청body & 응답message
 #### 종목 검색
@@ -428,9 +428,8 @@ DELETE
 | 종목 현재가 조회 | GET | /api/v1/stocks/{stock_code}|
 | 차트 데이터 조회 | GET | /api/v1/stocks/{stock_code}/candles |
 | 호가 조회 | GET | /api/v1/stocks/{stock_code}/orderbook|
-| 내 주식 조회 | GET | /api/v1/stocks/{stock_code}/holding/{stock_code} |
+| 내 주식 조회 | GET | /api/v1/accounts/{account_id}/holdings/{stock_code} |
 
-* API 재검토 필요
 
 ### 요청body & 응답message
 .............................................
@@ -722,7 +721,8 @@ GET
   ]
 }
 ```
-* 검토필요
+* 응답 검토 필요
+
 #### AI 리포트 조회
 - 요청
 ```
