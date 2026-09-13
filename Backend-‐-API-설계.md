@@ -5,7 +5,8 @@
 ~~1. api 도출~~   
 ~~2. HTTP Method 지정~~   
 ~~3. URI 할당~~   
-4. Request & Response
+~~4. Request & Response~~
+5. 예외 상황 400, 500 응답 작성
 
 **진행 중인 작업**
 - URI 검토 보류
