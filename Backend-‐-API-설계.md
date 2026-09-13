@@ -430,14 +430,138 @@ DELETE
 | API | HTTP Method | URI |
 |---|---|---|
 | 종목 현재가 조회 | GET | /api/v1/stocks/{stock_code}|
-| 차트 데이터 조회 | GET | /api/v1/stocks/{stock_code}/candles |
+| 차트 데이터 조회 | GET | /api/v1/stocks/{stock_code}/candles?range={range} |
 | 호가 조회 | GET | /api/v1/stocks/{stock_code}/orderbook|
 | 내 주식 조회 | GET | /api/v1/accounts/{account_id}/holdings/{stock_code} |
 
 
 ### 요청body & 응답message
-.............................................
-....................작성필요
+#### `종목 현재가 조회`
+- 요청 
+```
+GET
+```
+- 200
+```
+{
+  "message": "success",
+  "stock_code": "035420",
+  "stock_name": "NAVER",
+  "current_price": 221500,
+  "price_change": -2000,
+  "price_change_percent": -0.89,
+  "open_price": 223000,
+  "high_price": 224000,
+  "low_price": 220500,
+  "volume": 1250000,
+  "fetched_at": "2026-09-11T14:30:00+09:00"
+}
+```
+* 응답 검토 필요
+
+---
+#### `차트 데이터 조회`
+- 요청 
+```
+GET
+```
+- 200
+```
+{
+  "message": "success",
+  "stock_code": "035420",
+  "range": "3m",
+  "interval": "1d",
+  "adjusted": false,
+  "candles": [
+    {
+      "timestamp": "2026-09-10T00:00:00+09:00",
+      "open": 222000,
+      "high": 225000,
+      "low": 221000,
+      "close": 223500,
+      "volume": 1100000
+    },
+    {
+      "timestamp": "2026-09-11T00:00:00+09:00",
+      "open": 223000,
+      "high": 224000,
+      "low": 220500,
+      "close": 221500,
+      "volume": 1250000
+    }
+  ],
+  "fetched_at": "2026-09-11T14:30:00+09:00"
+}
+```
+* URI, 응답 검토 필요
+
+---
+#### `호가 조회`
+- 요청 
+```
+GET
+```
+- 200
+```
+{
+  "message": "success",
+  "stock_code": "035420",
+  "current_price": 221500,
+  "market_state": "regular",
+  "asks": [
+    {
+      "price": 222000,
+      "quantity": 211772
+    },
+    {
+      "price": 222500,
+      "quantity": 133732
+    }
+  ],
+  "bids": [
+    {
+      "price": 221500,
+      "quantity": 62898
+    },
+    {
+      "price": 221000,
+      "quantity": 50518
+    }
+  ],
+  "total_ask_quantity": 1589730,
+  "total_bid_quantity": 586470,
+  "quote_time": "14:30:00",
+  "fetched_at": "2026-09-11T14:30:01+09:00"
+}
+```
+* 응답 검토 필요
+
+---
+#### `내 주식 조회`
+- 요청 
+```
+GET
+```
+- 200
+```
+{
+  "message": "success",
+  "account_id": 1,
+  "stock_code": "035420",
+  "stock_name": "NAVER",
+  "is_held": true,
+  "quantity": 4,
+  "total_cost_basis": 892000,
+  "average_purchase_price": 223000,
+  "current_price": 221500,
+  "total_value": 886000,
+  "unrealized_pnl": -6000,
+  "return_percent": -0.6726,
+  "fetched_at": "2026-09-11T14:30:00+09:00"
+}
+```
+* 응답 검토 필요
 
 ---
 # 매매
