@@ -355,3 +355,21 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 
 ---
 
+## 🔟 Metadata 관리 (Metadata Management)
+
+StockSpoon은 로그인 이후 사용하는 기능이 중심이므로 검색 엔진 노출보다 Browser Tab 표시와 페이지 식별을 목적으로 Next.js Metadata API를 사용한다.
+
+- 페이지별 `title`, `description` 등 기본 Metadata 설정
+- 로그인 이후 사용하는 페이지는 검색 노출보다 사용자가 현재 페이지를 명확하게 인지할 수 있도록 구성
+- Dynamic Route인 `/stocks/[stockCode]`는 조회한 종목 정보를 기준으로 동적 Metadata 구성
+
+#### 페이지 Title 예시
+
+```text
+StockSpoon
+StockSpoon | 발견
+StockSpoon | 관심
+StockSpoon | 삼성전자   // 종목 상세 페이지는 종목명 기준으로 동적 생성
+```
+
+---
