@@ -311,3 +311,28 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 - **`tabWidth: 2`**: 들여쓰기 2칸
 - **`printWidth: 100`**: 한 줄 최대 길이 100자
 - **`trailingComma: 'all'`**: 여러 줄로 작성된 항목의 마지막에도 쉼표 사용
+
+---
+
+## 8️⃣ 지원 브라우저 범위 (Browser Compatibility)
+
+### 8-1. 공식 지원 대상
+
+| 환경 | 브라우저 | 지원 범위 | 비고 |
+| --- | --- | --- | --- |
+| Desktop | Chrome | 최신 2개 메이저 버전 | 주요 개발 및 테스트 기준 브라우저 |
+|  | Edge | 최신 2개 메이저 버전 | Chromium 기반 환경 대응 |
+|  | Safari | 최신 2개 메이저 버전 | macOS WebKit 환경 대응 |
+|  | Firefox | 최신 2개 메이저 버전 | 주요 Desktop 브라우저 호환성 대응 |
+| Mobile | iOS Safari | 최신 2개 메이저 버전 | iOS WebKit 환경 대응 |
+|  | Android Chrome | 최신 2개 메이저 버전 | Android 기본 사용 환경 대응 |
+|  | Samsung Internet | 최신 2개 메이저 버전 | Android 모바일 브라우저 환경 대응 |
+
+### 8-2. 지원 제외 및 대응 정책
+
+- Internet Explorer 전 버전과 최신 Web API 및 WebSocket을 정상적으로 지원하지 않는 구형 브라우저는 공식 지원 대상에서 제외
+- 지원 범위 외 브라우저로 접속한 경우 별도의 안내 페이지를 노출하여 서비스 이용이 불가능함을 안내
+- 안내 페이지에는 다음 문구를 제공
+
+  > 원활한 서비스 이용을 위해 지원 브라우저의 최신 버전을 이용해 주세요.  
+  > 지원 브라우저는 **Chrome, Edge, Safari, Firefox**입니다.
