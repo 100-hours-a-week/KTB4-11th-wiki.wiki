@@ -45,7 +45,7 @@ StockSpoon은 국내 주식 데이터를 기반으로 종목을 탐색하고, �
 
 ---
 
-## 1️⃣ 프로젝트 폴더 구조 (Folder Structure)
+## 1) 프로젝트 폴더 구조 (Folder Structure)
 
 도메인별 코드의 응집도를 높이고 공통 코드와 역할을 구분하기 위해 Feature 기반 구조로 구성한다.
 
@@ -79,7 +79,7 @@ src/
 
 ---
 
-## 2️⃣ 컴포넌트 설계 원칙 (Component Design)
+## 2) 컴포넌트 설계 원칙 (Component Design)
 
 ### 2-1. 역할 및 책임 분리
 
@@ -124,7 +124,7 @@ const handleChange = (type: RankingType) => {
 ```
 ---
 
-## 3️⃣ 상태 관리 전략 (State Management)
+## 3) 상태 관리 전략 (State Management)
 
 Server State와 Client State의 역할을 명확하게 구분하고, 동일한 데이터를 여러 상태에 중복 저장하지 않는 것을 기본 원칙으로 한다.
 
@@ -183,7 +183,7 @@ Server State와 Client State의 역할을 명확하게 구분하고, 동일한 �
 
 ---
 
-## 4️⃣ API 연동 방식 & 실시간 데이터 처리
+## 4) API 연동 방식 & 실시간 데이터 처리
 
 ### 4-1. API Client 설계 (Axios Instance)
 
@@ -247,7 +247,7 @@ Server State와 Client State의 역할을 명확하게 구분하고, 동일한 �
 
 ---
 
-## 5️⃣ 화면 레이아웃 설계 (Layout Design)
+## 5) 화면 레이아웃 설계 (Layout Design)
 
 StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화면 크기에 따라 Content 영역의 너비를 조정한다.
 
@@ -258,7 +258,7 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 
 ---
 
-## 6️⃣ 코드 컨벤션 (Code Convention)
+## 6) 코드 컨벤션 (Code Convention)
 
 ### 6-1. Naming Convention
 
@@ -294,7 +294,7 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 
 ---
 
-## 7️⃣ Lint / Formatting (정적 분석 & 포맷)
+## 7) Lint / Formatting (정적 분석 & 포맷)
 
 ### 7-1. ESLint 설정 (Static Analysis)
 
@@ -314,7 +314,7 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 
 ---
 
-## 8️⃣ 지원 브라우저 범위 (Browser Compatibility)
+## 8) 지원 브라우저 범위 (Browser Compatibility)
 
 ### 8-1. 공식 지원 대상
 
@@ -339,7 +339,7 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 
 ---
 
-## 9️⃣ Polyfill 전략 (Polyfill Strategy)
+## 9) Polyfill 전략 (Polyfill Strategy)
 
 ### 9-1. Next.js 기본 지원 활용
 
@@ -355,7 +355,7 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 
 ---
 
-## 🔟 Metadata 관리 (Metadata Management)
+## 10) Metadata 관리 (Metadata Management)
 
 StockSpoon은 로그인 이후 사용하는 기능이 중심이므로 검색 엔진 노출보다 Browser Tab 표시와 페이지 식별을 목적으로 Next.js Metadata API를 사용한다.
 
@@ -371,5 +371,54 @@ StockSpoon | 발견
 StockSpoon | 관심
 StockSpoon | 삼성전자   // 종목 상세 페이지는 종목명 기준으로 동적 생성
 ```
+---
+
+## 11) 테스트 전략 (Testing Strategy)
+
+### 11-1. 크로스 브라우징 테스트
+
+- **Desktop**: Chrome, Edge, Safari, Firefox의 공식 지원 범위를 기준으로 주요 화면과 기능 검증
+- **Mobile**: iOS Safari, Android Chrome 환경에서 Layout, Touch Interaction, Scroll 동작 확인
+- WebSocket, Chart 등 브라우저 환경에 영향을 받을 수 있는 기능을 우선적으로 확인
+
+### 11-2. 핵심 사용자 흐름 테스트
+
+- 전체 기능을 동일한 수준으로 테스트하기보다 서비스의 핵심 사용자 흐름을 우선 검증
+- 종목 탐색 → 종목 상세 → 모의계좌 주문 흐름 확인
+- 관심 종목 등록 / 해제에 따른 상태 변경 확인
+- AI 대결 생성 → 진행 상태 → 결과 확인 흐름 검증
+- API 실패, Empty State, Loading 등 주요 예외 상황 함께 확인
+
+### 11-3. 배포 전 자동 검사
+
+- **CI Pipeline (GitHub Actions)**
+  - Pull Request 또는 배포 전 `lint`, `type-check`, `build`를 자동 실행
+  - 검사 실패 시 다음 단계가 진행되지 않도록 하여 코드 품질과 Build 안정성 확보
+
+- **ESLint**: 코드 품질 및 Convention 위반 여부 확인
+- **Type Check**: TypeScript 타입 오류 확인
+- **Build**: Production Build 성공 여부 확인
 
 ---
+
+## 용어 정의 (Glossary)
+
+- **Query Key**: TanStack Query에서 Query Cache를 구분하고 관리하기 위해 사용하는 Key
+- **`staleTime`**: 조회한 데이터를 얼마 동안 최신 상태로 판단할지 설정하는 TanStack Query 옵션
+- **Mutation**: 생성·수정·삭제처럼 Server State를 변경하는 비동기 요청
+- **Invalidation**: 특정 Query를 오래된 상태로 표시하고 최신 데이터를 다시 조회하도록 하는 처리
+- **Optimistic Update**: 서버 응답 전에 UI를 먼저 변경하고, 요청 실패 시 이전 상태로 복구하는 방식
+- **Selector**: Zustand Store에서 필요한 상태만 선택하여 구독하기 위해 사용하는 함수
+- **Axios Instance**: Base URL, Header, Timeout 등 공통 설정을 적용하여 생성한 Axios Client
+- **Interceptor**: HTTP 요청 전 또는 응답 후 공통 로직을 처리할 수 있도록 Axios에서 제공하는 기능
+- **Timeout**: API 요청이 일정 시간 이상 완료되지 않을 경우 요청을 종료하기 위한 제한 시간
+- **Error Boundary**: 화면 렌더링 중 발생한 오류를 처리하고 대신 Fallback UI를 표시하는 방식
+- **Skeleton UI**: 데이터 Loading 중 실제 콘텐츠와 비슷한 형태를 미리 보여주는 UI
+- **WebSocket**: Client와 Server의 연결을 유지하며 실시간 데이터를 주고받는 통신 방식
+- **의존성 배열 (Dependency Array)**: `useEffect`, `useMemo`, `useCallback` 등이 어떤 값의 변경에 따라 다시 실행될지 지정하는 배열
+- **`react-hooks/exhaustive-deps`**: Hook에서 사용하는 값의 의존성 배열 누락을 검사하는 ESLint 규칙
+- **`jsx-a11y`**: JSX에서 이미지 대체 텍스트 등 기본적인 웹 접근성 오류를 검사하는 ESLint 규칙
+- **Polyfill**: 브라우저에서 기본 지원하지 않는 기능을 사용할 수 있도록 보완하는 코드
+- **Fallback**: 특정 기능이나 화면을 정상적으로 사용할 수 없을 때 대신 제공하는 대체 동작 또는 UI
+- **Metadata**: Browser Tab의 Title, Description 등 페이지에 대한 정보를 정의하는 데이터
+- **CI (Continuous Integration)**: 코드 변경 시 Lint, Type Check, Test, Build 등의 검사를 자동으로 수행하는 과정
