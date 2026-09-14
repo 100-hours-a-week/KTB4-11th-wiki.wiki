@@ -294,3 +294,20 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 
 ---
 
+## 7️⃣ Lint / Formatting (정적 분석 & 포맷)
+
+### 7-1. ESLint 설정 (Static Analysis)
+
+- **`@typescript-eslint/no-unused-vars`**: 사용하지 않는 변수와 Import가 코드에 남지 않도록 검사
+- **`react-hooks/rules-of-hooks`**: Hook이 React의 호출 규칙을 따르도록 검사
+- **`react-hooks/exhaustive-deps`**: `useEffect`, `useMemo`, `useCallback` 에서 사용하는 값의 의존성 누락 방지
+- **`no-console`**: Production 환경에서는 불필요한 `console.log` 사용 제한
+- **`jsx-a11y`**: 이미지 `alt` 속성 누락, 버튼·링크 사용 등 기본적인 웹 접근성 오류 검사
+
+### 7-2. Prettier 설정 (Formatting)
+
+- **`semi: true`**: 세미콜론 사용
+- **`singleQuote: true`**: 작은따옴표 사용
+- **`tabWidth: 2`**: 들여쓰기 2칸
+- **`printWidth: 100`**: 한 줄 최대 길이 100자
+- **`trailingComma: 'all'`**: 여러 줄로 작성된 항목의 마지막에도 쉼표 사용
