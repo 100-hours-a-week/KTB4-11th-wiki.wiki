@@ -257,3 +257,40 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 - Chart와 같이 너비에 영향을 받는 UI는 Container 크기에 맞춰 함께 조정
 
 ---
+
+## 6️⃣ 코드 컨벤션 (Code Convention)
+
+### 6-1. Naming Convention
+
+| 대상 | 규칙 |
+| --- | --- |
+| 컴포넌트 / 타입 | `PascalCase` |
+| 함수 / 변수 | `camelCase` |
+| Custom Hook | `use` Prefix 사용 |
+| Boolean 값 | `is`, `has`, `can`, `should` Prefix 사용 |
+| Event Handler Props | `on` Prefix 사용 |
+| 컴포넌트 내부 Event Handler | `handle` Prefix 사용 |
+| 상수 | `UPPER_SNAKE_CASE` |
+
+### 6-2. File / Folder Naming
+
+- **React Component 파일**: `PascalCase`를 사용하고, 파일명은 대표 컴포넌트명과 동일하게 작성
+- **Hook / 일반 TypeScript 파일**: `camelCase`
+- **Folder**: 소문자 사용
+
+### 6-3. Import 규칙
+
+1. **React / Next.js**: `react`, `next/*`
+2. **외부 Library**: `zustand`, `axios`
+3. **내부 절대 경로 (Alias)**: `@/shared`, `@/features`, `@/store`
+4. **상대 경로**: `./components`, `../hooks`
+
+### 6-4. TypeScript 타입 규칙
+
+- **타입 정의**: Props, API Request / Response, Store State 등 주요 데이터 구조의 타입 명시
+- **타입 Naming**: Type과 Interface는 `PascalCase`를 사용하며, 컴포넌트 Props는 `Props`, API 타입은 `Request` / `Response` 접미사 사용
+- **`any` 사용**: 사용을 지양하고 필요한 경우 `unknown`과 Type Narrowing 활용
+- **타입 관리**: 공통으로 사용하는 타입은 중복 정의하지 않고 `types`에서 관리
+
+---
+
