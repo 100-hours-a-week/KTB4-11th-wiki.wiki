@@ -79,3 +79,50 @@ src/
 ```
 
 > 현재 전역 Provider는 TanStack Query의 `QueryClientProvider` 정도만 필요하므로 별도의 `providers` 폴더를 두지 않고 `app/providers.tsx`에서 관리한다. 추후 전역 Provider가 여러 개로 늘어날 경우 별도 폴더로 분리한다.
+
+---
+
+## 2️⃣ 컴포넌트 설계 원칙 (Component Design)
+
+### 2-1. 역할 및 책임 분리
+
+- 컴포넌트는 코드 길이보다 어떤 역할을 담당하는지를 기준으로 분리
+- API 요청, WebSocket 연결, 상태 처리, UI 렌더링처럼 서로 다른 책임이 하나의 컴포넌트에 과도하게 모이지 않도록 구성
+- 특정 UI와 함께 사용되는 상태와 로직은 해당 컴포넌트와 가까운 위치에서 관리
+- 여러 컴포넌트에서 함께 사용하거나 UI와 분리해서 관리할 필요가 있는 로직은 Custom Hook으로 분리
+- Page는 Route Parameter와 화면 단위의 데이터 흐름을 연결하고, 세부 UI는 하위 컴포넌트에서 담당
+- 단순히 파일을 작게 만들기 위한 과도한 컴포넌트 분리는 지양
+
+### 2-2. 재사용 기준
+
+- **Shared 영역 (`shared/components`)**
+  - 특정 도메인에 의존하지 않고 여러 영역에서 사용할 수 있는 공통 UI 컴포넌트 관리
+  - 특정 도메인의 API나 `features` 내부 로직에 직접 의존하지 않도록 구성
+
+- **Feature 영역 (`features/<domain>/components`)**
+  - 특정 도메인의 데이터와 기능에 의존하는 컴포넌트 관리
+  - 해당 도메인의 데이터와 로직은 사용할 수 있지만 다른 도메인의 내부 로직을 직접 포함하지 않도록 구성
+
+- 단순히 여러 화면에서 사용된다는 이유만으로 `shared`로 이동하지 않고 도메인 의존 여부를 기준으로 판단
+
+
+### 2-3. Props 규칙
+
+- 하위 컴포넌트에 실제로 필요한 값만 전달
+- 불필요한 API Response 전체 Object 전달 지양
+- Boolean Props는 `is`, `has`, `can`, `should` Prefix 사용
+- Event Handler Props는 `on` Prefix 사용
+- 컴포넌트 내부 Handler는 `handle` Prefix 사용
+- Props는 `interface` 또는 `type`으로 타입 명시
+
+```tsx
+interface RankingTypeTabsProps {
+  value: RankingType;
+  onChange: (type: RankingType) => void;
+}
+
+const handleChange = (type: RankingType) => {
+  onChange(type);
+};
+```
+---
