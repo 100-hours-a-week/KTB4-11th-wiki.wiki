@@ -246,3 +246,14 @@ Server State와 Client State의 역할을 명확하게 구분하고, 동일한 �
   - 재연결 이후 필요한 데이터는 REST API를 기준으로 다시 동기화하여 연결이 끊긴 동안 발생한 데이터 누락 방지
 
 ---
+
+## 5️⃣ 화면 레이아웃 설계 (Layout Design)
+
+StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화면 크기에 따라 Content 영역의 너비를 조정한다.
+
+- Mobile에서는 Viewport 너비를 기준으로 Content 영역을 유동적으로 표시
+- Desktop에서는 Content의 최대 너비를 제한하고 중앙에 배치하여 Mobile Web App 형태의 Layout 유지
+- 고정 Width 사용을 최소화하고 `%`, `max-width`, `flex` 등을 활용하여 다양한 화면 너비에 대응
+- Chart와 같이 너비에 영향을 받는 UI는 Container 크기에 맞춰 함께 조정
+
+---
