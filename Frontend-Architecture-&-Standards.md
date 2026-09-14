@@ -247,7 +247,7 @@ Server State와 Client State의 역할을 명확하게 구분하고, 동일한 �
 
 ---
 
-## 5) 화면 레이아웃 설계 (Layout Design)
+## 5) 반응형 디자인 지원 전략 (Responsive Design Strategy)
 
 StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화면 크기에 따라 Content 영역의 너비를 조정한다.
 
