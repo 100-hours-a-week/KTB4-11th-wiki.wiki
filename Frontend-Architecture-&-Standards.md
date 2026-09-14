@@ -123,3 +123,60 @@ const handleChange = (type: RankingType) => {
 };
 ```
 ---
+
+## 3️⃣ 상태 관리 전략 (State Management)
+
+Server State와 Client State의 역할을 명확하게 구분하고, 동일한 데이터를 여러 상태에 중복 저장하지 않는 것을 기본 원칙으로 한다.
+
+### 3-1. Server State 관리 (TanStack Query v5)
+
+- **Query Key 관리**
+  - 문자열 배열을 각 Hook에서 직접 작성하지 않고 도메인별 `queryKeys` 객체를 정의하여 사용
+  - `selectedAccountId`, `stockCode`, `rankingType`, `period`처럼 조회 결과에 영향을 주는 값을 Query Key에 포함
+  - Query Key 작성 방식의 차이나 오타를 방지하고, Mutation 이후 관련 Query를 일관된 기준으로 갱신할 수 있도록 구성
+
+- **캐시 및 재조회 정책 (`staleTime`)**
+  - 종목 기본 정보처럼 변경 빈도가 낮고 반복 조회되는 데이터는 `staleTime`을 길게 설정하여 불필요한 API 요청 감소
+  - 계좌 잔액, 보유 종목, 주문 내역처럼 값이 자주 변경되는 데이터는 짧은 `staleTime`을 적용하고 Mutation 이후 관련 Query를 갱신
+  - 현재가·호가처럼 실시간성이 필요한 데이터는 반복적인 REST 요청이 아닌 WebSocket을 기준으로 갱신
+  - 데이터의 변경 빈도와 최신성 요구 수준에 따라 `staleTime`을 다르게 설정하여 불필요한 재조회와 오래된 데이터 노출 최소화
+
+- **Mutation 이후 Server State 동기화**
+  - 주문 성공 후 계좌 잔액, 보유 종목, 주문 내역 등 영향을 받는 Query를 `invalidateQueries`하여 서버 데이터와 다시 동기화
+  - 관심 종목 등록 / 해제처럼 즉각적인 반응이 중요한 기능은 Optimistic Update를 적용하여 서버 응답 전에 UI에 먼저 반영
+  - 요청 실패 시 이전 Cache 상태로 Rollback하여 실제 서버 상태와 UI가 달라지는 상황 방지
+
+- **Server State 중복 저장 방지**
+  - 관심 종목, Ranking, 검색 결과, Chart, 보유 종목처럼 Backend가 원본인 데이터는 Zustand에 다시 복사하여 저장하지 않음
+  - TanStack Query Cache를 Server State의 단일 기준으로 사용하여 Query Cache와 Global Store 사이의 데이터 불일치 방지
+
+### 3-2. Global Client State 관리 (Zustand)
+
+- **전역 상태 범위 제한**
+  - 여러 Page 또는 도메인에서 공통으로 필요한 Client State만 Zustand에서 관리
+  - `selectedAccountId`와 여러 화면에서 함께 사용하는 실시간 종목 가격을 전역 상태로 관리
+  - 특정 화면에서만 사용하는 UI 상태까지 Global Store에 저장하여 Store가 불필요하게 커지는 것을 방지
+
+- **Store 역할 분리**
+  - 하나의 Store에 모든 상태를 저장하지 않고 선택 계좌, 실시간 가격처럼 역할이 다른 상태는 Store를 분리하여 관리
+  - 상태 간 불필요한 의존성을 줄이고 각 Store의 책임을 명확하게 유지
+
+- **필요한 상태만 구독**
+  - 컴포넌트에서 Store 전체를 구독하지 않고 Selector를 통해 실제로 필요한 상태만 구독
+  - 실시간 가격은 `stockCode`를 기준으로 필요한 종목의 데이터만 구독하여 WebSocket 데이터 변경으로 인한 불필요한 리렌더링 최소화
+
+- **Server State와의 경계**
+  - API를 통해 조회한 Server State를 Zustand에 그대로 복사하지 않음
+  - Zustand는 `selectedAccountId`처럼 Frontend에서 선택한 값이나 WebSocket으로 전달되는 실시간 공유 상태를 중심으로 관리하여 TanStack Query와 역할 중복 방지
+
+### 3-3. Local / Form State 관리
+
+- **Local State**
+  - Tab, 검색어, 선택된 기간, 펼침 여부처럼 특정 Page 또는 컴포넌트 안에서만 필요한 상태는 `useState`로 관리
+  - 다른 화면에서 공유하지 않는 상태를 Global Store로 올리지 않아 전역 상태의 복잡도 증가 방지
+  - 기존 State나 Query 결과를 통해 계산할 수 있는 값은 별도의 State로 저장하지 않고 계산하여 상태 간 불일치 방지
+
+- **Form State**
+  - 여러 입력값과 Validation이 필요한 Form은 React Hook Form으로 관리
+  - Zod Schema를 통해 입력값 검증 규칙을 한 곳에서 관리하여 Form별 Validation 방식의 차이 방지
+  - 검색어처럼 단순한 단일 입력은 Local State로 관리하여 불필요한 Form 구조를 만들지 않음
