@@ -336,3 +336,22 @@ StockSpoon은 Mobile Web App 형태의 Layout을 기준으로 구성하며, 화�
 
   > 원활한 서비스 이용을 위해 지원 브라우저의 최신 버전을 이용해 주세요.  
   > 지원 브라우저는 **Chrome, Edge, Safari, Firefox**입니다.
+
+---
+
+## 9️⃣ Polyfill 전략 (Polyfill Strategy)
+
+### 9-1. Next.js 기본 지원 활용
+
+- Next.js에서 제공하는 Browser Compatibility 및 기본 Polyfill 처리를 우선 활용
+- `fetch`, `URL`, `Object.assign` 등 Next.js에서 기본 지원하는 Polyfill은 별도로 중복 추가하지 않음
+- 공식 지원 브라우저의 최신 2개 메이저 버전을 기준으로 불필요한 Polyfill 사용을 최소화하여 Client Bundle 증가 방지
+
+### 9-2. 프로젝트 적용 기준
+
+- 현재 StockSpoon에서 사용하는 WebSocket과 주요 CSS 기능은 공식 지원 브라우저에서 기본 지원되므로 별도의 Polyfill을 적용하지 않음
+- 추후 새로운 Web API를 도입할 경우 공식 지원 브라우저의 지원 여부를 확인하고, 지원이 부족한 기능에 한해 Polyfill 적용 여부 결정
+- Polyfill로 안정적인 지원이 어렵거나 서비스 핵심 기능을 사용할 수 없는 구형 브라우저는 공식 지원 대상에서 제외하고 안내 페이지 제공
+
+---
+
