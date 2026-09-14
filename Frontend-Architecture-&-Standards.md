@@ -1,1 +1,49 @@
-# 프론트엔드 개발 표준 및 구조 설계서
+# 프론트엔드 개발 표준 및 구조 설계
+
+## 배경 (Background)
+
+StockSpoon은 국내 주식 데이터를 기반으로 종목을 탐색하고, 모의계좌를 통해 가상 매매를 진행하며, AI Agent의 투자 과정과 대결 결과를 확인할 수 있는 모의투자 서비스이다.
+
+현재가·등락률·호가와 같은 실시간 데이터와 선택된 모의계좌 기준의 관심 종목·보유 종목·주문 데이터를 함께 다루기 때문에, 여러 화면에서 데이터와 상태를 일관되게 관리하는 구조가 중요하다.
+
+- **실시간 데이터 처리 (Realtime Data)**: WebSocket으로 수신하는 현재가·등락률·호가 데이터를 필요한 화면에 안정적으로 반영한다.
+- **명확한 상태 분리 (State Separation)**: TanStack Query의 Server State, Zustand의 Global Client State, Local State의 역할을 구분하여 중복 상태와 데이터 불일치를 줄인다.
+- **도메인 중심 구조 (Domain-Oriented Structure)**: 종목, 모의계좌·자산, 주문·체결, AI 대결 등 도메인별 책임을 분리하여 기능 간 결합도를 낮추고 유지보수하기 쉬운 구조를 지향한다.
+
+따라서 페이지별로 상태 관리, API 호출, 컴포넌트 구성 방식이 달라지지 않도록 Frontend 전체에서 공통으로 적용할 개발 구조와 규칙을 정의한다.
+
+본 문서는 프로젝트 내 코드의 일관성, 가독성, 유지보수성을 높이고 여러 도메인에서 동일한 기준으로 기능을 구현하는 것을 목표로 한다.
+
+---
+
+## 목표가 아닌 것 (Non-goals)
+
+본 문서에서는 Frontend 개발 과정에서 공통으로 적용할 구조와 규칙을 정의하며, 다음 내용은 범위에 포함하지 않는다.
+
+- **개별 페이지 및 컴포넌트의 상세 설계**
+  - 각 컴포넌트의 Props, State, Event, Lifecycle 등 상세 내용은 도메인별 테크 스펙 문서에서 별도 정의
+
+- **Backend 내부 Architecture 및 Database 설계**
+  - Frontend에서 필요한 REST API / WebSocket 연동 방식과 데이터 처리 기준만 정의
+
+- **디자인 시스템 전체 정의**
+  - 공통 UI의 구성 및 관리 기준만 포함하고, Color, Typography, Design Token 등 세부 디자인 시스템 정의는 제외
+
+- **모든 기능에 대한 E2E 테스트 작성**
+  - 전체 화면과 기능을 E2E로 모두 검증하는 것을 목표로 하지 않으며, 종목 탐색·모의투자·AI 대결 등 핵심 사용자 흐름 중심의 테스트 우선 적용
+
+---
+
+## 설계 및 기술 자료 (Architecture and Technical Documentation)
+
+| 구분 | 기술 | 주요 역할 |
+| --- | --- | --- |
+| Framework | Next.js 16 (App Router) | Server / Client Component 분리, Routing, Server Rendering 및 Cache 활용 |
+| Language | TypeScript | Component Props, API Request / Response, State 타입 정의 |
+| State / Data | TanStack Query v5, Zustand, React Hook Form + Zod | Server State, Global Client State, Form 상태 및 Validation 관리 |
+| Realtime | Native WebSocket | 현재가·등락률·호가 등 실시간 데이터 처리 |
+| Chart | TradingView Lightweight Charts 5.2 | 주식 Line / Candle Chart 및 가격 데이터 시각화 |
+| Styling | Tailwind CSS 4 | UI Styling 및 반응형 처리 |
+| Lint / Format | ESLint + Prettier | 정적 분석 및 Formatting 일관성 유지 |
+
+---
