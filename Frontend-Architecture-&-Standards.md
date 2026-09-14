@@ -180,3 +180,69 @@ Server State와 Client State의 역할을 명확하게 구분하고, 동일한 �
   - 여러 입력값과 Validation이 필요한 Form은 React Hook Form으로 관리
   - Zod Schema를 통해 입력값 검증 규칙을 한 곳에서 관리하여 Form별 Validation 방식의 차이 방지
   - 검색어처럼 단순한 단일 입력은 Local State로 관리하여 불필요한 Form 구조를 만들지 않음
+
+---
+
+## 4️⃣ API 연동 방식 & 실시간 데이터 처리
+
+### 4-1. API Client 설계 (Axios Instance)
+
+- **공통 Axios Instance 구성**
+  - `axios.create()`를 사용하여 공통 API Client 구성
+  - `baseURL`은 환경 변수로 관리하여 개발 / 배포 환경에 따라 코드 수정 없이 서버 주소 변경 가능
+  - Base URL, Header 등 반복되는 요청 설정을 한 곳에서 관리하여 API 호출 방식의 일관성 유지
+  - 기본 Timeout은 `10,000ms`로 설정하여 네트워크 지연으로 요청이 장시간 대기하는 상황 방지
+
+- **Interceptor 활용**
+  - Request Interceptor에서 인증 Header와 같이 모든 요청에 공통으로 필요한 값 처리
+  - Response Interceptor에서 공통 Error Response를 처리하여 API별 중복 로직 최소화
+  - Token 재발급과 같은 인증 관련 처리는 인증 방식 확정 후 적용
+
+### 4-2. 에러 처리 정책
+
+1. **치명적 오류 (Critical)**: 서버 장애, 네트워크 연결 실패, 페이지 핵심 데이터 조회 실패
+   - 페이지 정상 구성이 어려운 경우 Global / Route Error Boundary를 적용
+   - Error Fallback UI와 재시도 버튼을 제공하여 사용자가 직접 복구를 시도할 수 있도록 구성
+
+2. **기능적 오류 (Functional)**: 주문 실패, 관심 종목 등록 / 해제 실패, 권한 없음, 요청 조건 미충족
+   - 현재 화면은 유지하고 Toast 또는 기능 영역 내 안내 Message로 실패 원인 전달
+   - 사용자의 추가 확인이나 Action이 필요한 경우 Modal을 통해 안내
+   - Optimistic Update가 적용된 경우 이전 상태로 복구하여 실제 Server State와 UI의 불일치 방지
+
+3. **입력 오류 (Form)**: 주문 수량·가격 오류, 유효하지 않은 입력값
+   - 해당 Field와 가까운 위치에 Helper Text 표시
+   - 사용자가 수정이 필요한 항목과 원인을 바로 확인할 수 있도록 구성
+
+4. **데이터 없음 (Empty State)**: 검색 결과 없음, 관심 종목 없음, 보유 종목 없음, 주문 내역 없음
+   - Error로 처리하지 않고 Empty UI 제공
+   - 현재 상태를 설명하고 필요한 경우 다음 Action을 함께 안내
+
+### 4-3. Loading 처리
+
+- **초기 화면 Loading**
+  - 초기 데이터가 필요한 화면은 `Suspense`, `loading.tsx` 또는 Skeleton UI를 활용하여 Loading 상태 표시
+  - 실제 콘텐츠와 유사한 크기의 Skeleton을 사용하여 데이터 로딩 전후 Layout 변화 최소화
+
+- **추가 데이터 조회**
+  - 기존 데이터가 표시된 상태에서 추가 조회가 발생하는 경우 화면 전체를 Loading UI로 교체하지 않고 기존 데이터 유지
+  - 추가 요청이 진행 중인 영역에만 Loading 상태를 표시하여 사용자의 탐색 흐름 유지
+
+- **사용자 Action**
+  - 주문이나 Form 제출처럼 중복 실행 시 문제가 발생할 수 있는 Action은 요청 중 버튼을 `disabled` 처리
+  - 요청 진행 상태를 표시하여 동일한 요청의 중복 호출 방지
+
+### 4-4. 실시간 데이터 처리
+
+- **REST API와 WebSocket 역할 분리**
+  - 종목 정보, Chart 등 초기 화면 구성에 필요한 데이터는 REST API를 통해 조회
+  - 현재가·등락률·호가처럼 지속적으로 변경되는 데이터는 WebSocket으로 갱신하여 반복적인 Polling 방지
+
+- **실시간 데이터 범위 분리**
+  - 여러 화면에서 공통으로 사용하는 종목별 실시간 가격은 Zustand Store에서 관리
+  - 종목 상세의 호가처럼 특정 Feature에서만 사용하는 실시간 데이터는 해당 Feature 내부에서 관리하여 불필요한 전역 상태 증가 방지
+
+- **연결 복구**
+  - WebSocket 연결이 끊어진 경우 재연결 후 필요한 종목을 다시 구독할 수 있도록 구성
+  - 재연결 이후 필요한 데이터는 REST API를 기준으로 다시 동기화하여 연결이 끊긴 동안 발생한 데이터 누락 방지
+
+---
