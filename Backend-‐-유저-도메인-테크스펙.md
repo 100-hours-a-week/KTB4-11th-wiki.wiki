@@ -24,3 +24,8 @@
     - 회원 고유 식별자(ID)
     - 닉네임
     - 프로필 사진
+
+# 설계 및 기술 자료 (Architecture and Technical Documentation)
+
+# 사용 기술 (Optional)
+
