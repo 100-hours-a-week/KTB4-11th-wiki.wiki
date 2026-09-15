@@ -15,6 +15,10 @@
 
 ### **가설**
 
+### 관련자료
+- BE ERD : https://www.erdcloud.com/d/EykAQZYYSxMsni3ve
+- BE API : https://docs.google.com/spreadsheets/d/1x2RqgSykrsg1HIUVcOl_iW0Jb47wEJDRtrIyESRVHeE/edit?gid=2138787152#gid=2138787152
+- 화면설계서: https://www.figma.com/design/4yC3yRoHHnxtcAYRXWymPr/StockSpoon-1.0.0--%EC%A0%9C%EC%B6%9C%EC%9A%A9-?node-id=7223-21707&p=f&t=oez3KZ3ILISAJ7ka-0
 ---
 
 # 목표가 아닌 것 (Non-goals) (Optional)
