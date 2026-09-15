@@ -31,18 +31,47 @@
 
 # 설계 및 기술 자료 (Architecture and Technical Documentation)
 
-## DB 스키마 (ERD)
-### 주요 테이블
+## API 명세
 
+### KaKao 로그인 API
+- 경로: POST (base url)/api/v1/auth/login
+- 인증: 미인증 사용자 허용
+- 상세
+  - 요청
+
+
+<html>
+<body>
+<!--StartFragment--><google-sheets-html-origin><style type="text/css"><!--td {border: 1px solid #cccccc;}br {mso-data-placement:same-cell;}--></style>
+카카오 로그인 | POST | /api/v1/auth/login |   | {  "provider": "kakao",  "authorization_code": "카카오에서_발급받은_인가_코드",  "state": "로그인_시작_시_발급한_검증값"} | 카카오 OAuth 인증을 통해 사용자를 확인하고 스톡스푼 인증 토큰을 발급한다.
+-- | -- | -- | -- | -- | --
+
+
+
+
+
+
+
+<!--EndFragment-->
+</body>
+</html>
+
+## DB 스키마 (ERD)
+
+
+### 주요 테이블
+(users, OAuth)
 
 ### 테이블 관계
+1:1 
+
 
 ### API 명세
 
 
 
 
-## **기술 스택 (Technology Stack) **
+## 사용 기술 (Technology Stack)
 - **Backend:** Java / Spring Boot
 - **Database:** MySQL (or PostgreSQL)
 - **Cache:** Redis (여러 사용자가 공통 요청 할 데이터 등)
