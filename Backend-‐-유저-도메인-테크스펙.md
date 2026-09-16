@@ -31,8 +31,13 @@
 
 # 설계 및 기술 자료 (Architecture and Technical Documentation)
 
-## API 명세
+## DB 스키마 (ERD)
 
+### 주요 테이블
+users, OAuth
+1:1 관계인데 현 단계에서 카카오 OAuth만 진행하므로 1:N방식으로 표현하지 않음.
+
+## API 명세
 ### KaKao 로그인 API
 - 경로: POST (base url)/api/v1/auth/login
 - 인증: 미인증 사용자 허용
@@ -40,17 +45,7 @@
   - 요청
 
 
-## DB 스키마 (ERD)
 
-
-### 주요 테이블
-(users, OAuth)
-
-### 테이블 관계
-1:1 
-
-
-### API 명세
 
 
 
@@ -58,6 +53,5 @@
 ## 사용 기술 (Technology Stack)
 - **Backend:** Java / Spring Boot
 - **Database:** MySQL (or PostgreSQL)
-- **Cache:** Redis (여러 사용자가 공통 요청 할 데이터 등)
 - **OAuth:** KaKao Oauth
 
