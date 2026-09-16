@@ -10,7 +10,7 @@
   - Access Token 저장 위치: localStorage(or 쿠키)
   - Refresh Token 저장 위치: HttpOnly 쿠키
 
-
+최초 로그인 이후 API들은 모두 Access Token 필요.
 ### 선택 근거
 
 
