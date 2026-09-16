@@ -4,7 +4,7 @@
 - 토큰 종류: Access Token, Refresh Token
 - 토큰 형식: 두 토큰 모두 JWT  
 - 토큰 전달 방식
-  - Access Token: Authorization: Bearer {access_token}
+  - Access Token: 브라우저가 Cookie 헤더로 자동 전송
   - Refresh Token: 브라우저가 Cookie 헤더로 자동 전송
 - 토큰 브라우저 저장 방식
   - Access Token 저장 위치: HttpOnly 쿠키
@@ -17,11 +17,12 @@
 ### 선택 근거
 
 
-
+---
 ## 변경이력
-수정시간 오후 2:28 2026-09-16
-수정내용
-FE에서 SSR 랜더링 방식사용, Access 토큰 Bearer 방식과 호환X
-따라서 HttpOnly 방식으로 변경
+- 수정시간 
+  - 오후 2:28 2026-09-16
+- 수정내용
+  - FE에서 SSR 랜더링 방식사용, Access 토큰 Bearer 방식과 호환X, 따라서 HttpOnly 쿠키 방식으로 변경
+  - HttpOnly 쿠키 방식으로 변경하며 전송 방식도 쿠키 헤더로 변경
 
 쿠키의 인증정보를 백엔드가 읽도록 해야함.
