@@ -1,6 +1,6 @@
 ## 인증 
 
-- 인증 방식: 토큰 발행
+- 인증 방식: 토큰 방식
 - 발행 방식: Access Token, Refresh Token
 - 토큰 형식: JWT 토큰
 - 토큰 헤더 전달 방식: Bearer
