@@ -214,7 +214,7 @@ Redis Streams Consumer Group을 사용한다.
 
 ## 4. 설계 초안
 
-> 아키텍처 이미지 첨부 예정
+<img width="841" height="533" alt="image" src="https://github.com/user-attachments/assets/52f93471-7204-4b53-a2e6-08f06a27b0fe" />
 
 ---
 
