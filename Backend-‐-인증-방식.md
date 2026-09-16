@@ -1,6 +1,6 @@
 ## 인증 
 
-- 인증 방식: JWT 토큰 인증 방식
+- 인증 방식: 토큰 인증
 - 토큰 종류: Access Token, Refresh Token
 - 토큰 형식: 두 토큰 모두 JWT  
 - 토큰 전달 방식
