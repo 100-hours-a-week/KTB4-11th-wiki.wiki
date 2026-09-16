@@ -42,6 +42,12 @@
     - Fargate는 서버 관리가 편하지만, EC2 기반은 인스턴스 타입과 용량을 직접 조절할 수 있어 비용 및 자원 최적화에 유리하다.
     -> StockSpoon은 장 운영 시간이라는 예측 가능한 트래픽 패턴이 있으므로 ECS on EC2를 선택하여 직접 비용 최적화 진행
 
+  - 확장 방식:
+    - ECS Service Auto Scaling → Task 수 조절
+    - Capacity Provider + ASG → EC2 수 조절
+    - 개장 전 사전 Scale-out, 장 마감 후 Scale-in (이용자 수 패턴에 맞춰서 진행)
+    - **부하 테스트 결과에 따라 CPU 기준, 최소/최대 Task 수, EC2 사양을 조정할 예정입니다.**
+
 ### 검토했지만 선택하지 않은 기술
 
 #### 1. Docker + ASG 직접 구성
