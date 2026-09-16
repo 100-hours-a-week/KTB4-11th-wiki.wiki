@@ -40,22 +40,6 @@
   - 요청
 
 
-<html>
-<body>
-<!--StartFragment--><google-sheets-html-origin><style type="text/css"><!--td {border: 1px solid #cccccc;}br {mso-data-placement:same-cell;}--></style>
-카카오 로그인 | POST | /api/v1/auth/login |   | {  "provider": "kakao",  "authorization_code": "카카오에서_발급받은_인가_코드",  "state": "로그인_시작_시_발급한_검증값"} | 카카오 OAuth 인증을 통해 사용자를 확인하고 스톡스푼 인증 토큰을 발급한다.
--- | -- | -- | -- | -- | --
-
-
-
-
-
-
-
-<!--EndFragment-->
-</body>
-</html>
-
 ## DB 스키마 (ERD)
 
 
