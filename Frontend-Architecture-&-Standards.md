@@ -52,18 +52,20 @@ StockSpoon은 국내 주식 데이터를 기반으로 종목을 탐색하고, �
 ```text
 src/
 ├── app/                  # Next.js App Router (Routing, Layout, Page)
+├── assets/               # 이미지, 아이콘 등 정적 에셋 (컴포넌트에서 import해서 사용)
 ├── features/             # 도메인별 핵심 비즈니스 로직
 │   ├── stock/            # 종목 탐색·상세 도메인
-│   │   ├── api/          # 해당 도메인 API 요청 및 TanStack Query / Mutation
+│   │   ├── api/          # 해당 도메인 API 요청 함수 (순수 함수, 파일당 API 1개)
 │   │   ├── components/   # 도메인 내에서 사용하는 컴포넌트
-│   │   ├── hooks/        # 도메인 비즈니스 로직이 포함된 Custom Hook
+│   │   ├── hooks/        # 도메인 비즈니스 로직이 포함된 Custom Hook (TanStack Query / Mutation 포함)
 │   │   ├── types/        # API Request / Response 및 도메인 타입
 │   │   └── utils/        # 도메인 전용 헬퍼 함수
 │   ├── account/          # 모의계좌·자산 도메인
-│   ├── order/            # 주문·체결 도메인
+│   ├── order/             # 주문·체결 도메인
 │   ├── competition/      # AI 대결 도메인
-│   ├── user/             # 사용자 도메인 (프로필, 사용자 정보)
-│   └── auth/             # 인증 도메인 (로그인, 로그아웃, 인증 상태)
+│   ├── user/              # 사용자 도메인 (프로필, 사용자 정보)
+│   └── auth/               # 인증 도메인 (로그인, 로그아웃, 인증 상태)
+├── mocks/                # MSW 관련 설정 (handlers, browser, server)
 ├── shared/               # 여러 도메인에서 사용하는 공통 코드
 │   ├── components/       # 공통 UI 컴포넌트 (Button, Input, Modal, Skeleton, Toast)
 │   ├── hooks/            # 범용 Custom Hook
@@ -73,9 +75,14 @@ src/
 │   └── utils/            # 공통 헬퍼 함수
 ├── store/                # 전역 클라이언트 상태 (선택 계좌, 실시간 종목 가격)
 └── styles/               # 전역 스타일 (Tailwind 설정, 디자인 토큰)
+
+types/                    # (프로젝트 루트) Ambient 타입 선언 — declare module 등 전역 적용되는 .d.ts
+                          # next-env.d.ts와 같은 위치, shared/types(가져다 쓰는 타입)와는 구분
 ```
 
 > 현재 전역 Provider는 TanStack Query의 `QueryClientProvider` 정도만 필요하므로 별도의 `providers` 폴더를 두지 않고 `app/providers.tsx`에서 관리한다. 추후 전역 Provider가 여러 개로 늘어날 경우 별도 폴더로 분리한다.
+
+> api/ 폴더는 파일 하나당 API 요청 하나로 나눈다 (예: `postKakaoLogin.ts`, `getUser.ts`). 여러 API를 한 파일에 몰아넣지 않는다.
 
 ---
 
