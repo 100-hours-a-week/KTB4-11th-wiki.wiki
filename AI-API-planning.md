@@ -1,18 +1,19 @@
-# API 설계
+## BE 서버와 연계 과정
 
-| Method | Path | Title |
-| --- | --- | --- |
-| GET | `/decisions/{id}` | 매매 주문 판단의 근거 가져오기 |
-
-
-### GET `/decisions/{id}`
-
-**Query Parameters**
-| Name | Description |
-| --- | --- |
-| `id` | 매매 판단 결정의 아이디 |
-
-**Response Body**
-| Name | Type | Description |
-| --- | --- | --- |
-| `summary` | 문자열 | 한 줄 요약 |
+```mermaid
+architecture-beta
+	group worker
+	junction worker_junction in worker
+	
+	service be(server)[BE Server]
+	service queue(database)[Work Queue]
+	service ai-1(server)[AI Server 1] in worker
+	service ai-2(server)[AI Server 2] in worker
+	service ai-3(server)[AI Server 3] in worker
+	
+  be:R -- L:queue
+  queue:R -- L:worker_junction
+  worker_junction:T -- L:ai-1
+  worker_junction:R -- L:ai-2
+  worker_junction:B -- L:ai-3
+```
