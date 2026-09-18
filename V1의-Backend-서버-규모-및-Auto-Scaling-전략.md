@@ -31,7 +31,7 @@ V2는 **MAU 10만**을 기준으로 트래픽을 산정하였다.
 
   * `1 vCPU / 2 GiB`는 Spring Boot의 절대적인 권장 스펙이 아니라, **실측 데이터가 없는 설계 단계에서 공개 Spring Boot 벤치마크를 참고한 초기 스펙**
 
-  > Spring Boot 4.1.1 / JDK 25 공개 벤치마크에서 `0.5 vCPU`는 약 108 RPS를 처리했지만 CPU Throttling이 약 97% 발생했다. 반면 `1 vCPU`에서는 약 255 RPS 처리 시 p99 79ms, CPU Throttling 약 33%로 개선되었다. 해당 수치를 StockSpoon의 실제 처리 한계로 사용하지 않고 **Task CPU 스펙 선정 참고자료**로 활용한다. ([[@ankurm](https://ankurm.com/spring-boot-4-kubernetes-probes-graceful-shutdown-cpu-limits-hpa/)](https://ankurm.com/spring-boot-4-kubernetes-probes-graceful-shutdown-cpu-limits-hpa/))
+  > Spring Boot 4.1.1 / JDK 25 공개 벤치마크에서 `0.5 vCPU`는 약 108 RPS를 처리했지만 CPU Throttling이 약 97% 발생했다. 반면 `1 vCPU`에서는 약 255 RPS 처리 시 p99 79ms, CPU Throttling 약 33%로 개선되었다. 해당 수치를 StockSpoon의 실제 처리 한계로 사용하지 않고 **Task CPU 스펙 선정 참고자료**로 활용한다. [[@ankurm](https://ankurm.com/spring-boot-4-kubernetes-probes-graceful-shutdown-cpu-limits-hpa/)]
   >
   > | CPU        | 처리량           | p99      | CPU Throttling |
   > | ---------- | ------------- | -------- | -------------- |
@@ -40,7 +40,7 @@ V2는 **MAU 10만**을 기준으로 트래픽을 산정하였다.
 
 * ECS on EC2의 초기 인스턴스는 **m7a.large (2 vCPU / 8 GiB)**를 사용한다.
 
-  * AWS 공식 사양상 `m7a.large`는 **2 vCPU / 8 GiB**의 범용 인스턴스이며, Application Server 같은 일반적인 서버 워크로드에 적합하다. ([[Amazon Web Services, Inc.](https://aws.amazon.com/ec2/instance-types/m7a/)](https://aws.amazon.com/ec2/instance-types/m7a/))
+  * AWS 공식 사양상 `m7a.large`는 **2 vCPU / 8 GiB**의 범용 인스턴스이며, Application Server 같은 일반적인 서버 워크로드에 적합하다. [[Amazon Web Services, Inc.](https://aws.amazon.com/ec2/instance-types/m7a/)]
   * Task 하나가 `1 vCPU / 2 GiB`이므로 CPU 기준으로 **EC2 한 대당 최대 2개의 Backend Task**를 배치할 수 있다.
 
 | 항목           | 초기 설정                                  |
@@ -62,7 +62,7 @@ StockSpoon은 현재 V2 기준 **MAU 10만**을 목표 부하로 산정하고 �
 
 또한 비용 절감만을 위해 Backend를 Task 1개와 EC2 1대로 운영할 경우, 해당 인스턴스 장애가 Backend 전체 장애로 이어질 수 있다. 이를 방지하기 위해 **평상시에도 최소 2개의 Backend Task와 2대의 EC2를 유지하여 인스턴스 단위의 단일 장애점을 줄인다.**
 
-> **AWS:** Auto Scaling에는 Metric 수집, Alarm 평가, 새로운 Task Provisioning까지 시간이 필요하므로 단기적인 트래픽 증가를 처리할 수 있도록 일정한 Headroom을 유지하는 것이 필요하며, 일반적인 시작점으로 60~80% 수준의 Utilization Target을 권장한다 ([[AWS 문서](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/capacity-availability-best-practice.html?utm_source=chatgpt.com)](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/capacity-availability-best-practice.html?utm_source=chatgpt.com))
+> **AWS:** Auto Scaling에는 Metric 수집, Alarm 평가, 새로운 Task Provisioning까지 시간이 필요하므로 단기적인 트래픽 증가를 처리할 수 있도록 일정한 Headroom을 유지하는 것이 필요하며, 일반적인 시작점으로 60~80% 수준의 Utilization Target을 권장한다 [[AWS 문서](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/capacity-availability-best-practice.html)]
 
 #### 설계 우선순위
 
@@ -89,7 +89,7 @@ StockSpoon은 현재 V2 기준 **MAU 10만**을 목표 부하로 산정하고 �
 
 예상보다 높은 트래픽이 발생하면 Scheduled Scaling에 더해 Target Tracking이 추가 Scale-out을 수행하도록 구성한다.
 
-> **AWS:** Scheduled Scaling은 예측 가능한 Load 변화에 맞춰 특정 시간에 Task 수를 미리 증가 또는 감소시킬 수 있으며, 이를 통해 **충분한 Task를 확보하면서도 필요하지 않은 시간에는 과도한 Provisioning을 줄여 비용과 성능을 함께 최적화**할 수 있다. ([[AWS 문서](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-autoscaling-schedulescaling.html?utm_source=chatgpt.com)](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-autoscaling-schedulescaling.html?utm_source=chatgpt.com))
+> **AWS:** Scheduled Scaling은 예측 가능한 Load 변화에 맞춰 특정 시간에 Task 수를 미리 증가 또는 감소시킬 수 있으며, 이를 통해 **충분한 Task를 확보하면서도 필요하지 않은 시간에는 과도한 Provisioning을 줄여 비용과 성능을 함께 최적화**할 수 있다. [[AWS 문서](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/service-autoscaling-schedulescaling.html)]
 
 ---
 
