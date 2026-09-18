@@ -293,24 +293,28 @@ on:
   push:
     branches:
       - main
-paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
-      - "/*.md"
-      - "docs/"
+    paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
+      - "**/*.md"
+      - "docs/**"
+  pull_request:
+    branches:
+      - main
+    paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
+      - "**/*.md"
+      - "docs/**"
 
-main에 새로운 push가 오면 이전 Workflow는 취소하고 최신 코드만 확인한다
+# main에 새로운 push가 오면 이전 Workflow는 취소하고 최신 코드만 확인한다
 concurrency:
   group: fe-main-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-
-현재 main commit이 GitHub PR을 통해 merge된 결과인지 확인한다
+  # 현재 main commit이 GitHub PR을 통해 merge된 결과인지 확인한다
   check_trigger:
     runs-on: ubuntu-26.04
 
     permissions:
       contents: read
-      # 현재 commit과 연결된 GitHub PR을 조회하기 위해 필요
       pull-requests: read
 
     outputs:
@@ -333,10 +337,9 @@ jobs:
               pr => pr.merged_at && pr.base.ref === 'main'
             );
 
-            // GitHub PR Merge 결과 → CI Skip
-            // main 직접 Push → CI 진행
             core.setOutput('run_ci', mergedToMain ? 'false' : 'true');
-main에 직접 push된 경우에만 CI를 진행한다
+
+  # main에 직접 push된 경우에만 CI를 진행한다
   test-build:
     needs: check_trigger
     if: needs.check_trigger.outputs.run_ci == 'true'
@@ -376,7 +379,7 @@ main에 직접 push된 경우에만 CI를 진행한다
       - name: Install dependencies
         run: npm ci
 
-      # 5. Biome을 이용해 정적으로 발견 가능한 코드 문제를 검사한다
+      # 5. ESLint를 이용해 정적으로 발견 가능한 코드 문제를 검사한다
       - name: Lint
         run: npm run lint
 
@@ -392,35 +395,35 @@ main에 직접 push된 경우에만 CI를 진행한다
       - name: Build
         run: npm run build
 
-      # 9. Docker Image Build를 위해 Buildx 환경을 구성한다
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+      # # 9. Docker Image Build를 위해 Buildx 환경을 구성한다
+      # - name: Set up Docker Buildx
+      #   uses: docker/setup-buildx-action@v4
 
-      # 10. GitHub OIDC를 이용해 AWS 인증을 진행한다
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ap-northeast-2
+      # # 10. GitHub OIDC를 이용해 AWS 인증을 진행한다
+      # - name: Configure AWS credentials
+      #   uses: aws-actions/configure-aws-credentials@v6
+      #   with:
+      #     role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+      #     aws-region: ap-northeast-2
 
-      # 11. ECR에 로그인한다
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
+      # # 11. ECR에 로그인한다
+      # - name: Login to Amazon ECR
+      #   id: login-ecr
+      #   uses: aws-actions/amazon-ecr-login@v2
 
-      # 12. 실제 배포할 Docker Image를 Build하고 ECR에 저장한다
-      - name: Docker Image Build and Push to ECR
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/stocks-frontend:${{ github.sha }}
+      # # 12. 실제 배포할 Docker Image를 Build하고 ECR에 저장한다
+      # - name: Docker Image Build and Push to ECR
+      #   uses: docker/build-push-action@v7
+      #   with:
+      #     context: .
+      #     push: true
+      #     tags: ${{ steps.login-ecr.outputs.registry }}/stocks-frontend:${{ github.sha }}
 
-      # main의 이전 Docker Layer Cache를 GitHub Actions Cache에서 불러온다
-          cache-from: type=gha,scope=stocks-frontend-main
+      # # main의 이전 Docker Layer Cache를 GitHub Actions Cache에서 불러온다
+      #     cache-from: type=gha,scope=stocks-frontend-main
 
-      # 이번 Docker Build Layer를 다음 main Build에서 재사용할 수 있도록 저장한다
-          cache-to: type=gha,mode=max,scope=stocks-frontend-main
+      # # 이번 Docker Build Layer를 다음 main Build에서 재사용할 수 있도록 저장한다
+      #     cache-to: type=gha,mode=max,scope=stocks-frontend-main
 ```
 
 </details>
