@@ -216,14 +216,20 @@ on:
   push:
     branches:
       - dev
-paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
-      - "/*.md"
-      - "docs/"
+    paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
+      - "**/*.md"
+      - "docs/**"
+  pull_request:
+    branches:
+      - dev
+    paths-ignore: # 문서 변경 시에는 CI를 진행하지 않는다
+      - "**/*.md"
+      - "docs/**"
 
 permissions:
   contents: read
 
-dev에 새로운 push가 오면 이전 CI는 취소하고 최신 코드만 검사한다
+# dev에 새로운 push가 오면 이전 CI는 취소하고 최신 코드만 검사한다
 concurrency:
   group: fe-dev-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -258,7 +264,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # 5. Biome을 이용해 정적으로 발견 가능한 코드 문제를 검사한다
+      # 5. ESLint를 이용해 정적으로 발견 가능한 코드 문제를 검사한다
       - name: Lint
         run: npm run lint
 
