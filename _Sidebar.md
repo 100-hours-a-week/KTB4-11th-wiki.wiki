@@ -57,7 +57,9 @@
 
 ### 🤖 [[AI|AI-Wiki]]
 - [[API 설계|AI-API-Planning]]
-- [[서비스 아키텍쳐 모듈화]]
-- [[멀티스탭 AI 파이프라인]]
-- [[AI 데이터 컨텍스트 보강 설계]]
-- [[AI 도구 API 통합 설계]]
+- [[모델 추론 성능 최적화|AI-Model-Planning]]
+- [[서비스 아키텍쳐 모듈화|AI-Service-Architecture]]
+- [[멀티스탭 AI 파이프라인 설계|AI-Multistep-Pipeline]]
+- [[데이터 컨텍스트 보강 설계|AI-Data-Context-Planning]]
+- [[외부 API 활용 설계|AI-External-API]]
+- [[서비스 인프라 확장성과 모니터링 설계|AI-Scailability-and-Monitoring]]
