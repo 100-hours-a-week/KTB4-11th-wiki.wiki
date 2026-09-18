@@ -134,6 +134,7 @@ LLM Harness | 사용자 요청 / 주간 분석 | Tool 호출 및 Portfolio·Risk
 </code></pre>
 <p>고정된 순서로 세 Tool을 모두 호출하는 것이 아니라 Main LLM이 현재 판단에 필요한 Tool을 선택한다.</p>
 <!-- notionvc: 8be2e711-f2f4-4349-8bc5-804cfb3e80bb -->
+
 ## 4. 상용 LLM API 사용
 
 MVP에서는 자체 LLM을 직접 학습·서빙하지 않고 **상용 LLM API를 사용한다.**
