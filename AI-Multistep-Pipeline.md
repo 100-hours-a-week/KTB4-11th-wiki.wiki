@@ -12,7 +12,7 @@
 1. 데이터 수집·가공 파이프라인
    Market Data / News / Event
           ↓
-   계산·클러스터링·Graph 저장
+   계산·클러스터링·뉴스 저장
 
 2. LLM 의사결정 파이프라인
    사용자 요청 / 주간 분석 Trigger
@@ -84,14 +84,12 @@ Event Cluster
 
 이후 Event Cluster에서 대표 뉴스 및 주요 정보를 추출하고 LLM이 기업, 이벤트, 제품, 산업 등의 Entity와 Relationship을 구조화한다.
 
-Knowledge Graph Tool이 Neo4j GraphRAG를 이용해 기업과 이벤트 사이의 관계를 검색한다.
+Knowledge Graph Tool이 기업과 이벤트 사이의 관계를 검색한다.
 
 ```text
 LLM
  ↓
 Knowledge Graph Tool
- ↓
-Neo4j GraphRAG
  ↓
 관련 Event / Company / Product
  ↓
@@ -151,7 +149,7 @@ flowchart TD
     E1 --> E2[News 검색 / 조회]
     E2 --> B
 
-    F --> F1[(Neo4j)]
+    F --> F1[Clustering]
     F1 --> F2[GraphRAG Retrieval]
     F2 --> B
 
@@ -181,7 +179,7 @@ flowchart LR
     E --> F[Entity Resolution]
     E --> G[Relationship Extraction]
 
-    F --> H[(Neo4j)]
+    F --> H[(PostgresSQL)]
     G --> H
 
     H --> I[GraphRAG Index / Graph Context]
@@ -215,14 +213,13 @@ flowchart LR
 | 1 | `market_data_ingest` | OHLCV 및 시장 시계열 데이터 수집 | 증권 API, TSDB | Retry 후 이전 데이터 유지 |
 | 2 | `news_ingest` | 한국경제 RSS에서 기사 수집 | RSS | Retry, 실패 기사 기록 |
 | 3 | `event_clustering` | 비슷한 뉴스 기사를 동일 Event 후보로 그룹화 | Embedding, AWS 기반 Clustering 구조 | 개별 Article 상태 유지 |
-| 4 | `knowledge_graph_build` | Event에서 Entity·Relationship 추출 후 Graph 저장 | LLM, Neo4j | 추출 실패 Event 재처리 |
-| 5 | `market_search` | 기술지표·Pattern·Trend 정보 조회 | QuantHarness 기반 Tool | 오류 결과 제외 |
-| 6 | `news_search` | 기업·종목·기간에 해당하는 최근 뉴스 조회 | RSS 저장소 | 결과 없음 반환 |
-| 7 | `graph_search` | 기업·Event·Product 등의 관계 검색 | Neo4j GraphRAG | 검색 결과 없음 반환 |
-| 8 | `decision` | Tool 결과를 종합하여 투자 판단 생성 | LLM | 재호출 / 결과 검증 |
-| 9 | `portfolio` | 종목 선정 결과를 바탕으로 포트폴리오 생성·수정 | LLM | 기존 포트폴리오 유지 |
-| 10 | `risk` | 종목별·포트폴리오 수준의 위험 판단 | LLM + 정량 데이터 | 제약 위반 시 재계산 |
-| 11 | `report` | 분석 근거와 판단 결과를 자연어 보고서로 생성 | LLM | Structured Result로 대체 |
+| 4 | `market_search` | 기술지표·Pattern·Trend 정보 조회 | QuantHarness 기반 Tool | 오류 결과 제외 |
+| 5 | `news_search` | 기업·종목·기간에 해당하는 최근 뉴스 조회 | RSS 저장소 | 결과 없음 반환 |
+| 6 | `graph_search` | 기업·Event·Product 등의 관계 검색 | PostgresSQL | 검색 결과 없음 반환 |
+| 7 | `decision` | Tool 결과를 종합하여 투자 판단 생성 | LLM | 재호출 / 결과 검증 |
+| 8 | `portfolio` | 종목 선정 결과를 바탕으로 포트폴리오 생성·수정 | LLM | 기존 포트폴리오 유지 |
+| 9 | `risk` | 종목별·포트폴리오 수준의 위험 판단 | LLM + 정량 데이터 | 제약 위반 시 재계산 |
+| 10 | `report` | 분석 근거와 판단 결과를 자연어 보고서로 생성 | LLM | Structured Result로 대체 |
 
 ---
 
@@ -235,8 +232,7 @@ flowchart LR
 | Market Analysis | QuantHarness 구조 | 기술지표, Pattern, Trend 분석 |
 | News | RSS | 한국경제 뉴스 수집 |
 | News Clustering | Embedding + AWS News Clustering 구조 | 동일 Event 기사 그룹화 |
-| Graph DB | Neo4j | Company·Event·Product·Industry 관계 저장 |
-| Graph Retrieval | GraphRAG | 관계 기반 Context 검색 |
+| News DB | PostgresSQL | Company·Event·Product·Industry 관계 저장 |
 | Market DB | Time-Series DB | OHLCV 및 분봉·일봉 데이터 저장 |
 
 ### 3-1. LLM Harness
@@ -287,38 +283,6 @@ LLM 내부 지식만 이용할 경우 최신 뉴스가 반영되지 않을 수 �
 같은 Event가 여러 언론 기사에서 반복적으로 보도될 수 있다.
 
 그래서 Embedding 기반 Event Clustering을 먼저 수행하면 다음과 같이 동일 사건을 묶고, 대표 Article을 LLM에 전달하여 Event 구조화를 수행함으로써 중복 LLM 호출과 Token 소비를 줄일 수 있다.
-
-### 3-5. Neo4j
-
-일반적인 관계형 DB에서는 다음과 같은 다단계 관계 조회가 복잡해질 수 있다.
-
-```text
-Company
- ↓
-Event
- ↓
-Counterparty
- ↓
-Product
- ↓
-Industry
-```
-
-Neo4j에서는 Entity와 Relationship을 직접 Graph로 표현할 수 있기 때문에 기업·이벤트·테마·협력 간 연결 관계를 탐색하기 적합하다.
-
-### 3-6. GraphRAG
-
-일반적인 Vector Search는 의미적으로 비슷한 문서를 찾는 데 유리하지만 기업과 사건의 다단계 관계를 명시적으로 탐색하기 어렵다.
-
-GraphRAG에서는 다음과 같은 구조적 관계를 Context로 제공할 수 있다.
-
-```text
-Company
-→ Event
-→ Related Company
-→ Product
-→ Related Event
-```
 
 따라서 LLM은 단일 기사만 해석하는 것이 아니라 해당 Event와 연결된 과거 사건 및 관련 기업까지 확인할 수 있다.
 
