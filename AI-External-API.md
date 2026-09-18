@@ -21,4 +21,4 @@ LLM | Tool Calling 및 Structured Output 지원 상용 LLM API
 <p>공개 가중치 모델로 전환한 이후에는 Token 단가 대신 GPU Serving 비용이 주요 비용이 된다.</p>
 <p>따라서 MVP에서 수집한 지표를 이용해 API와 자체 Serving 비용을 비교한다.</p>
 <p>이후 공개 가중치 모델 Serving에서 비용을 측정한다.</p>
-<!-- notionvc: 06f7b3ea-5b84-4055-9a99-ec2fcf07078f -->
+<!-- notionvc: 773b8a85-74a0-409a-a230-24bda76eb8d1 -->
