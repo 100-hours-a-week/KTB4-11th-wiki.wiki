@@ -160,9 +160,10 @@ Risk 관리
     F --&gt; H
     G --&gt; H
 </code></pre>
+
 <h3>단계별 역할</h3>
 
-# | 단계 | 역할 | 사용 기술 / 도구 | 실패 시 |
+| 단계 | 역할 | 사용 기술 / 도구 | 실패 시 |
 | -- | -- | -- | -- | -- |
 | 1 | market_data_ingest | OHLCV 및 시장 시계열 데이터 수집 | 증권 API, TSDB | Retry 후 이전 데이터 유지
 | 2 | news_ingest | 한국경제 RSS에서 기사 수집 | RSS | Retry, 실패 기사 기록
