@@ -162,16 +162,16 @@ Risk 관리
 </code></pre>
 <h3>단계별 역할</h3>
 
-# | 단계 | 역할 | 사용 기술 / 도구 | 실패 시
-| -- | -- | -- | -- | --
-1 | market_data_ingest | OHLCV 및 시장 시계열 데이터 수집 | 증권 API, TSDB | Retry 후 이전 데이터 유지
-2 | news_ingest | 한국경제 RSS에서 기사 수집 | RSS | Retry, 실패 기사 기록
-3 | event_clustering | 비슷한 뉴스 기사를 동일 Event 후보로 그룹화 | Embedding, AWS 기반 Clustering 구조 | 개별 Article 상태 유지
-4 | knowledge_graph_build | Event에서 Entity·Relationship 추출 후 Graph 저장 | LLM | 추출 실패 Event 재처리
-5 | market_search | 기술지표·Pattern·Trend 정보 조회 | QuantHarness 기반 Tool | 오류 결과 제외
-6 | news_search | 기업·종목·기간에 해당하는 최근 뉴스 조회 | RSS 저장소 | 결과 없음 반환
-7 | graph_search | 기업·Event·Product 등의 관계 검색 | Neo4j GraphRAG | 검색 결과 없음 반환
-8 | decision | Tool 결과를 종합하여 투자 판단 생성 | LLM | 재호출 / 결과 검증
-9 | portfolio | 종목 선정 결과를 바탕으로 포트폴리오 생성·수정 | LLM | 기존 포트폴리오 유지
-10 | risk | 종목별·포트폴리오 수준의 위험 판단 | LLM + 정량 데이터 | 제약 위반 시 재계산
-11 | report | 분석 근거와 판단 결과를 자연어 보고서로 생성 | LLM | Structured Result로 대체
+# | 단계 | 역할 | 사용 기술 / 도구 | 실패 시 |
+| -- | -- | -- | -- | -- |
+| 1 | market_data_ingest | OHLCV 및 시장 시계열 데이터 수집 | 증권 API, TSDB | Retry 후 이전 데이터 유지
+| 2 | news_ingest | 한국경제 RSS에서 기사 수집 | RSS | Retry, 실패 기사 기록
+| 3 | event_clustering | 비슷한 뉴스 기사를 동일 Event 후보로 그룹화 | Embedding, AWS 기반 Clustering 구조 | 개별 Article 상태 유지
+| 4 | knowledge_graph_build | Event에서 Entity·Relationship 추출 후 Graph 저장 | LLM | 추출 실패 Event 재처리
+| 5 | market_search | 기술지표·Pattern·Trend 정보 조회 | QuantHarness 기반 Tool | 오류 결과 제외
+| 6 | news_search | 기업·종목·기간에 해당하는 최근 뉴스 조회 | RSS 저장소 | 결과 없음 반환
+| 7 | graph_search | 기업·Event·Product 등의 관계 검색 | Neo4j GraphRAG | 검색 결과 없음 반환
+| 8 | decision | Tool 결과를 종합하여 투자 판단 생성 | LLM | 재호출 / 결과 검증
+| 9 | portfolio | 종목 선정 결과를 바탕으로 포트폴리오 생성·수정 | LLM | 기존 포트폴리오 유지
+| 10 | risk | 종목별·포트폴리오 수준의 위험 판단 | LLM + 정량 데이터 | 제약 위반 시 재계산
+| 11 | report | 분석 근거와 판단 결과를 자연어 보고서로 생성 | LLM | Structured Result로 대체
