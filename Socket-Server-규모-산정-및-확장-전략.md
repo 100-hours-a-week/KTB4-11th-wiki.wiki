@@ -186,15 +186,13 @@ WSO2 공식 WebSocket 성능 테스트에서는 `c5.large(2 vCPU / 4 GiB)` 환�
 
 최소 EC2 2대를 유지하고 Task를 서로 다른 인스턴스에 분산하여 **인스턴스 단위 장애가 전체 WebSocket 연결에 영향을 주는 위험을 완화**한다.
 
-| 항목                | 초기값                |
-| ----------------- | ------------------ |
-| EC2               | **c7a.large**      |
-| EC2 자원            | **2 vCPU / 4 GiB** |
-| Task / EC2        | **1개**             |
-| ECS Min / Desired | **2 / 2**          |
-| ECS Max           | **Load Test 후 결정** |
-| ASG Min / Desired | **2 / 2**          |
-| ASG Max           | **Load Test 후 결정** |
+| 항목 | 초기값 |
+| --- | --- |
+| EC2 | **c7a.large** |
+| EC2 자원 | **2 vCPU / 4 GiB** |
+| Task / EC2 | **1개** |
+| ECS Min / Desired / Max | **2 / 2 / 4** |
+| ASG Min / Desired / Max | **2 / 2 / 4** |
 
 > **Scale-Out:** 개장 전 선확장 → Connection 증가 시 Task 증가 → 필요 시 EC2 증가
 >
@@ -218,10 +216,11 @@ AWS의 Auto Scaling 기능을 사용해 **WebSocket 연결 증가 시 Task와 EC
 
 **[StockSpoon에서 튜닝할 부분]**
 
-* **Primary Metric (Auto Scaling이 가장 먼저 보는 핵심 지표): `Active WebSocket Connections / Task (Task당 Active WebSocket Connections)`**
-
-  * WebSocket은 연결을 장시간 유지하므로 Task가 담당하는 실제 연결 수를 Scaling 기준으로 사용
-  * Target 값은 Load Test에서 확인한 Task당 안정 Connection 수로 결정
+- **Primary Metric: `Active WebSocket Connections / Task`**
+  - WebSocket은 연결을 장시간 유지하므로 Task가 담당하는 실제 연결 수를 Scaling 기준으로 사용
+  - 초기 Target은 **400 Connections / Task**로 설정
+  - WSO2의 `2 vCPU / 4 GiB` WebSocket 벤치마크에서 `400 Connections × 5 events/s × 500B`를 오류 없이 처리한 결과를 초기 기준으로 사용
+  - 실제 Load Test 및 운영 지표를 기반으로 이후 보정
 * **`targetCapacity = 100%`로 시작**
 
   * 개장 Peak는 Scheduled Scaling으로 미리 대응할 수 있으므로 초기에는 AWS 기본값을 사용해 EC2 Capacity를 최대한 활용
