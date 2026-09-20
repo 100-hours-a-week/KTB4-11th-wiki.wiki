@@ -175,6 +175,12 @@ p99       ≈   634 rows/s
 
 ## 5. Market Data Task 초기 스펙
 
+Market Data Server는 다른 서버와 독립적으로 EC2 Capacity를 관리하기 위해
+**전용 ASG + Capacity Provider**를 사용한다.
+
+초기에는 Active 1 + Standby 1 운영을 기준으로 EC2 2대를 유지하며,
+Service Auto Scaling은 적용하지 않는다.
+
 * **Task:** `2 vCPU / 4 GiB`
 * **평균 입력량:** 약 `353 EPS`
 * **p99:** 약 `634 EPS`
@@ -220,16 +226,12 @@ WSO2 테스트는 WebSocket 메시지를 Backend로 전달하고 응답하는 Ga
 
 ---
 
+````md
 ## 6. 가용성 구성
 
 Market Data Server는 서버 장애로 인한 시세 수신 중단을 줄이기 위해 **2개의 Task를 유지**한다.
 
-```text
-Task A: Active
-Task B: Standby
-```
-
-초기 구성:
+초기에는 **Active 1 + Standby 1**로 운영한다.
 
 ```text
 ECS Service
@@ -242,28 +244,14 @@ EC2 B
 └─ Market Data Task B (Standby)
 ```
 
-ECS Service의 `desiredCount=2`는 지정한 수의 Task가 계속 실행되도록 유지한다.
+ECS Service는 `REPLICA` 방식으로 `desiredCount=2`를 유지하며, 두 Task가 동일 EC2 장애에 함께 영향을 받지 않도록 다음 배치 정책을 적용한다.
 
-또한 EC2 기반 ECS에서는 `distinctInstance` Placement Constraint를 적용하여 동일 Task Group의 Task를 **서로 다른 EC2 Container Instance에 배치**할 수 있다.
+- `spread(instanceId)`: Task를 서로 다른 EC2에 최대한 분산
+- `distinctInstance`: 두 Task를 반드시 서로 다른 EC2에 배치
 
-이를 통해 하나의 EC2에 장애가 발생하더라도 두 Market Data Task가 동시에 종료되는 것을 방지한다.
+ASG만으로도 EC2 장애 발생 시 인스턴스 복구는 가능하지만, **Task 장애 시 재실행, `desiredCount` 유지, 배포 및 Task 교체까지 자동화하기 위해 ECS Service를 사용한다.**
 
-```text
-Task A
-  ↓
-Active
-  ↓
-키움 WebSocket 구독
-  ↓
-시세 처리
-
-
-Task B
-  ↓
-Standby
-```
-
-Active Task 장애 발생 시:
+Active Task 장애 발생 시에는 애플리케이션의 Leader Election 또는 Lock 로직을 통해 Standby Task가 Active 역할을 넘겨받는다.
 
 ```text
 Task A 장애
@@ -277,29 +265,15 @@ Task B가 Active 획득
 시세 수신 재개
 ```
 
-두 Task를 동시에 Active로 운영하면 동일 시세가 Redis와 QuestDB에 **중복 처리될 수 있으므로 초기에는 Active-Standby 구조**를 사용한다.
-
-다만 ECS 자체에는 특정 Task를 Active 또는 Standby로 지정하는 기능이 없다.
-
-따라서 애플리케이션에서 **Leader Election을 구현하여 한 Task만 키움 WebSocket을 구독**하도록 한다.
-
-> ECS는 **Task 개수 유지 및 장애 Task 재실행**을 담당하고, Active / Standby 결정과 장애 전환은 애플리케이션의 Leader Election이 담당한다.
+> ASG는 **EC2 단위 장애 복구**, ECS는 **Task 단위 장애 복구와 실행 상태 관리**를 담당한다.
+>
+> ECS는 Active / Standby 역할을 결정하지 않으며, 해당 역할은 애플리케이션의 Leader Election 또는 Lock 로직에서 결정한다.
 
 ---
 
 ## 7. 확장 전략
 
-초기에는 KOSPI200 **200종목을 하나의 Active Task가 모두 처리**하고, 장애 대응을 위한 Standby Task를 하나 둔다.
-
-```text
-200종목
-
-Active Task 1
-+
-Standby Task 1
-```
-
-즉 초기 Market Data Service는:
+초기에는 KOSPI200 **200종목을 하나의 Active Task가 모두 구독**하고, 장애 대응을 위한 Standby Task를 하나 유지한다.
 
 ```text
 desiredCount = 2
@@ -308,82 +282,35 @@ Active  = 1
 Standby = 1
 ```
 
-로 고정한다.
+Market Data Server는 단순히 Task 수를 늘려도 Standby Task만 증가할 뿐 실제 시세 처리량은 증가하지 않으므로 **Service Auto Scaling은 적용하지 않는다.**
 
-### ECS Service Auto Scaling을 바로 적용하지 않는 이유
-
-ECS Service Auto Scaling은 CloudWatch Metric 등을 기준으로 Service의 **desired Task Count를 증가 또는 감소**시키는 방식이다.
-
-하지만 현재 구조에서는 Leader Lock을 획득한 **Active Task 하나만 실제 키움 WebSocket을 수신**한다.
-
-따라서:
-
-```text
-Task 2개
-→ Active 1 + Standby 1
-
-Task 3개
-→ Active 1 + Standby 2
-
-Task 4개
-→ Active 1 + Standby 3
-```
-
-처럼 Task 수만 증가시키더라도 **실제 시세 처리량은 증가하지 않는다.**
-
-따라서 초기에는 ECS Service Auto Scaling을 적용하기보다 `desiredCount=2`를 유지하고, Active Task의 다음 지표를 모니터링한다.
-
-* CPU
-* Memory
-* Network
-* Event 처리 지연
-* Redis 처리 지연
-* QuestDB 적재 지연
-
-단일 Active Task의 처리 한계에 가까워질 경우 우선 **Task Scale-up**을 검토한다.
-
-### Sharding을 통한 Scale-out
-
-향후 종목 수 또는 EPS가 증가하여 단일 Task의 처리 한계를 넘을 경우에는 단순 Task 증가가 아니라 **구독 종목을 여러 Active Task에 분배하는 Sharding 구조**로 확장한다.
+처리량 증가가 필요한 경우 단순 Task 증가가 아니라 **구독 종목을 기준으로 Sharding하여 수평 확장**한다.
 
 ```text
 초기
 
-KOSPI200 200종목
-        ↓
-Active A
-+
-Standby A
+200종목
+→ Active A + Standby A
 ```
 
-확장 후:
+확장 시에는 담당 종목을 Shard별로 분리한다.
 
 ```text
 Shard A
-1~100 종목
+1~100종목
 → Active A + Standby A
 
 Shard B
-101~200 종목
+101~200종목
 → Active B + Standby B
 ```
 
 각 Shard는 자신에게 할당된 종목만 키움 WebSocket에서 구독한다.
 
-따라서 Market Data Server의 Scale-out은:
+따라서 Market Data Server의 처리량 확장은 **단순 Task Auto Scaling이 아니라 종목 Sharding 방식으로 수행**한다.
 
-```text
-Task 수 증가
-```
-
-가 아니라
-
-```text
-구독 종목 Sharding
-+
-Shard별 Active / Standby 구성
-```
-
-방식으로 수행한다.
-
-즉, **초기에는 Active 1 + Standby 1로 단순하게 운영하고, 단일 Active Task의 실제 처리 한계가 확인된 이후 Sharding 구조로 확장**한다.
+- Service Auto Scaling: 적용하지 않음
+- 초기 운영: Active 1 + Standby 1
+- 처리량 확장: 종목 Sharding
+- Shard별 구성: Active 1 + Standby 1
+````
