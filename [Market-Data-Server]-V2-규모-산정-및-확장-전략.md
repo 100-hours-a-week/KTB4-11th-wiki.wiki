@@ -60,7 +60,7 @@ KOSPI200 200종목의 현재가·호가 데이터를 **키움 WebSocket으로 �
 * 평균·p99: 대표 실측 구간 기준
 * Peak: 전체 유효 측정 구간에서 확인된 최대값
 
-> 측정 환경, 측정 구간, 현재가·호가별 EPS 및 시간대별 분석은 **[Market Data EPS 실측 문서](링크)** 참고
+> 측정 환경, 측정 구간, 현재가·호가별 EPS 및 시간대별 분석은 **[Market Data EPS 실측 문서](https://github.com/100-hours-a-week/KTB4-11th-wiki/wiki/%5BMarket-Data%5D-EPS-%EC%8B%A4%EC%B8%A1-%EB%B0%8F-%EC%8B%9C%EA%B0%84%EB%8C%80%EB%B3%84-%EB%B6%80%ED%95%98-%EC%82%B0%EC%A0%95)** 참고
 
 따라서 이후 처리량 및 서버 스펙 산정에서는 기존 추정치가 아닌 **실제 200종목 수신 결과를 기준값으로 사용**한다.
 
