@@ -1,4 +1,13 @@
-## 서비스 개요
+## 목차
+- [1. 서비스 개요 및 트래픽 산정](#1-서비스-개요-및-트래픽-산정)
+- [2. 서비스 성장성을 고려한 설계 방향](#2-서비스-성장성을-고려한-설계-방향)
+- [3. 예약 일정 기반 자동 확장 (Scheduled Scaling)](#3-예약-일정-기반-자동-확장-scheduled-scaling)
+- [4. 대상 추적 기반 동적 확장 (Target Tracking)](#4-대상-추적-기반-동적-확장-target-tracking)
+- [5. 용량 제공자 자원 최적화 (Capacity Provider)](#5-용량-제공자-자원-최적화-capacity-provider)
+
+---
+
+## 1. 서비스 개요 및 트래픽 산정
 
 ### 트래픽 산정
 
@@ -42,7 +51,7 @@ V2는 **MAU 10만**을 기준으로 트래픽을 산정하였다.
 
 ---
 
-## 서비스 성장성을 고려한 설계 방향
+## 2. 서비스 성장성을 고려한 설계 방향
 
 StockSpoon은 현재 V2 기준 **MAU 10만**을 목표 부하로 산정하고 있다. 다만 벤치마킹한 서비스가 약 5년에 걸쳐 MAU 10만에 도달한 뒤, 약 1년 만에 **150만 MAU까지 빠르게 성장한 사례**가 있어 현재 트래픽만을 기준으로 서버 용량을 고정하지 않는다.
 
@@ -58,11 +67,11 @@ StockSpoon은 현재 V2 기준 **MAU 10만**을 목표 부하로 산정하고 �
 2. 단일 인스턴스 장애 및 Peak/Burst 상황에서 서비스 중단과 서버 포화 방지
 3. 필요한 시점에만 Capacity를 확장하여 비용 효율 확보
 
-> 현재 단계에서는 **EC2 인스턴스 단위의 장애 대응**을 우선 고려하며, AZ 전체 장애를 고려한 Multi-AZ 구성은 별도 확장 항목으로 둔다.
+> 현재는 ALB는 AWS 요구사항에 따라 2개 AZ의 Public Subnet에 구성하고, ECS/EC2 Application Workload는 Single-AZ 중심으로 운영한다. EC2/Task 장애 대응을 우선하며, 향후 SLA 요구가 높아지면 Application Workload와 Database까지 Multi-AZ로 확장한다.
 
 ---
 
-## Scheduled Scaling
+## 3. 예약 일정 기반 자동 확장 (Scheduled Scaling)
 
 평상시에는 장애 대응을 위해 **Backend Task 2개를 기본으로 유지**한다.
 
@@ -81,20 +90,20 @@ StockSpoon은 현재 V2 기준 **MAU 10만**을 목표 부하로 산정하고 �
 
 ---
 
-## Target Tracking
+## 4. 대상 추적 기반 동적 확장 (Target Tracking)
 
 **초기 Target Tracking 기준 = `CPU 사용률 60%`**
 
 - CPU가 거의 포화된 뒤 Scale-out을 시작하면 새로운 Task가 준비되는 동안 응답 지연이나 오류가 증가할 수 있다. StockSpoon은 사용자가 빠르게 증가할 가능성이 있는 서비스이므로 CPU를 최대한 활용하는 것보다 **일정한 여유 Capacity를 확보하여 트래픽 증가를 안정적으로 처리하는 방향**을 우선한다.
 - AWS가 제시하는 60~80% 수준의 활용률 범위 중 안정성을 우선해 낮은 값을 선택했으며, 이를 통해 약 40%의 CPU Headroom을 확보해 순간적인 트래픽 증가와 Scale-out 지연에 대응한다.
 
-> **AWS:** Auto Scaling은 즉시 이루어지지 않으므로 Short-term Burst를 처리하기 위한 Headroom이 필요하며, **60~80% 수준의 Scaling Target**을 좋은 시작점으로 제시한다. ([AWS 문서](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/capacity-availability-best-practice.html?utm_source=chatgpt.com))
+> **AWS:** Auto Scaling은 즉시 이루어지지 않으므로 Short-term Burst를 처리하기 위한 Headroom이 필요하며, **60~80% 수준의 Scaling Target**을 좋은 시작점으로 제시한다. ([AWS 문서](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/capacity-availability-best-practice.html))
 
 - Memory는 요청량과 반드시 비례한다고 보기 어렵기 때문에 초기 Auto Scaling 기준에서는 제외하고, Monitoring 지표로 활용한다.
 
 ---
 
-## Capacity Provider
+## 5. 용량 제공자 자원 최적화 (Capacity Provider)
 
 **초기 설정 targetCapacity = 90%**
 
@@ -106,8 +115,8 @@ StockSpoon은 성장 중인 서비스이므로 비용만 최소화하기보다 *
 
 > **AWS:**
 >
-> - `targetCapacity=90`이면 약 10%의 Spare Capacity를 유지하며, 기본값 `100`은 Auto Scaling Group의 EC2 Capacity를 완전히 활용한다. ([AWS 문서](https://docs.aws.amazon.com/cli/latest/reference/ecs/create-capacity-provider.html?utm_source=chatgpt.com))
-> - `targetCapacity=80%`로 설정하면 약 20%의 Spare Capacity를 항상 확보하여 Task를 더 빠르게 실행할 수 있지만, 그만큼 유휴 EC2 Capacity를 유지하기 때문에 추가 비용이 발생할 수 있다. ([AWS 문서](https://docs.aws.amazon.com/us_eg/AmazonECS/latest/bestpracticesguide/capacity-cluster-speed-up-ec2.html?utm_source=chatgpt.com))
+> - `targetCapacity=90`이면 약 10%의 Spare Capacity를 유지하며, 기본값 `100`은 Auto Scaling Group의 EC2 Capacity를 완전히 활용한다. ([AWS 문서](https://docs.aws.amazon.com/cli/latest/reference/ecs/create-capacity-provider.html))
+> - `targetCapacity=80%`로 설정하면 약 20%의 Spare Capacity를 항상 확보하여 Task를 더 빠르게 실행할 수 있지만, 그만큼 유휴 EC2 Capacity를 유지하기 때문에 추가 비용이 발생할 수 있다. ([AWS 문서](https://docs.aws.amazon.com/us_eg/AmazonECS/latest/bestpracticesguide/capacity-cluster-speed-up-ec2.html))
 >
 > | targetCapacity | 의미 |
 > | --- | --- |
