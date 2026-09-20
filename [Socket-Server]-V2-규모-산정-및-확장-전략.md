@@ -196,7 +196,10 @@ WSO2 공식 WebSocket 성능 테스트에서는 `c5.large(2 vCPU / 4 GiB)` 환�
 
 ### 초기 EC2 및 Task 구성
 
-초기 EC2는 동일한 CPU·Memory 비율의 `c7a.large(2 vCPU / 4 GiB)`를 사용한다. AWS 기준 `c7a.large`의 네트워크 대역폭은 최대 **12.5 Gbps**다.
+초기 EC2는 동일한 CPU·Memory 비율의 `c7a.large(2 vCPU / 4 GiB)`를 사용한다. 
+
+> Socket Task의 `2 vCPU / 4 GiB`는 공개 WebSocket 벤치마크를 참고한 초기값이며, 실제 Task CPU / Memory와 EC2 사양은 Load Test를 통해 최종 확정한다.
+> EC2에서는 OS와 ECS Agent가 사용할 자원도 필요하므로, Task가 EC2의 전체 Memory를 예약하지 않도록 실제 운영 시 Task 또는 EC2 사양을 조정이 필요하다.
 
 최소 EC2 2대를 유지하고 Task를 서로 다른 인스턴스에 분산하여 **인스턴스 단위 장애가 전체 WebSocket 연결에 영향을 주는 위험을 완화**한다.
 
@@ -204,9 +207,16 @@ WSO2 공식 WebSocket 성능 테스트에서는 `c5.large(2 vCPU / 4 GiB)` 환�
 | --- | --- |
 | EC2 | **c7a.large** |
 | EC2 자원 | **2 vCPU / 4 GiB** |
-| Task / EC2 | **1개** |
+| Task / EC2 | **현재 스펙 기준 1개** |
 | ECS Min / Desired / Max | **2 / 2 / 4** |
 | ASG Min / Desired / Max | **2 / 2 / 4** |
+| Scheduling Strategy | **REPLICA** |
+| Placement Strategy | **spread(instanceId)** |
+| Placement Constraint | **미적용** |
+
+- 평상시에는 `spread(instanceId)`를 사용하여 Socket Task를 서로 다른 EC2에 최대한 분산한다.
+- 현재는 Task와 EC2의 CPU / Memory 크기가 동일하여 사실상 EC2당 1개의 Task가 배치된다. 다만 향후 Task 또는 EC2 스펙 변경 시 하나의 EC2에 여러 Task 배치를 허용한다.
+- Scale-out 시 EC2의 남은 자원을 활용할 수 있도록 `distinctInstance`는 적용하지 않는다.
 
 > **Scale-Out:** 개장 전 선확장 → Connection 증가 시 Task 증가 → 필요 시 EC2 증가
 >
@@ -235,8 +245,10 @@ AWS의 Auto Scaling 기능을 사용해 **WebSocket 연결 증가 시 Task와 EC
   - WSO2의 `2 vCPU / 4 GiB` WebSocket 벤치마크에서 `400 Connections × 5 events/s × 500B`를 오류 없이 처리한 결과를 초기 기준으로 사용
   - 실제 Load Test 및 운영 지표를 기반으로 이후 보정
 - **`targetCapacity = 100%`로 시작**
-  - 개장 Peak는 Scheduled Scaling으로 미리 대응할 수 있으므로 초기에는 AWS 기본값을 사용해 EC2 Capacity를 최대한 활용
-  - 운영 후 Task가 EC2 생성 대기로 `PENDING` 상태에 머무는 문제가 확인되면 **90% 또는 80%로 낮춰 Spare Capacity 확보**
+  - 개장 Peak는 Scheduled Scaling을 통해 Task와 EC2 Capacity를 사전에 확장한다.
+  - 현재는 EC2 2대 규모의 소규모 ASG이며, 장애 분산을 위해 `spread(instanceId)`를 우선 사용한다.
+  - AWS는 `targetCapacity < 100%`에서 `spread`보다 `binpack`의 우선순위가 낮으면 불필요한 EC2 Scale-out이 발생할 수 있다고 안내한다.
+  - 따라서 초기에는 `targetCapacity=100%`로 운영하고, 실제 Task `PENDING` 시간이 문제가 될 경우 Spare Capacity 확보를 다시 검토한다.
 - **Scheduled Scaling**
   - **09시 개장 전에 Task와 EC2를 선확장**
   - EC2 기동 및 ECS 등록 시간을 기다리느라 개장 직후 대응이 늦어지는 것을 방지
