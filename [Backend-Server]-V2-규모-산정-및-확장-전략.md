@@ -44,10 +44,14 @@ V2는 **MAU 10만**을 기준으로 트래픽을 산정하였다.
 | --- | --- |
 | Backend Task | **1 vCPU / 2 GiB** |
 | ECS Task | **Min 2 / Desired 2 / Peak 3 / Max 4** |
+| Scheduling Strategy | **REPLICA** |
+| Placement Strategy | **spread(instanceId)** |
 | EC2 | **m7a.large (2 vCPU / 8 GiB)** |
 | ASG | **Min 2 / Desired 2 / Max 3** |
 
-> `ASG Max 3`은 Backend Task 최대 4개를 수용하면서 Capacity Provider의 Spare Capacity까지 확보할 수 있도록 둔 초기 상한값이다.
+> 평상시에는 `spread(instanceId)`를 사용하여 Task를 서로 다른 EC2에 최대한 분산한다.
+>
+> Scale-out 시 기존 EC2의 남은 CPU / Memory를 활용할 수 있도록 `distinctInstance`는 적용하지 않으며, EC2 한 대에 여러 Backend Task 배치를 허용한다.
 
 ---
 
@@ -105,19 +109,29 @@ StockSpoon은 현재 V2 기준 **MAU 10만**을 목표 부하로 산정하고 �
 
 ## 5. 용량 제공자 자원 최적화 (Capacity Provider)
 
-**초기 설정 targetCapacity = 90%**
+**초기 설정: `targetCapacity = 100%`**
 
-StockSpoon은 성장 중인 서비스이므로 비용만 최소화하기보다 **Scale-out 시 Task 대기 시간을 줄이고 안정적으로 트래픽을 처리하는 것**을 우선한다.
+* Backend는 장애 대응을 위해 **EC2 2대를 최소 구성으로 유지**한다.
+* `spread(instanceId)`를 사용해 Backend Task를 두 EC2에 최대한 분산한다.
+* `m7a.large(2 vCPU / 8 GiB)`에 `1 vCPU / 2 GiB` Task를 1개씩 배치하므로, **각 EC2 내부에도 추가 Task를 수용할 여유가 있다.**
 
-- 실제 운영에서 EC2 사용률, Task PENDING 시간, Scale-out 속도 및 비용을 확인해 조정한다.
-  - Capacity가 불필요하게 많이 남으면 → `100%` 방향으로 조정
-  - Task 배치 지연이 발생하면 → `80%` 방향으로 조정
+```text
+EC2-1 → Task A + 추가 Task 배치 가능
+EC2-2 → Task B + 추가 Task 배치 가능
+```
 
-> - `targetCapacity=90`이면 약 10%의 Spare Capacity를 유지하며, 기본값 `100`은 Auto Scaling Group의 EC2 Capacity를 완전히 활용한다. ([AWS](https://docs.aws.amazon.com/cli/latest/reference/ecs/create-capacity-provider.html))
-> - `targetCapacity=80%`로 설정하면 약 20%의 Spare Capacity를 항상 확보하여 Task를 더 빠르게 실행할 수 있지만, 그만큼 유휴 EC2 Capacity를 유지하기 때문에 추가 비용이 발생할 수 있다. ([AWS](https://docs.aws.amazon.com/us_eg/AmazonECS/latest/bestpracticesguide/capacity-cluster-speed-up-ec2.html))
->
-> | targetCapacity | 의미 |
-> | --- | --- |
-> | **100%** | ASG의 EC2 Capacity를 최대한 활용 |
-> | **90%** | 약 10% Spare Capacity 유지 |
-> | **80%** | 약 20% Spare Capacity 유지 |
+따라서 초기에는 **별도의 Spare EC2 Capacity를 추가 확보하지 않고 `targetCapacity=100%`로 운영**한다.
+
+### targetCapacity=90%를 사용하지 않는 이유
+
+* `targetCapacity=90%`는 약 **10%의 Spare Capacity**를 별도로 확보하는 설정이다.
+* 하지만 현재 Backend는 **EC2 2대를 최소 구성으로 운영하는 소규모 ASG**이므로, 10%의 여유를 세밀하게 확보하기 어렵다. 실제로는 추가 EC2가 필요한 형태로 이어질 수 있다.
+* 또한 AWS는 `targetCapacity < 100%`에서 `spread`를 우선 적용하면 Spare Capacity까지 Task 배치에 사용되어 불필요한 Scale-out이 발생할 수 있으므로, **`binpack`을 `spread`보다 우선 적용**하도록 안내한다.
+* Backend는 비용 효율보다 **EC2 장애 분산을 위한 `spread(instanceId)`를 우선**하고, 각 EC2 내부에도 추가 Task를 배치할 여유가 있으므로 초기에는 `targetCapacity=100%`로 운영한다.
+
+```text
+Placement Strategy = spread(instanceId)
+targetCapacity      = 100%
+```
+
+- 운영 후 Task `PENDING` 또는 EC2 Provisioning 지연이 실제 문제로 확인되면 `targetCapacity < 100%`를 통한 Spare Capacity 확보를 다시 검토한다.
