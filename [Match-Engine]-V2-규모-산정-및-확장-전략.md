@@ -342,55 +342,59 @@ Redis Stream은 Stream 내부 Entry를 추가된 순서대로 제공하지만, C
 
 ### 초기 구성
 
-초기에는 **Active Match Engine 하나가 전체 종목을 처리**하는 방식으로 운영:
+초기에는 **Active 1 + Standby 1** 구조로 운영한다.
 
 ```text
-Current Price Stream
-        ↓
-Match Engine A
-    Active
+ECS Service
+REPLICA
+desiredCount = 2
+
+EC2 A
+└─ Match Engine A (Active)
+
+EC2 B
+└─ Match Engine B (Standby)
 ```
 
-Standby Task를 함께 두는 경우 운영:
+두 Task가 동일 EC2 장애에 함께 영향을 받지 않도록 다음 배치 정책을 적용한다.
 
-```text
-Match Engine A
-Active
-↓
-XREADGROUP
+- `spread(instanceId)`: Task를 서로 다른 EC2에 최대한 분산
+- `distinctInstance`: 두 Task를 반드시 서로 다른 EC2에 배치
 
-
-Match Engine B
-Standby
-↓
-대기
-```
+Active Match Engine만 Redis Stream의 현재가 이벤트를 처리하고, Standby는 장애 전환을 대기한다.
 
 Active 장애 발생 시:
 
 ```text
 Active A 장애
       ↓
-Leader 전환
+Leader Lock 해제 / 만료
       ↓
-Standby B Active
+Standby B가 Active 획득
       ↓
 Pending Event 회수
       ↓
 신규 Event 처리
 ```
 
+ASG만으로도 EC2 장애 복구는 가능하지만, **Task 장애 시 재실행, `desiredCount` 유지, 배포 및 Task 교체까지 자동화하기 위해 ECS Service로 운영한다.**
+
+> ASG는 **EC2 단위 장애 복구**, ECS는 **Task 단위 장애 복구와 실행 상태 관리**를 담당한다.
+>
+> ECS는 Active / Standby 역할을 결정하지 않으며, 해당 역할은 애플리케이션의 Leader Election 또는 Lock 로직에서 결정한다.
+
 ### 향후 Scale-out
 
-단일 Engine의 처리량을 초과하면 종목 기준 Sharding을 적용:
+단일 Engine의 처리량을 초과하면 단순 Task 증가가 아니라 **종목 기준 Sharding**을 적용한다.
 
 ```text
 Shard A
 종목 1~100
     ↓
 Match Engine A
+```
 
-
+```text
 Shard B
 종목 101~200
     ↓
@@ -408,6 +412,7 @@ Match Engine B
 Match Engine은 단순 CPU 사용률보다 **현재가 이벤트를 정상적으로 따라잡고 있는지**를 중심으로 판단한다.
 
 주요 지표:
+
 - Match Processing Latency
 - Redis Stream Lag
 - Pending Age
@@ -438,8 +443,6 @@ StockSpoon은 이를 참고해 초기 내부 SLO를 설정하고, 실제 Load Te
 반대로 `Input Rate > Processing Rate` 상태로 **Lag가 지속적으로 증가**하면 Match Engine이 입력 속도를 따라가지 못하는 것으로 판단한다.
 
 Metric은 **10초 간격으로 수집**하고, **3회 연속인 30초 동안 Lag가 계속 증가**하면 일시적인 Burst가 아닌 지속적인 처리 지연 가능성이 있다고 본다.
-
-> Google Cloud Monitoring도 단일 이상치로 인한 오탐을 줄이기 위해 일정 시간 동안 조건이 지속되는지 확인하는 Retest Window 방식을 제공한다. ([Google Cloud Monitoring - Retest windows](https://docs.cloud.google.com/monitoring/alerts/concepts-indepth))
 
 ---
 
@@ -495,12 +498,12 @@ Active Consumer 장애 시 Standby Consumer가 `XAUTOCLAIM`으로 Pending 메시
 - `CPU ↑ + Match Latency ↑ + Lag ↑` → Application 처리 병목 가능성
 - `CPU 정상 + Lag ↑ + Redis Latency ↑` → Redis / Network I/O 병목 가능성
 
-따라서 **CPU 하나만으로 Scale-out 여부를 결정하지 않는다.**
+따라서 **CPU 하나만으로 확장 여부를 결정하지 않는다.**
 
-단일 Match Engine의 처리 한계가 확인되면 단순 Consumer 추가가 아니라 **종목 기준 Sharding**으로 확장한다.
+단일 Match Engine의 처리 한계가 확인되면 **Service Auto Scaling으로 Task 수를 단순 증가시키지 않고, 종목 기준 Sharding으로 수평 확장**한다.
 
 ```text
-Shard A → Match Engine A  
+Shard A → Match Engine A
 Shard B → Match Engine B
 ```
 
