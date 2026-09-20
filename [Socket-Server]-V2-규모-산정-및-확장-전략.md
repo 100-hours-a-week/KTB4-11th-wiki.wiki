@@ -1,4 +1,20 @@
-### 1. 사용자 트래픽 산정
+# Socket Server 규모 산정 및 확장 전략
+
+## 목차
+- [1. 사용자 트래픽 산정](#1-사용자-트래픽-산정)
+- [2. 실시간 종목 범위 지정](#2-실시간-종목-범위-지정)
+- [3. 화면별 실시간 구독 수 산정](#3-화면별-실시간-구독-수-산정)
+- [4. 화면별 사용자 분포 분석](#4-화면별-사용자-분포-분석)
+- [5. 기준 클라이언트 구독 부하 분석](#5-기준-클라이언트-구독-부하-분석)
+- [6. 업스트림 및 다운스트림 분리 설계](#6-업스트림-및-다운스트림-분리-설계)
+- [7. 클라이언트 데이터 전송 정책 최적화](#7-클라이언트-데이터-전송-정책-최적화)
+- [8. 소켓 서버 초기 스펙 및 인프라 구성](#8-소켓-서버-초기-스펙-및-인프라-구성)
+- [9. 동적 연결 자원 확장 전략 (Scale-Out)](#9-동적-연결-자원-확장-전략-scale-out)
+- [10. 안전 연결 자원 축소 전략 (Scale-In)](#10-안전-연결-자원-축소-전략-scale-in)
+
+---
+
+## 1. 사용자 트래픽 산정
 
 - MAU: **100,000**
 - DAU: **65,000**
@@ -8,7 +24,9 @@
   - 평균 세션 시간은 영웅문S#의 월 총 사용시간과 실행횟수를 이용해 실행 1회당 약 93.5초로 역산하였으며, 설계값은 100초로 설정하였습니다.
 - Base WebSocket 동접: `390,000 × 100 ÷ 86,400 ≈ 451명`
 
-### 2. 실시간 종목 범위
+---
+
+## 2. 실시간 종목 범위 지정
 
 - 대상 종목: **200개**
 - 재선정 주기: **분기별**
@@ -18,7 +36,9 @@
   - 호가: `0D 주식호가잔량`
 - 200개 종목은 **현재가와 호가를 모두 상시 구독**
 
-### 3. 화면별 실시간 구독 수
+---
+
+## 3. 화면별 실시간 구독 수 산정
 
 - 홈 보유 종목: 설계값 **5개**
 - 관심종목: 설계값 **14개**
@@ -34,7 +54,9 @@
 >
 > 관심종목은 투자자 Watchlist의 평균 종목 수가 **13.5개**로 보고된 연구를 참고하여 **14개**로 설정한다. ([연구자료](https://abfer.org/media/abfer-events-2023/annual-conference/papers-investment/AC23P3098-What-is-in-Investors-Information-Sets.pdf))
 
-### 4. 화면별 사용자 비율
+---
+
+## 4. 화면별 사용자 분포 분석
 
 V2 사용자 시나리오를 기반으로 실시간 화면 등장 횟수를 가중
 
@@ -51,7 +73,9 @@ V2 사용자 시나리오를 기반으로 실시간 화면 등장 횟수를 가�
 
 > 실제 화면 체류시간 데이터가 없는 상태이므로, 사용자 시나리오의 화면 등장 횟수를 이용한 초기 Proxy로 사용
 
-### 5. Base Client 구독 부하
+---
+
+## 5. Base Client 구독 부하 분석
 
 Base 동접 **451명**에 화면 비율을 적용하여 구한 값
 
@@ -69,7 +93,9 @@ Base 동접 **451명**에 화면 비율을 적용하여 구한 값
 | 호가 | 약 107명 | 1 | **107** |
 | **합계** | **451명** | - | **약 1,995** |
 
-### 6. Upstream / Downstream 분리
+---
+
+## 6. Upstream 및 Downstream 분리 설계
 
 - Upstream: `키움 → Market Data Server`
   - 대상: **고정 200종목**
@@ -85,7 +111,9 @@ Base 동접 **451명**에 화면 비율을 적용하여 구한 값
 > - 키움 실시간 구독량 = 200종목 기준
 > - StockSpoon Fan-out 부하 = 사용자 구독 관계 기준
 
-### 7. StockSpoon Client 전송 정책
+---
+
+## 7. 클라이언트 데이터 전송 정책 최적화
 
 키움에서 수신한 실시간 이벤트를 Client에 그대로 전달하지 않고, **일정 시간 동안 발생한 변경사항을 Coalescing / Batching하여 전송**한다.
 
@@ -108,7 +136,7 @@ StockSpoon은 실제 초단타 거래 서비스가 아닌 **모의투자 서비�
 > - 호가는 일반 시세보다 변화가 빠르므로 **100ms 단위로 최신 Snapshot을 전송**
 > - 주요 거래소의 Order Book에서 **100ms 단위 Push**를 제공하는 사례를 참고 (OKX, [Bybit](https://bybit-exchange.github.io/docs/v5/websocket/public/orderbook))
 
-#### Payload 설계값
+### Payload 설계값
 
 키움 원본 데이터를 그대로 Client에 전달하지 않고, 화면에 필요한 필드만 추출하여 JSON으로 가공한다.
 
@@ -124,7 +152,7 @@ StockSpoon은 실제 초단타 거래 서비스가 아닌 **모의투자 서비�
 > - 호가: `symbol + 매도 10단계(price, qty) + 매수 10단계(price, qty) + timestamp` → 약 **357B** → 설계값 **400B**
 > - 실제 구현 후 직렬화 크기로 보정
 
-#### Base Client 전송 부하
+### Base Client 전송 부하
 
 따라서 Base 동접 **451명** 기준:
 
@@ -142,18 +170,20 @@ StockSpoon은 실제 초단타 거래 서비스가 아닌 **모의투자 서비�
 | 호가 | 107명 | 10회/s | 400B | **1,070** | **428KB/s** |
 | **합계** | **451명** | - | - | **약 1,756 frame/s** | **약 681KB/s** |
 
-### 8. WebSocket 서버 스펙 및 확장 전략
+---
+
+## 8. 소켓 서버 초기 스펙 및 인프라 구성
 
 WebSocket 서버의 초기 스펙은 **StockSpoon과 부하 형태가 유사한 공개 벤치마크를 참고해 선정**하고, 실제 예상 부하를 재현한 Load Test를 통해 최종 확정한다.
 
-#### 초기 기준 부하
+### 초기 기준 부하
 
 - 동시 연결: **451 Connections**
 - 전송량: **약 1,756 frame/s**
 - Network Out: **약 0.68 MB/s**
 - Payload: **150B ~ 1KB**
 
-#### 벤치마크 및 초기 인프라
+### 벤치마크 및 초기 인프라
 
 WSO2 공식 WebSocket 성능 테스트에서는 `c5.large(2 vCPU / 4 GiB)` 환경에서 **400 Connections × 5 events/s × 500B**, 약 **2,000 msg/s**를 오류 없이 처리했다. ([WSO2 API Manager](https://apim.docs.wso2.com/en/4.4.0/install-and-setup/setup/deployment-best-practices/performance-tests-results-async/))
 
@@ -166,7 +196,7 @@ WSO2 공식 WebSocket 성능 테스트에서는 `c5.large(2 vCPU / 4 GiB)` 환�
 
 > StockSpoon의 Base 부하와 유사하므로 초기 용량 산정의 참고 기준으로 사용하되, 구현 방식이 다르므로 최종 처리량은 Load Test로 검증한다.
 
-#### 초기 EC2 및 Task 구성
+### 초기 EC2 및 Task 구성
 
 초기 EC2는 동일한 CPU·Memory 비율의 `c7a.large(2 vCPU / 4 GiB)`를 사용한다. AWS 기준 `c7a.large`의 네트워크 대역폭은 최대 **12.5 Gbps**다.
 
@@ -186,11 +216,11 @@ WSO2 공식 WebSocket 성능 테스트에서는 `c5.large(2 vCPU / 4 GiB)` 환�
 
 ---
 
-### Scale-Out
+## 9. 동적 연결 자원 확장 전략 (Scale-Out)
 
 AWS의 Auto Scaling 기능을 사용해 **WebSocket 연결 증가 시 Task와 EC2 Capacity를 단계적으로 확장**한다.
 
-#### [AWS 기본 제공 기능]
+### AWS 기본 제공 기능
 
 - **ECS Service Auto Scaling**
   - Active Connection 증가 시 Task 수 확장
@@ -198,7 +228,7 @@ AWS의 Auto Scaling 기능을 사용해 **WebSocket 연결 증가 시 Task와 EC
 - **ECS Capacity Provider Managed Scaling**
   - 증가한 Task를 배치할 EC2 Capacity가 부족하면 ASG를 통해 EC2 확장
 
-#### [StockSpoon에서 튜닝할 부분]
+### StockSpoon에서 튜닝할 부분
 
 - **Primary Metric: `Active WebSocket Connections / Task (Task당 Active WebSocket Connections)`**
   - WebSocket은 연결을 장시간 유지하므로 Task가 담당하는 실제 연결 수를 Scaling 기준으로 사용
@@ -221,11 +251,13 @@ AWS의 Auto Scaling 기능을 사용해 **WebSocket 연결 증가 시 Task와 EC
   - 현재 초기 클러스터가 EC2 2대 규모이므로, 한 번의 Scale-Out에서 과도하게 Capacity가 증가하지 않도록 **1대 단위 Scale-Out부터 시작**하고 실제 확장 속도를 확인한 후 Step Size를 조정한다.
   - 실제 운영에서 확장 속도가 부족하면 Step Size 증가
 
-### Scale-In
+---
+
+## 10. 안전 연결 자원 축소 전략 (Scale-In)
 
 부하 감소 시에는 **WebSocket 연결이 유지 중인 Task나 EC2가 갑자기 제거되지 않도록 Drain 후 축소**한다.
 
-#### [AWS 기본 제공 기능]
+### AWS 기본 제공 기능
 
 - **ALB Target Draining**
   - 종료 대상 Task에 신규 연결 전달을 중단하고 기존 연결 종료 대기
@@ -236,7 +268,7 @@ AWS의 Auto Scaling 기능을 사용해 **WebSocket 연결 증가 시 Task와 EC
 - **Managed Termination Protection**
   - Task가 남아 있는 EC2가 먼저 종료되는 것을 방지
 
-#### [StockSpoon에서 튜닝할 부분]
+### StockSpoon에서 튜닝할 부분
 
 - **ALB `deregistration_delay = 120초`**
   - AWS 기본값 300초는 평균 세션 약 100초에 비해 길어 Scale-In이 늦어질 수 있음
