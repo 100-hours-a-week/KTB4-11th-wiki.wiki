@@ -35,6 +35,11 @@
 
 </details>
 
+<details>
+<summary>회의록</summary>
+- [[9월 21일 5주차 플래닝 미팅|Week-Planning-Meeting-05]]
+</details>
+
 ## 프로젝트 설계
 
 ### 📋 [[Frontend|Frontend-Wiki]]
