@@ -1,5 +1,6 @@
 **API 설계 문서(작성중)**    
-초안이라 검토하고 진행하면서 달라지는 부분 많을 수 있어요 ㅠㅠ 빨리 완성해보겠습니다
+https://docs.google.com/spreadsheets/d/1x2RqgSykrsg1HIUVcOl_iW0Jb47wEJDRtrIyESRVHeE/edit?gid=2138787152#gid=2138787152
+이거 참고하셔요! 위키는 수정 안되었습니다!!
 
 **작성 계획**   
 ~~1. api 도출~~   
