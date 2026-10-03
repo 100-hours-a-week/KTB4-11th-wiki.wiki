@@ -50,6 +50,25 @@
 - 에러가 없더라도 기술·기획·협업 과정에서 생긴 문제를 하루 한 줄 이상 기록한다.
 - 트러블슈팅 로그 제목은 발생 날짜와 핵심 키워드가 드러나게 쓴다.
 
+### GitHub Issue 제목
+
+Issue 제목은 변경 대상과 기술적 동작을 바로 알 수 있게 작성한다.
+
+- 기본 형식은 `type(component): 변경 대상과 동작`이다.
+- `type`은 `feat`, `fix`, `refactor`, `chore`처럼 작업 성격을 나타낸다.
+- `component`는 `news-preprocessor`, `portfolio-builder`처럼 변경 범위가 분명할 때만 작성한다. 범위가 불분명하면 생략한다.
+- 서비스명, API 이름, 로그 이벤트, 설정 키처럼 기술 식별자는 원문 표기를 유지한다.
+- 제목에는 대화체 표현이나 모호한 표현 대신 구현할 변경을 적는다.
+
+예시:
+
+```text
+fix(news-preprocessor): 미처리 뉴스 임베딩을 high-watermark까지 처리
+chore(portfolio-builder): run_end에 도구별 실행 통계를 기록
+feat(market-analyzer): universe 기반 screen_technicals 도구 추가
+fix: 장중·장외 1분봉 집계를 분리
+```
+
 ```markdown
 # 2026-04-16 API 토큰 인증 오류
 
