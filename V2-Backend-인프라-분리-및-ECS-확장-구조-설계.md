@@ -8,8 +8,6 @@ V2에서는 **부하 특성, 확장 방식, 장애 영향 범위가 다른 기�
 | --- | --- |
 | **Backend Server** | REST API 중심으로 요청량에 따라 일반적인 Scale-out이 가능한 영역 |
 | **Socket Server** | 장시간 WebSocket Connection을 유지하며 연결 수를 기준으로 확장해야 하는 영역 |
-| **Market Data Server** | 외부 시세를 지속 수신하며 동일 종목 중복 수신을 방지해야 하는 영역 |
-| **Match Engine** | 주문 체결 순서와 정합성이 중요해 일반적인 Consumer Scale-out이 어려운 영역 |
 
 각 서버는 부하 특성과 확장 정책을 독립적으로 관리하기 위해 전용 ASG + Capacity Provider를 사용한다.
 
@@ -17,23 +15,6 @@ V2에서는 **부하 특성, 확장 방식, 장애 영향 범위가 다른 기�
 | --- | --- | --- | --- |
 | **Backend** | Task `1 vCPU / 1 GiB`| REPLICA + spread(instanceId) | Scheduled Scaling + CPU 60% Target Tracking |
 | **Socket** | Task `2 vCPU / 4 GiB`=|  REPLICA + spread(instanceId) | Connection 기반 Scale-out |
-| **Market Data** | Task `미정`, Active 1 + Standby 1 | REPLICA + spread(instanceId) + distinctInstance | 초기 고정 운영, 필요 시 종목 Sharding 기반 수동 확장 |
-| **Match Engine** | Task `미정`, Active 1 + Standby 1 | REPLICA + spread(instanceId) + distinctInstance | 초기 고정 운영, 필요 시 종목 Sharding 기반 수동 확장 |
-
-#### Market Data / Match Engine
-
-Market Data와 Match Engine은 단순히 Task 수를 늘리는 것만으로 처리 Capacity가 증가하지 않고, 동일 종목의 중복 수신·중복 처리 및 순서 보장 문제가 발생할 수 있으므로 **Service Auto Scaling은 적용하지 않는다.**
-
-* 두 서버 모두 **종목 단위 Sharding**을 기준으로 수평 확장한다.
-
-  * Market Data: Task별로 **구독할 종목**을 분리
-  * Match Engine: Task별로 **처리할 종목**을 분리
-
-* EC2 장애 복구는 ASG만으로도 가능하지만, 애플리케이션 Task 장애 발생 시 재실행, `desiredCount` 유지, 배포 및 Task 교체까지 자동화하기 위해 **ECS Service로 운영한다.**
-* 초기에는 각각 **Active 1 + Standby 1**로 운영한다.
-  * Active와 Standby가 동일 EC2 장애에 함께 영향을 받지 않도록 `spread(instanceId)`와 `distinctInstance`를 적용하여 **반드시 서로 다른 EC2에 배치**한다.
-  * ECS는 두 Task의 실행 상태를 유지하며, 실제 Active / Standby 역할 결정은 애플리케이션 단에서 처리한다.
-
 
 ### Task 사양 선정 근거
 
@@ -107,8 +88,6 @@ Market Data와 Match Engine은 단순히 Task 수를 늘리는 것만으로 처�
 -- | --
 Backend | Auto Scaling O
 Socket | Connection 기반 Auto Scaling O
-Market Data | Active 1 + Standby 1, Auto Scaling X
-Match Engine | Active 1 + Standby 1, Auto Scaling X
 
 
 `[ECS Cluster 구조]`
@@ -133,13 +112,10 @@ Worker ASG
 ```
 ### 구성 방식
 
-1. **Service ASG — Backend + Socket 공유**
+- **Service ASG — Backend + Socket 공유**
     - Backend와 Socket은 각각 **독립된 ECS Service**로 운영하지만 동일한 ASG의 EC2 Capacity를 공유
     - AWS ECS의 Placement Strategy `spread`로 지정 → 동일 Service의 Task가 여러 EC2에 최대한 분산
     - Backend와 Socket의 Task Scaling은 각각 독립적으로 수행하지만, EC2 내 Capacity가 부족해지면 ASG를 확장
-2. **Worker ASG — Market Data + Match Engine 공유**
-    - Market Data와 Match Engine은 동일한 구조(**Active 1 + Standby 1**)를 가지며, 동일한 확장 방식 (종목 Sharding)을 가진다.
-    - 각 Service에 placement constraint `distinctInstance`를 적용하여 **같은 Service의 Active/Standby 후보가 동일 EC2에 배치되지 않도록 강제**한다.
 
 ### 한계점 / 해결 방법
 
@@ -199,20 +175,4 @@ Memory = 5 ÷ 0.8 = 6.25 GiB
 
 → 최소 3.75 vCPU / 6.25 GiB 이상의 Capacity 필요
 → 이를 만족하는 실제 EC2 Instance Type 선정
-```
-
-#### Worker ASG
-
-추후 Market Data와 Match Engine의 Load Test 결과가 확정되면 동일한 방식으로 다시 계산해야합니다.
-
-```
-Market Data   X vCPU / Y GiB
-Match Engine  A vCPU / B GiB
-────────────────────────────
-Task 합계     X+A vCPU / Y+B GiB
-
-필요 CPU    = (X+A) ÷ 0.8
-필요 Memory = (Y+B) ÷ 0.8
-
-→ 조건을 만족하는 EC2 Instance Type 선정
 ```
