@@ -10,7 +10,7 @@
 
 - 쓰기 요청 : Backend 서버에 반환되는 쓰기 요청을 SQS에 적재하도록 Backend에 fallback 로직 처리를 추가하였고, SQS에 적재된 쓰기 요청은 Lambda를 통해 소비하여 DB 쓰기요청이 정상처리되도록 파이프라인을 구성하였습니다.
 
-<img width="2338" height="600" alt="image" src="https://github.com/user-attachments/assets/c5ec06bb-b33b-42c8-9da6-4d0f89e5f925" />
+<img width="2338" height="500" alt="image" src="https://github.com/user-attachments/assets/c5ec06bb-b33b-42c8-9da6-4d0f89e5f925" />
 
 ## 전체 요청 결과 
 
