@@ -174,7 +174,7 @@ pr-heartbeat는 Percona Toolkit에 들어있는 별도 프로그램으로, DB에
 | 최종 큐 상태 | SQS 속성 | 대기·처리 중·지연 메시지 0 | 확인 시점에 미처리 메시지가 남아 있지 않음 |
 
 
-### 결과
+### DB커밋 결과
 전환 중 SQS로 접수된 8건은 모두 새 Primary의 DB UUID에서 applied 커밋 기록이 확인됐고, 이후 SQS 메시지 삭제도 완료되었습니다.
 
 
