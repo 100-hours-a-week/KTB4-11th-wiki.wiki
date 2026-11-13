@@ -68,3 +68,4 @@
 - [[데이터 컨텍스트 보강 설계|AI-Data-Context-Planning]]
 - [[외부 API 활용 설계|AI-External-API]]
 - [[서비스 인프라 확장성과 모니터링 설계|AI-Scailability-and-Monitoring]]
+- [[평가 로그|AI-Evaluation-Log]]
