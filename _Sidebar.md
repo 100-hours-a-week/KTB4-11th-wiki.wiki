@@ -6,7 +6,7 @@
 - [[클라우드 위키|Cloud-Wiki]]
 - [[인공지능 위키|AI-Wiki]]
 - [[팀프로젝트 운영 기준|Team-Project-Operations]]
-
+- [[파이널 팀프로젝트 발표 자료|ppt]]
 <details>
 <summary>애자일</summary>
 
